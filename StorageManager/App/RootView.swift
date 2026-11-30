@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import StoreKit
 
 enum AppTab: Hashable {
     case storage, videos, library, clouds, settings
@@ -40,10 +41,12 @@ struct RootView: View {
     let refreshExtensions: () -> Void
 
     @Environment(AppSettings.self) private var settings
+    @Environment(ReviewPromptTracker.self) private var reviewPrompt
     @Environment(LibraryScanner.self) private var scanner
     @Environment(TransferEngine.self) private var transfers
     @Environment(AccountManager.self) private var accounts
     @Environment(\.modelContext) private var context
+    @Environment(\.requestReview) private var requestReview
     @Query(sort: \LinkedAccount.linkedAt) private var linkedAccounts: [LinkedAccount]
     @Query private var movedVideos: [MovedVideo]
     @AppStorage("videos.filter") private var videoFilter: VideoFilter = .all
@@ -56,11 +59,40 @@ struct RootView: View {
         linkedAccounts.filter { !accounts.isConnected($0) }
     }
 
+    private var appDisplayName: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String
+            ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String
+            ?? "Offload"
+    }
+
+    private var reviewPromptBinding: Binding<Bool> {
+        Binding(
+            get: { reviewPrompt.isPromptPending && settings.hasCompletedOnboarding },
+            // Any dismiss that isn't "Send Feedback" counts as asked for this version.
+            set: { if !$0 && reviewPrompt.isPromptPending { reviewPrompt.markAskedThisVersion() } }
+        )
+    }
+
     var body: some View {
-        if settings.hasCompletedOnboarding {
-            mainTabs
-        } else {
-            OnboardingView()
+        Group {
+            if settings.hasCompletedOnboarding {
+                mainTabs
+            } else {
+                OnboardingView()
+            }
+        }
+        .alert("Enjoying \(appDisplayName)?", isPresented: reviewPromptBinding) {
+            Button("Rate App") {
+                reviewPrompt.markAskedThisVersion()
+                requestReview()
+            }
+            Button("Send Feedback") {
+                reviewPrompt.markFeedbackProvided()
+                UIApplication.shared.open(AppConfig.feedbackURL)
+            }
+            Button("Not Now", role: .cancel) {}
+        } message: {
+            Text("A quick App Store rating helps other people find \(appDisplayName). If something's not working, send feedback instead.")
         }
     }
 

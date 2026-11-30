@@ -5,6 +5,7 @@ struct SettingsView: View {
     let iCloudStatus: ICloudStatus
 
     @Environment(AppSettings.self) private var settings
+    @Environment(ReviewPromptTracker.self) private var reviewPrompt
     @Environment(VideoInsightService.self) private var insights
     @Environment(AccountManager.self) private var accounts
     @Environment(ProStore.self) private var store
@@ -92,6 +93,18 @@ struct SettingsView: View {
 
                 Section {
                     NavigationLink("Privacy") { PrivacyView() }
+                    Button {
+                        reviewPrompt.markFeedbackProvided()
+                        UIApplication.shared.open(AppConfig.feedbackURL)
+                    } label: {
+                        HStack {
+                            Text("Send Feedback").foregroundStyle(.primary)
+                            Spacer()
+                            Image(systemName: "envelope")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                    }
                     LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—")
                 }
             }

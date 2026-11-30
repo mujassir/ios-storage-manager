@@ -9,6 +9,7 @@ struct StorageManagerApp: App {
 
     init() {
         environment = AppEnvironment()
+        environment.reviewPrompt.recordAppOpen()
         // Lets cloud videos keep playing in Picture in Picture.
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
     }
@@ -17,6 +18,7 @@ struct StorageManagerApp: App {
         WindowGroup {
             RootView(refreshExtensions: environment.refreshExtensions)
                 .environment(environment.settings)
+                .environment(environment.reviewPrompt)
                 .environment(environment.accounts)
                 .environment(environment.scanner)
                 .environment(environment.transfers)
@@ -34,6 +36,7 @@ struct StorageManagerApp: App {
                 environment.refreshExtensions()
                 environment.autoMove.schedule()
             case .active:
+                environment.reviewPrompt.recordAppOpen()
                 Task { await environment.store.refreshEntitlements() }
             default:
                 break

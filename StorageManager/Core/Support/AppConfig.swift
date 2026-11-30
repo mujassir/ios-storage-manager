@@ -24,6 +24,8 @@ nonisolated enum AppConfig {
     static var moveTaskIdentifier: String { "\(bundleID).move" }
     static var autoMoveTaskIdentifier: String { "\(bundleID).automove" }
     static let fileProviderDomainID = "library"
+    /// Opens Mail with a pre-filled subject for product feedback.
+    static let feedbackURL = URL(string: "mailto:hello@mujassir.com?subject=Offload%20Feedback")!
 
     /// Name of the app's root folder inside each cloud account.
     static let cloudRootFolderName = "Storage Manager"

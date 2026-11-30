@@ -5,6 +5,7 @@ import SwiftData
 final class AppEnvironment {
     let container: ModelContainer
     let settings = AppSettings()
+    let reviewPrompt = ReviewPromptTracker()
     let photos = PhotoLibraryService()
     let accounts = AccountManager()
     let insights = VideoInsightService()
@@ -20,7 +21,10 @@ final class AppEnvironment {
     init() {
         container = Self.makeModelContainer()
         scanner = LibraryScanner(photos: photos)
-        transfers = TransferEngine(photos: photos, accounts: accounts, insights: insights, settings: settings, background: background)
+        transfers = TransferEngine(
+            photos: photos, accounts: accounts, insights: insights, settings: settings,
+            background: background, reviewPrompt: reviewPrompt
+        )
         restores = RestoreService(photos: photos, accounts: accounts)
         autoMove = AutoMoveService(photos: photos, transfers: transfers, store: store, container: container)
     }

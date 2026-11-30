@@ -86,16 +86,19 @@ final class TransferEngine {
     @ObservationIgnored private let insights: VideoInsightService
     @ObservationIgnored private let settings: AppSettings
     @ObservationIgnored private let background: ContinuedProcessingCoordinator
+    @ObservationIgnored private let reviewPrompt: ReviewPromptTracker
     @ObservationIgnored private var runTask: Task<Void, Never>?
     @ObservationIgnored private var reportsBackgroundProgress = true
 
     init(photos: PhotoLibraryService, accounts: AccountManager, insights: VideoInsightService,
-         settings: AppSettings, background: ContinuedProcessingCoordinator) {
+         settings: AppSettings, background: ContinuedProcessingCoordinator,
+         reviewPrompt: ReviewPromptTracker) {
         self.photos = photos
         self.accounts = accounts
         self.insights = insights
         self.settings = settings
         self.background = background
+        self.reviewPrompt = reviewPrompt
     }
 
     var totalBytes: Int64 { jobs.reduce(0) { $0 + $1.video.sizeBytes } }
@@ -109,7 +112,7 @@ final class TransferEngine {
     func start(_ videos: [VideoAsset], destination: Destination, deleteAfterMove: Bool, context: ModelContext) {
         guard !isRunning, !videos.isEmpty else { return }
         prepare(videos)
-        runTask = Task { [weak self] in
+        runTask = Task<Void, Never> { [weak self] in
             await self?.run(destination: destination, deleteAfterMove: deleteAfterMove, showsSystemProgress: true, context: context)
         }
     }
@@ -119,7 +122,7 @@ final class TransferEngine {
     func runToCompletion(_ videos: [VideoAsset], destination: Destination, context: ModelContext) async -> Summary? {
         guard !isRunning, !videos.isEmpty else { return nil }
         prepare(videos)
-        let task = Task { [weak self] in
+        let task = Task<Void, Never> { [weak self] in
             await self?.run(destination: destination, deleteAfterMove: false, showsSystemProgress: false, context: context)
         }
         runTask = task
@@ -215,9 +218,12 @@ final class TransferEngine {
                 touchedAccounts.insert(key)
                 movedEntries.append(entry)
                 jobs[index].state = .moved
+                reviewPrompt.recordSuccessfulUpload()
             } catch let error as VerificationFailed {
                 touchedAccounts.insert(key)
                 jobs[index].state = .keptOnPhone(error.localizedDescription)
+                // Cloud copy exists even when verification failed — counts as an upload.
+                reviewPrompt.recordSuccessfulUpload()
             } catch is CancellationError {
                 allocator.release(sizeBytes: video.sizeBytes, from: key)
                 jobs[index].state = .cancelled
