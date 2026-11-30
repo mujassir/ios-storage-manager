@@ -36,4 +36,17 @@ struct StorageAllocatorTests {
         allocator.release(sizeBytes: 2 * gb, from: drive)
         #expect(allocator.allocate(sizeBytes: 2 * gb) == drive)
     }
+
+    @Test func unknownSpaceIsUsedAfterKnownAccountsFillUp() {
+        var allocator = StorageAllocator(freeBytes: [drive: 2 * gb], unknownSpace: [oneDrive], headroom: 0)
+        #expect(allocator.allocate(sizeBytes: 1 * gb) == drive)
+        #expect(allocator.allocate(sizeBytes: 2 * gb) == oneDrive)
+        #expect(allocator.allocate(sizeBytes: 50 * gb) == oneDrive)
+    }
+
+    @Test func unknownSpaceCanBePickedExplicitly() {
+        var allocator = StorageAllocator(freeBytes: [drive: 10 * gb], unknownSpace: [oneDrive], headroom: 0)
+        #expect(allocator.allocate(sizeBytes: 3 * gb, preferred: oneDrive) == oneDrive)
+        #expect(allocator.totalFreeBytes == 10 * gb)
+    }
 }

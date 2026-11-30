@@ -35,10 +35,21 @@ final class VideoInsightService {
         }
     }
 
-    func insight(thumbnailJPEG: Data?, latitude: Double?, longitude: Double?, date: Date?, durationSeconds: Double, useAI: Bool) async -> VideoInsight {
+    func insight(thumbnailJPEG: Data?, latitude: Double?, longitude: Double?, date: Date?, durationSeconds: Double,
+                 isScreenRecording: Bool = false, useAI: Bool) async -> VideoInsight {
+        // A screen recording's thumbnail is a picture of the screen: scene labels and an AI title would be guesses.
+        if isScreenRecording {
+            return VideoInsight(title: "Screen Recording", placeName: "", keywords: ["screen recording"])
+        }
         async let labels = sceneLabels(for: thumbnailJPEG)
         async let place = placeName(latitude: latitude, longitude: longitude)
         let (keywords, placeName) = await (labels, place)
+
+        // With no scene and no place, the model only has the month and time to go on and invents a mood
+        // ("Quiet November Morning"). Leave the title empty: the file is named by its date instead.
+        guard !keywords.isEmpty || !placeName.isEmpty else {
+            return VideoInsight(title: "", placeName: "", keywords: [])
+        }
 
         var title = ""
         if useAI && isAppleIntelligenceAvailable {
@@ -65,6 +76,19 @@ final class VideoInsightService {
             .filter { $0.confidence >= 0.35 && !Self.genericLabels.contains($0.identifier) }
             .sorted { $0.confidence > $1.confidence }
             .prefix(6)
+            .map { $0.identifier.replacingOccurrences(of: "_", with: " ") }
+    }
+
+    /// Broader scene words for search: more labels and a lower confidence bar than titles use,
+    /// and words like "people" and "water" are kept because people search for them.
+    func searchLabels(for imageData: Data?) async -> [String] {
+        guard let imageData else { return [] }
+        let request = ClassifyImageRequest()
+        guard let observations = try? await request.perform(on: imageData) else { return [] }
+        return observations
+            .filter { $0.confidence >= 0.2 && $0.identifier != "document" && $0.identifier != "screenshot" }
+            .sorted { $0.confidence > $1.confidence }
+            .prefix(12)
             .map { $0.identifier.replacingOccurrences(of: "_", with: " ") }
     }
 

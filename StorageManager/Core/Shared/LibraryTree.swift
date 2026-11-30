@@ -1,6 +1,6 @@
 import Foundation
 
-/// The folder layout shown in the Files app: `Storage Manager › 2024 › 07 July › 2024-07-14 Beach.mov`.
+/// The folder layout shown in the Files app: `Offload › 2024 › 07 July › 2024-07-14 Beach.mov`.
 /// Built from the shared snapshot; read-only.
 nonisolated struct LibraryTree: Sendable {
     nonisolated enum Node: Sendable, Equatable {
@@ -56,7 +56,7 @@ nonisolated struct LibraryTree: Sendable {
 
     func displayName(of id: String) -> String {
         switch nodes[id] {
-        case .root: "Storage Manager"
+        case .root: "Offload"
         case .year(let year): String(year)
         case .month(_, let month): String(format: "%02d %@", month, Calendar(identifier: .gregorian).monthSymbols[max(0, min(11, month - 1))])
         case .undated: "Undated"

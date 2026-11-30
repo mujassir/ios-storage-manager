@@ -4,6 +4,7 @@ import Foundation
 nonisolated enum ProviderKind: String, Codable, CaseIterable, Identifiable, Sendable {
     case googleDrive
     case oneDrive
+    case dropbox
 
     var id: String { rawValue }
 
@@ -11,6 +12,7 @@ nonisolated enum ProviderKind: String, Codable, CaseIterable, Identifiable, Send
         switch self {
         case .googleDrive: "Google Drive"
         case .oneDrive: "OneDrive"
+        case .dropbox: "Dropbox"
         }
     }
 
@@ -19,6 +21,7 @@ nonisolated enum ProviderKind: String, Codable, CaseIterable, Identifiable, Send
         switch self {
         case .googleDrive: "externaldrive.fill.badge.icloud"
         case .oneDrive: "cloud.fill"
+        case .dropbox: "shippingbox.fill"
         }
     }
 
@@ -26,6 +29,7 @@ nonisolated enum ProviderKind: String, Codable, CaseIterable, Identifiable, Send
         switch self {
         case .googleDrive: "15 GB free (shared with Gmail and Google Photos)"
         case .oneDrive: "5 GB free with a Microsoft account"
+        case .dropbox: "2 GB free with Dropbox Basic"
         }
     }
 }
@@ -36,4 +40,6 @@ nonisolated enum ChecksumKind: Sendable {
     case md5Hex
     /// OneDrive `quickXorHash`, base64.
     case quickXorBase64
+    /// Dropbox `content_hash`: SHA-256 of the SHA-256s of each 4 MiB block, lowercase hex.
+    case dropboxContentHash
 }

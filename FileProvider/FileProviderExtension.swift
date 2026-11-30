@@ -1,7 +1,7 @@
 import FileProvider
 import Foundation
 
-/// Shows moved videos in the Files app under "Storage Manager". Read-only; a video downloads from its
+/// Shows moved videos in the Files app under "Offload". Read-only; a video downloads from its
 /// cloud only when opened, using the tokens shared through the Keychain access group.
 nonisolated final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension, NSFileProviderThumbnailing, @unchecked Sendable {
     private let domain: NSFileProviderDomain

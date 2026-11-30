@@ -1,9 +1,11 @@
 import SwiftUI
 
 struct TransferProgressView: View {
+    @State private var showCancelConfirmation = false
     @Environment(\.dismiss) private var dismiss
     @Environment(TransferEngine.self) private var transfers
     @Environment(LibraryScanner.self) private var scanner
+    @Environment(AppSettings.self) private var settings
 
     var body: some View {
         NavigationStack {
@@ -16,6 +18,9 @@ struct TransferProgressView: View {
                             ProgressView(value: transfers.fractionCompleted)
                             Text("\(transfers.finishedCount) of \(transfers.jobs.count) · \(ByteFormatting.string(transfers.completedBytes)) of \(ByteFormatting.string(transfers.totalBytes))")
                                 .font(.subheadline).foregroundStyle(.secondary)
+                            if let reason = transfers.networkWaitReason {
+                                NetworkWaitBanner(reason: reason)
+                            }
                             if transfers.isPausedForLowPower {
                                 Label("Paused while Low Power Mode is on.", systemImage: "battery.25")
                                     .font(.footnote).foregroundStyle(.orange)
@@ -30,7 +35,7 @@ struct TransferProgressView: View {
                         }
                     }
                 }
-                Section("Videos") {
+                Section {
                     ForEach(transfers.jobs) { job in
                         HStack(spacing: 12) {
                             AssetThumbnail(identifier: job.video.id, side: 44)
@@ -44,25 +49,58 @@ struct TransferProgressView: View {
                             Spacer()
                             stateIcon(job.state)
                         }
+                        .swipeActions {
+                            if !job.state.isFinished {
+                                Button("Cancel", systemImage: "xmark", role: .destructive) { transfers.cancel(jobID: job.id) }
+                            }
+                        }
+                        .contextMenu {
+                            if !job.state.isFinished {
+                                Button("Cancel This Video", systemImage: "xmark.circle", role: .destructive) {
+                                    transfers.cancel(jobID: job.id)
+                                }
+                            }
+                        }
+                    }
+                } header: {
+                    Text("Videos")
+                } footer: {
+                    if transfers.isRunning {
+                        Text("Swipe left on a video to cancel just that one.")
                     }
                 }
+
+                if transfers.isRunning && transfers.jobs.contains(where: { !$0.state.isFinished }) {
+                    Section {
+                        Button("Cancel Move", role: .destructive) { showCancelConfirmation = true }
+                            .frame(maxWidth: .infinity)
+                    } footer: {
+                        Text("Videos already moved stay in your cloud and Library.")
+                    }
+                }
+            }
+            .alert("Cancel the Move?", isPresented: $showCancelConfirmation) {
+                Button("Cancel Move", role: .destructive) { transfers.cancelAll() }
+                Button("Keep Moving", role: .cancel) {}
+            } message: {
+                let left = transfers.jobs.filter { !$0.state.isFinished }.count
+                Text("\(left) video\(left == 1 ? "" : "s") that haven't finished will stay on your iPhone.")
             }
             .navigationTitle(transfers.isRunning ? "Moving Videos" : "Move Finished")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    if transfers.isRunning {
-                        Button("Stop", role: .destructive) { transfers.cancel() }
-                    }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(transfers.isRunning ? "Hide" : "Done") {
+                ToolbarItem(placement: .topBarLeading) {
+                    // Closes the screen; a running move keeps going. A finished batch is cleared.
+                    Button {
                         if !transfers.isRunning {
                             transfers.dismiss()
                             Task { await scanner.scan() }
                         }
                         dismiss()
+                    } label: {
+                        Label("Back", systemImage: "chevron.left").labelStyle(.titleAndIcon)
                     }
+                    .keyboardShortcut(.cancelAction)
                 }
             }
         }
@@ -72,7 +110,7 @@ struct TransferProgressView: View {
         switch state {
         case .moved: .green
         case .failed: .red
-        case .keptOnPhone: .orange
+        case .keptOnPhone, .waitingForNetwork: .orange
         default: .secondary
         }
     }
@@ -85,6 +123,8 @@ struct TransferProgressView: View {
         case .keptOnPhone: Image(systemName: "iphone.badge.exclamationmark").foregroundStyle(.orange)
         case .cancelled: Image(systemName: "minus.circle").foregroundStyle(.secondary)
         case .waiting: Image(systemName: "clock").foregroundStyle(.secondary)
+        case .waitingForNetwork(let reason):
+            Image(systemName: reason.systemImage).foregroundStyle(.orange)
         default: ProgressView()
         }
     }
@@ -125,5 +165,35 @@ private struct SummaryView: View {
             }
         }
         .padding(.vertical, 4)
+    }
+}
+
+/// Explains why uploads are waiting and offers the fix when there is one.
+struct NetworkWaitBanner: View {
+    let reason: NetworkWaitReason
+    @Environment(TransferEngine.self) private var transfers
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label(reason.message, systemImage: reason.systemImage)
+                .font(.footnote)
+                .foregroundStyle(.orange)
+            switch reason {
+            case .wifiOnly:
+                Text("The videos stay in the queue and upload as soon as you're on Wi-Fi.")
+                    .font(.footnote).foregroundStyle(.secondary)
+                Button("Upload These with Mobile Data") { transfers.allowMobileDataForListedVideos() }
+                    .font(.footnote.weight(.semibold))
+                Text("Only the videos in this list. Videos you add later still wait for Wi-Fi.")
+                    .font(.caption).foregroundStyle(.secondary)
+            case .cellularDenied:
+                Button("Open iOS Settings") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                }
+                .font(.footnote.weight(.semibold))
+            default:
+                EmptyView()
+            }
+        }
     }
 }

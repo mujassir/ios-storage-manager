@@ -9,7 +9,7 @@ struct DashboardView: View {
     @Environment(AccountManager.self) private var accounts
     @Environment(TransferEngine.self) private var transfers
     @Environment(AutoMoveService.self) private var autoMove
-    @Environment(ProStore.self) private var store
+    @Environment(AppSettings.self) private var settings
     @Environment(\.modelContext) private var context
     @Query private var linkedAccounts: [LinkedAccount]
     @Query private var movedVideos: [MovedVideo]
@@ -24,8 +24,15 @@ struct DashboardView: View {
         return movedVideos.filter { $0.isPendingCleanup && onPhone.contains($0.originalAssetIdentifier) }
     }
 
+    /// Phone videos that aren't queued, moving or already verified in the cloud (those are in the Library).
+    private var notYetMoved: [VideoAsset] {
+        var hidden = Set(movedVideos.filter { $0.isVerified && !$0.originalAssetIdentifier.isEmpty }.map(\.originalAssetIdentifier))
+        for job in transfers.jobs where !job.state.isFinished { hidden.insert(job.id) }
+        return scanner.videos.filter { !hidden.contains($0.id) }
+    }
+
     private var autoMovePlan: [AutoMoveRule.Destination: [VideoAsset]] {
-        store.isPro && autoMove.hasEnabledRules && !transfers.isRunning ? autoMove.plan(for: scanner.videos) : [:]
+        autoMove.hasEnabledRules && !transfers.isRunning ? autoMove.plan(for: scanner.videos) : [:]
     }
 
     var body: some View {
@@ -101,7 +108,7 @@ struct DashboardView: View {
                 .foregroundStyle(.secondary)
             Button("Move Now") {
                 for (destination, batch) in autoMovePlan.sorted(by: { $0.value.count > $1.value.count }).prefix(1) {
-                    transfers.start(batch, destination: AutoMoveService.engineDestination(destination), deleteAfterMove: true, context: context)
+                    transfers.start(batch, destination: AutoMoveService.engineDestination(destination), deleteAfterMove: settings.deleteAfterMove, context: context)
                 }
                 showProgress = true
             }
@@ -156,7 +163,18 @@ struct DashboardView: View {
         let free = connected.compactMap { accounts.quota(for: $0)?.freeBytes }.reduce(0, +)
         let movedBytes = movedVideos.reduce(0) { $0 + $1.sizeBytes }
         return Card {
-            Label("Your clouds", systemImage: "cloud").font(.headline)
+            Button { selectedTab = .clouds } label: {
+                HStack {
+                    Label("Your cloud accounts", systemImage: "cloud").font(.headline)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Opens the Clouds tab")
             if connected.isEmpty {
                 Text("Connect a free cloud account to start moving videos.")
                     .foregroundStyle(.secondary)
@@ -206,39 +224,67 @@ struct DashboardView: View {
     }
 
     private var biggestVideosCard: some View {
-        Card {
-            Label("Biggest videos", systemImage: "arrow.up.right.video").font(.headline)
-            if scanner.videos.isEmpty {
-                Text(scanner.isScanning ? "Scanning…" : "No videos found.").foregroundStyle(.secondary)
-            }
-            ForEach(scanner.videos.prefix(5)) { video in
-                HStack(spacing: 12) {
-                    AssetThumbnail(identifier: video.id, side: 48)
-                    VStack(alignment: .leading) {
-                        Text(video.creationDate?.formatted(date: .abbreviated, time: .omitted) ?? video.filename)
-                        Text(DurationFormatting.string(video.durationSeconds)).font(.caption).foregroundStyle(.secondary)
-                    }
+        // The whole card opens the Videos tab.
+        Button {
+            videoFilter = .all
+            selectedTab = .videos
+        } label: {
+            Card {
+                HStack {
+                    Label("Biggest videos", systemImage: "arrow.up.right.video").font(.headline)
                     Spacer()
-                    Text(ByteFormatting.string(video.sizeBytes)).font(.subheadline.monospacedDigit())
+                    Image(systemName: "chevron.right")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+                if scanner.videos.isEmpty {
+                    Text(scanner.isScanning ? "Scanning…" : "No videos found.").foregroundStyle(.secondary)
+                }
+                ForEach(notYetMoved.prefix(5)) { video in
+                    HStack(spacing: 12) {
+                        AssetThumbnail(identifier: video.id, side: 48)
+                        VStack(alignment: .leading) {
+                            Text(video.creationDate?.formatted(date: .abbreviated, time: .omitted) ?? video.filename)
+                            Text(DurationFormatting.string(video.durationSeconds)).font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Text(ByteFormatting.string(video.sizeBytes)).font(.subheadline.monospacedDigit())
+                    }
+                }
+                if notYetMoved.count > 5 {
+                    Text("See all videos").foregroundStyle(.tint)
                 }
             }
-            if scanner.videos.count > 5 {
-                Button("See all videos") {
-                    videoFilter = .all
-                    selectedTab = .videos
-                }
-            }
+            .contentShape(.rect)
         }
+        .buttonStyle(.plain)
+        .accessibilityHint("Opens the Videos tab")
     }
 
+    /// Tapping anywhere opens the progress screen, where the Wi-Fi and mobile data options are.
     private var activeTransferCard: some View {
-        Card {
-            Label("Moving videos", systemImage: "arrow.up.circle").font(.headline)
-            ProgressView(value: transfers.fractionCompleted)
-            Text("\(transfers.finishedCount) of \(transfers.jobs.count) · \(ByteFormatting.string(transfers.completedBytes)) of \(ByteFormatting.string(transfers.totalBytes))")
-                .font(.subheadline).foregroundStyle(.secondary)
-            Button("Show Progress") { selectedTab = .videos }
+        Button { showProgress = true } label: {
+            Card {
+                HStack {
+                    Label("Moving videos", systemImage: "arrow.up.circle").font(.headline)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+                ProgressView(value: transfers.fractionCompleted)
+                Text("\(transfers.finishedCount) of \(transfers.jobs.count) · \(ByteFormatting.string(transfers.completedBytes)) of \(ByteFormatting.string(transfers.totalBytes))")
+                    .font(.subheadline).foregroundStyle(.secondary)
+                if let reason = transfers.networkWaitReason {
+                    Label(reason.message, systemImage: reason.systemImage)
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                }
+            }
+            .contentShape(.rect)
         }
+        .buttonStyle(.plain)
+        .accessibilityHint("Shows move progress")
     }
 }
 

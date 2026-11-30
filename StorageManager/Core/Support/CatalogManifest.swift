@@ -1,6 +1,6 @@
 import Foundation
 
-/// `Storage Manager/index.json` inside every cloud account: a copy of the catalog entries stored there.
+/// `Offload/index.json` inside every cloud account: a copy of the catalog entries stored there.
 /// If iCloud is off or its data is gone, reconnecting the account rebuilds the gallery from this file.
 nonisolated struct CatalogManifest: Codable, Sendable, Equatable {
     static let currentVersion = 1

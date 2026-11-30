@@ -124,11 +124,11 @@ struct AutoMoveRuleTests {
 
 struct DeepLinkTests {
     @Test func parsesLinks() {
-        #expect(DeepLink(url: URL(string: "storagemanager://cleanup")!) == .cleanup)
-        #expect(DeepLink(url: URL(string: "storagemanager://videos?filter=large")!) == .videos(.large))
-        #expect(DeepLink(url: URL(string: "storagemanager://videos")!) == .videos(nil))
-        #expect(DeepLink(url: URL(string: "storagemanager://library")!)?.tab == .library)
+        #expect(DeepLink(url: URL(string: "offload://cleanup")!) == .cleanup)
+        #expect(DeepLink(url: URL(string: "offload://videos?filter=large")!) == .videos(.large))
+        #expect(DeepLink(url: URL(string: "offload://videos")!) == .videos(nil))
+        #expect(DeepLink(url: URL(string: "offload://library")!)?.tab == .library)
         #expect(DeepLink(url: URL(string: "https://example.com")!) == nil)
-        #expect(DeepLink(url: URL(string: "storagemanager://nope")!) == nil)
+        #expect(DeepLink(url: URL(string: "offload://nope")!) == nil)
     }
 }

@@ -31,7 +31,9 @@ struct WelcomeBackView: View {
                 Section("Accounts") {
                     ForEach(accounts) { account in
                         HStack {
-                            Image(systemName: account.provider.symbolName).frame(width: 30)
+                            Image(systemName: account.provider.symbolName)
+                                .foregroundStyle(account.provider.brandColor)
+                                .frame(width: 30)
                             VStack(alignment: .leading) {
                                 Text(account.provider.displayName).font(.headline)
                                 Text(account.email).font(.subheadline).foregroundStyle(.secondary)

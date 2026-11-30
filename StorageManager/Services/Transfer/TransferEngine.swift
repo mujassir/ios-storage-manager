@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import UserNotifications
 import UIKit
 import Observation
 
@@ -26,6 +27,8 @@ final class TransferEngine {
         case preparing(Double)
         case analyzing
         case uploading(Double)
+        /// The upload is held back or retrying because of the connection; the reason says why.
+        case waitingForNetwork(NetworkWaitReason)
         case verifying
         case moved
         /// Uploaded, but the cloud copy couldn't be verified, so the original stays on the phone.
@@ -35,6 +38,7 @@ final class TransferEngine {
 
         var isKeptOnPhone: Bool { if case .keptOnPhone = self { return true } else { return false } }
         var isFailed: Bool { if case .failed = self { return true } else { return false } }
+        var isWaitingForNetwork: Bool { if case .waitingForNetwork = self { return true } else { return false } }
 
         var isFinished: Bool {
             switch self {
@@ -49,6 +53,7 @@ final class TransferEngine {
             case .preparing(let p): p > 0 ? "Downloading from iCloud \(Int(p * 100))%" : "Preparing"
             case .analyzing: "Analyzing"
             case .uploading(let p): "Uploading \(Int(p * 100))%"
+            case .waitingForNetwork(let reason): reason.message
             case .verifying: "Verifying"
             case .moved: "Moved"
             case .keptOnPhone: "Uploaded · kept on phone"
@@ -60,9 +65,13 @@ final class TransferEngine {
 
     struct Job: Identifiable {
         let video: VideoAsset
+        var destination: Destination = .automatic
+        var deleteAfterMove = false
         var state: JobState = .waiting
         var account: AccountKey?
         var uploadedBytes: Int64 = 0
+        /// Allowed to upload over mobile data even with "Upload on Wi-Fi only" on.
+        var usesMobileData = false
         var id: String { video.id }
     }
 
@@ -86,19 +95,36 @@ final class TransferEngine {
     @ObservationIgnored private let insights: VideoInsightService
     @ObservationIgnored private let settings: AppSettings
     @ObservationIgnored private let background: ContinuedProcessingCoordinator
+    @ObservationIgnored private let network: NetworkMonitor
     @ObservationIgnored private let reviewPrompt: ReviewPromptTracker
     @ObservationIgnored private var runTask: Task<Void, Never>?
     @ObservationIgnored private var reportsBackgroundProgress = true
+    /// Moves the user started are saved so they continue after the app is closed or restarted.
+    /// Auto-move batches aren't saved: the next scheduled run picks them up again.
+    @ObservationIgnored private var savesQueue = false
+    @ObservationIgnored private var didRestoreQueue = false
+    /// Background resume runs: videos cut off when iOS ends the run stay in the saved queue,
+    /// and originals aren't deleted (iOS needs the user to confirm that in the app).
+    @ObservationIgnored private var isBackgroundResume = false
+    /// The batch should run as an iOS background move, but it hasn't been started yet.
+    @ObservationIgnored private var wantsBackgroundTask = false
 
     init(photos: PhotoLibraryService, accounts: AccountManager, insights: VideoInsightService,
-         settings: AppSettings, background: ContinuedProcessingCoordinator,
+         settings: AppSettings, background: ContinuedProcessingCoordinator, network: NetworkMonitor,
          reviewPrompt: ReviewPromptTracker) {
         self.photos = photos
         self.accounts = accounts
         self.insights = insights
         self.settings = settings
         self.background = background
+        self.network = network
         self.reviewPrompt = reviewPrompt
+    }
+
+    /// The network problem holding back the current upload, if any (for banners on the progress screens).
+    var networkWaitReason: NetworkWaitReason? {
+        for job in jobs { if case .waitingForNetwork(let reason) = job.state { return reason } }
+        return nil
     }
 
     var totalBytes: Int64 { jobs.reduce(0) { $0 + $1.video.sizeBytes } }
@@ -109,11 +135,23 @@ final class TransferEngine {
 
     // MARK: Control
 
+    /// Starts a move, or adds the videos to the end of the one already running.
+    /// Videos already in the current list are skipped.
     func start(_ videos: [VideoAsset], destination: Destination, deleteAfterMove: Bool, context: ModelContext) {
-        guard !isRunning, !videos.isEmpty else { return }
-        prepare(videos)
-        runTask = Task<Void, Never> { [weak self] in
-            await self?.run(destination: destination, deleteAfterMove: deleteAfterMove, showsSystemProgress: true, context: context)
+        if isRunning {
+            let queued = Set(jobs.map(\.id))
+            jobs += videos.filter { !queued.contains($0.id) }
+                .map { Job(video: $0, destination: destination, deleteAfterMove: deleteAfterMove) }
+            saveQueue()
+            reportBackgroundProgress()
+            return
+        }
+        guard !videos.isEmpty else { return }
+        prepare(videos, destination: destination, deleteAfterMove: deleteAfterMove)
+        savesQueue = true
+        saveQueue()
+        runTask = Task { [weak self] in
+            await self?.run(showsSystemProgress: true, context: context)
         }
     }
 
@@ -121,9 +159,10 @@ final class TransferEngine {
     /// where originals are not deleted (that needs the user's confirmation in the foreground).
     func runToCompletion(_ videos: [VideoAsset], destination: Destination, context: ModelContext) async -> Summary? {
         guard !isRunning, !videos.isEmpty else { return nil }
-        prepare(videos)
+        prepare(videos, destination: destination, deleteAfterMove: false)
+        savesQueue = false
         let task = Task<Void, Never> { [weak self] in
-            await self?.run(destination: destination, deleteAfterMove: false, showsSystemProgress: false, context: context)
+            await self?.run(showsSystemProgress: false, context: context)
         }
         runTask = task
         await withTaskCancellationHandler {
@@ -134,8 +173,8 @@ final class TransferEngine {
         return summary
     }
 
-    private func prepare(_ videos: [VideoAsset]) {
-        jobs = videos.map { Job(video: $0) }
+    private func prepare(_ videos: [VideoAsset], destination: Destination, deleteAfterMove: Bool) {
+        jobs = videos.map { Job(video: $0, destination: destination, deleteAfterMove: deleteAfterMove) }
         summary = nil
         isRunning = true
     }
@@ -158,6 +197,144 @@ final class TransferEngine {
         runTask?.cancel()
     }
 
+    @ObservationIgnored private var currentJob: (id: String, task: Task<Void, Error>)?
+    @ObservationIgnored private var finishedEntry: MovedVideo?
+
+    /// Cancels one video: stops it if it's uploading, or takes it out of the queue if it hasn't started.
+    /// The rest of the move carries on.
+    func cancel(jobID: String) {
+        if let currentJob, currentJob.id == jobID {
+            currentJob.task.cancel()
+        } else if let index = jobs.firstIndex(where: { $0.id == jobID }), !jobs[index].state.isFinished {
+            jobs[index].state = .cancelled
+            saveQueue()
+            reportBackgroundProgress()
+        }
+    }
+
+    /// Cancels every video that hasn't finished. Videos already moved stay in the cloud.
+    func cancelAll() {
+        for index in jobs.indices where !jobs[index].state.isFinished && jobs[index].id != currentJob?.id {
+            jobs[index].state = .cancelled
+        }
+        currentJob?.task.cancel()
+        saveQueue()
+    }
+
+    // MARK: Saved queue
+
+    private struct SavedJob: Codable {
+        let assetID: String
+        let account: AccountKey?
+        let deleteAfterMove: Bool
+        var usesMobileData: Bool? = nil
+    }
+
+    private static let queueKey = "transfers.queue"
+
+    /// Saves the videos that haven't finished yet. Called whenever the list or a video's outcome changes.
+    private func saveQueue() {
+        guard savesQueue else { return }
+        let pending = jobs.filter { !$0.state.isFinished || (isBackgroundResume && $0.state == .cancelled) }.map {
+            SavedJob(assetID: $0.id, account: $0.destination.preferredAccount, deleteAfterMove: $0.deleteAfterMove,
+                     usesMobileData: $0.usesMobileData)
+        }
+        if pending.isEmpty {
+            UserDefaults.standard.removeObject(forKey: Self.queueKey)
+        } else if let data = try? JSONEncoder().encode(pending) {
+            UserDefaults.standard.set(data, forKey: Self.queueKey)
+        }
+    }
+
+    /// After launch, continues a move that was still queued when the app closed. Videos no longer in the
+    /// library, or already verified in the cloud, are skipped. Runs once, after the first library scan.
+    func resumeSavedQueue(from library: [VideoAsset], context: ModelContext) {
+        guard !didRestoreQueue, !isRunning else { return }
+        didRestoreQueue = true
+        let restored = savedJobs(in: library, context: context)
+        UserDefaults.standard.removeObject(forKey: Self.queueKey)
+        // Keep the saved order; videos with the same account and delete choice go in together.
+        for job in restored {
+            start([job.video], destination: job.destination, deleteAfterMove: job.deleteAfterMove, context: context)
+            if job.usesMobileData, let index = jobs.firstIndex(where: { $0.id == job.id }) {
+                jobs[index].usesMobileData = true
+            }
+        }
+        saveQueue()
+    }
+
+    /// There are videos saved in the queue (for scheduling a background resume).
+    var hasSavedQueue: Bool { UserDefaults.standard.data(forKey: Self.queueKey) != nil }
+
+    /// The saved queue as jobs, without videos that left the library or are already verified in the cloud.
+    private func savedJobs(in library: [VideoAsset], context: ModelContext) -> [Job] {
+        guard let data = UserDefaults.standard.data(forKey: Self.queueKey),
+              let saved = try? JSONDecoder().decode([SavedJob].self, from: data) else { return [] }
+        let byID = Dictionary(library.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let inCloud = Set(((try? context.fetch(FetchDescriptor<MovedVideo>())) ?? [])
+            .filter(\.isVerified).map(\.originalAssetIdentifier))
+        return saved.compactMap { job in
+            guard let video = byID[job.assetID], !inCloud.contains(job.assetID) else { return nil }
+            let usesMobileData = job.usesMobileData ?? false
+            if usesMobileData { NetworkPolicy.allowMobileData(for: [video.id]) }
+            return Job(video: video, destination: job.account.map { .account($0) } ?? .automatic,
+                       deleteAfterMove: job.deleteAfterMove, usesMobileData: usesMobileData)
+        }
+    }
+
+    /// Continues the saved queue from iOS's background task while Offload isn't open. Skips the run when
+    /// uploads can't start (e.g. "Upload on Wi-Fi only" on mobile data). If a move is already running
+    /// (the app was only suspended), waits for it instead. Returns how many videos reached the cloud.
+    func runSavedQueueInBackground(library: [VideoAsset], context: ModelContext) async -> Int {
+        if isRunning {
+            while isRunning && !Task.isCancelled { try? await Task.sleep(for: .seconds(1)) }
+            return 0
+        }
+        guard canUploadNow else { return 0 }
+        let restored = savedJobs(in: library, context: context)
+        guard !restored.isEmpty else {
+            UserDefaults.standard.removeObject(forKey: Self.queueKey)
+            return 0
+        }
+        didRestoreQueue = true
+        jobs = restored
+        summary = nil
+        isRunning = true
+        savesQueue = true
+        isBackgroundResume = true
+        defer { isBackgroundResume = false }
+        let task = Task<Void, Never> { [weak self] in
+            await self?.run(showsSystemProgress: false, context: context)
+        }
+        runTask = task
+        await withTaskCancellationHandler {
+            await task.value
+        } onCancel: {
+            task.cancel()
+        }
+        return summary?.movedCount ?? 0
+    }
+
+    /// False while "Upload on Wi-Fi only" is on without Wi-Fi, or there's no connection.
+    var canUploadNow: Bool { blockingReason() == nil }
+
+    /// Starts iOS's background move once uploads can actually run. iOS only accepts it while the app is open.
+    private func beginBackgroundTaskIfPossible() {
+        guard wantsBackgroundTask, canUploadNow, UIApplication.shared.applicationState == .active else { return }
+        wantsBackgroundTask = false
+        let remaining = jobs.filter { !$0.state.isFinished }.count
+        background.begin(title: "Moving \(remaining) video\(remaining == 1 ? "" : "s")", subtitle: "Starting…") { [weak self] in
+            self?.backgroundTimeEnded()
+        }
+    }
+
+    /// iOS ended the background task, usually because nothing moved for a while. When the move is waiting
+    /// for Wi-Fi or a connection, keep it queued: it carries on when Offload is open and the network allows it.
+    private func backgroundTimeEnded() {
+        if blockingReason() != nil || networkWaitReason != nil { return }
+        cancel()
+    }
+
     /// Clears the finished batch from the screen.
     func dismiss() {
         guard !isRunning else { return }
@@ -167,14 +344,12 @@ final class TransferEngine {
 
     // MARK: Batch
 
-    private func run(destination: Destination, deleteAfterMove: Bool, showsSystemProgress: Bool, context: ModelContext) async {
-        let count = jobs.count
+    private func run(showsSystemProgress: Bool, context: ModelContext) async {
         reportsBackgroundProgress = showsSystemProgress
-        if showsSystemProgress {
-            background.begin(title: "Moving \(count) video\(count == 1 ? "" : "s")", subtitle: "Starting…") { [weak self] in
-                self?.cancel()
-            }
-        }
+        wantsBackgroundTask = showsSystemProgress
+        // With "Upload on Wi-Fi only" and no Wi-Fi, don't start iOS's background move yet: nothing could upload,
+        // and iOS would end it for making no progress. It starts once the connection allows uploads.
+        beginBackgroundTaskIfPossible()
         // Videos already verified in the cloud are not uploaded again.
         let alreadyInCloud = Dictionary(
             ((try? context.fetch(FetchDescriptor<MovedVideo>())) ?? [])
@@ -186,25 +361,39 @@ final class TransferEngine {
         let linked = (try? context.fetch(FetchDescriptor<LinkedAccount>())) ?? []
         let connected = linked.filter { accounts.isConnected($0) }
         await accounts.refreshAllQuotas(connected)
-        var allocator = StorageAllocator(freeBytes: Dictionary(
-            connected.compactMap { account in accounts.quota(for: account).map { (account.accountKey, $0.freeBytes) } },
-            uniquingKeysWith: { first, _ in first }
-        ))
-        let preferred = destination.preferredAccount
+        let quotas = connected.map { ($0.accountKey, accounts.quota(for: $0)) }
+        var allocator = StorageAllocator(
+            freeBytes: Dictionary(
+                quotas.compactMap { key, quota in quota.flatMap { $0.isFreeSpaceKnown ? (key, $0.freeBytes) : nil } },
+                uniquingKeysWith: { first, _ in first }
+            ),
+            unknownSpace: Set(quotas.compactMap { key, quota in quota?.isFreeSpaceKnown == false ? key : nil })
+        )
 
         let workDirectory = FileManager.default.temporaryDirectory.appending(path: "Transfers/\(UUID().uuidString)")
         var movedEntries: [MovedVideo] = []
+        var entriesToDelete: [MovedVideo] = []
         var touchedAccounts: Set<AccountKey> = []
+        var result = Summary()
 
-        for index in jobs.indices {
+        // Videos can be added while this runs (`start` appends to `jobs`), so loop until none are left,
+        // including ones added while waiting for the delete confirmation.
+        var index = 0
+        repeat {
+        while index < jobs.count {
+            defer { index += 1 }
+            let preferred = jobs[index].destination.preferredAccount
             if Task.isCancelled {
                 jobs[index].state = .cancelled
                 continue
             }
+            // Cancelled from the progress screen before its turn.
+            if jobs[index].state.isFinished { continue }
             let video = jobs[index].video
             if let existing = alreadyInCloud[video.id] {
                 jobs[index].account = existing.accountKey
                 movedEntries.append(existing)
+                if jobs[index].deleteAfterMove { entriesToDelete.append(existing) }
                 jobs[index].state = .moved
                 continue
             }
@@ -213,10 +402,27 @@ final class TransferEngine {
                 continue
             }
             jobs[index].account = key
+            // Its own task, so one video can be cancelled without stopping the rest.
+            // (The result goes through `finishedEntry`: SwiftData models can't be returned across tasks.)
+            finishedEntry = nil
+            let jobTask = Task {
+                // Tags this video's uploads, so a "use mobile data" choice for it reaches the HTTP layer.
+                try await NetworkPolicy.$currentJobID.withValue(video.id) {
+                    self.finishedEntry = try await self.move(video, at: index, to: key, workDirectory: workDirectory, context: context)
+                }
+            }
+            currentJob = (video.id, jobTask)
+            defer { currentJob = nil }
             do {
-                let entry = try await move(video, at: index, to: key, workDirectory: workDirectory, context: context)
+                try await withTaskCancellationHandler {
+                    try await jobTask.value
+                } onCancel: {
+                    jobTask.cancel()
+                }
+                guard let entry = finishedEntry else { throw CancellationError() }
                 touchedAccounts.insert(key)
                 movedEntries.append(entry)
+                if jobs[index].deleteAfterMove { entriesToDelete.append(entry) }
                 jobs[index].state = .moved
                 reviewPrompt.recordSuccessfulUpload()
             } catch let error as VerificationFailed {
@@ -229,37 +435,38 @@ final class TransferEngine {
                 jobs[index].state = .cancelled
             } catch {
                 allocator.release(sizeBytes: video.sizeBytes, from: key)
-                jobs[index].state = Task.isCancelled ? .cancelled : .failed(error.localizedDescription)
+                jobs[index].state = Task.isCancelled || jobTask.isCancelled ? .cancelled : .failed(error.localizedDescription)
             }
+            saveQueue()
             reportBackgroundProgress()
         }
-        try? FileManager.default.removeItem(at: workDirectory)
-
-        var result = Summary(
-            movedCount: movedEntries.count,
-            keptCount: jobs.filter(\.state.isKeptOnPhone).count,
-            failedCount: jobs.filter(\.state.isFailed).count
-        )
 
         // One confirmation for the whole batch. Deleting needs the app on screen, so wait for the user.
-        if deleteAfterMove && !movedEntries.isEmpty {
+        if !entriesToDelete.isEmpty && !Task.isCancelled && !isBackgroundResume {
             isWaitingToDelete = true
-            background.update(fractionCompleted: 1, subtitle: "Open Storage Manager to finish")
+            background.update(fractionCompleted: 1, subtitle: "Open Offload to finish")
             while UIApplication.shared.applicationState != .active {
                 try? await Task.sleep(for: .seconds(1))
             }
             do {
-                try await photos.deleteVideos(withIdentifiers: movedEntries.map(\.originalAssetIdentifier))
-                for entry in movedEntries { entry.deletedFromDevice = true }
+                try await photos.deleteVideos(withIdentifiers: entriesToDelete.map(\.originalAssetIdentifier))
+                for entry in entriesToDelete { entry.deletedFromDevice = true }
                 result.deletedFromPhone = true
                 let localIDs = Set(jobs.filter { $0.video.isLocallyAvailable }.map(\.video.id))
-                result.freedBytes = movedEntries.filter { localIDs.contains($0.originalAssetIdentifier) }.reduce(0) { $0 + $1.sizeBytes }
+                result.freedBytes += entriesToDelete.filter { localIDs.contains($0.originalAssetIdentifier) }.reduce(0) { $0 + $1.sizeBytes }
             } catch {
                 result.deletionDeclined = true
             }
+            entriesToDelete = []
             isWaitingToDelete = false
             try? context.save()
         }
+        } while index < jobs.count
+        try? FileManager.default.removeItem(at: workDirectory)
+
+        result.movedCount = movedEntries.count
+        result.keptCount = jobs.filter(\.state.isKeptOnPhone).count
+        result.failedCount = jobs.filter(\.state.isFailed).count
 
         for key in touchedAccounts {
             try? await accounts.syncManifest(for: key, context: context)
@@ -269,6 +476,9 @@ final class TransferEngine {
 
         summary = result
         isRunning = false
+        wantsBackgroundTask = false
+        for job in jobs { NetworkPolicy.forgetMobileData(for: job.id) }
+        saveQueue()
         if showsSystemProgress { background.finish(success: result.failedCount == 0) }
     }
 
@@ -299,7 +509,8 @@ final class TransferEngine {
         let thumbnail = await photos.catalogThumbnailJPEG(for: video.id)
         let insight = await insights.insight(
             thumbnailJPEG: thumbnail, latitude: video.latitude, longitude: video.longitude,
-            date: video.creationDate, durationSeconds: video.durationSeconds, useAI: settings.useAppleIntelligence
+            date: video.creationDate, durationSeconds: video.durationSeconds,
+            isScreenRecording: video.isScreenRecording, useAI: settings.useAppleIntelligence
         )
 
         // 3. Upload.
@@ -309,12 +520,10 @@ final class TransferEngine {
             filename: filename,
             mimeType: CloudPaths.mimeType(forFilename: filename),
             createdAt: video.creationDate,
-            description: "Moved from iPhone by Storage Manager. Original file: \(video.filename)"
+            description: "Moved from iPhone by Offload. Original file: \(video.filename)"
         )
-        jobs[index].state = .uploading(0)
-        var remote = try await provider.upload(fileURL: fileURL, metadata: metadata) { [weak self] sent in
-            self?.setUploaded(sent, of: localSize, at: index)
-        }
+        var remote = try await uploadWhenConnected(fileURL: fileURL, size: localSize, metadata: metadata,
+                                                   provider: provider, at: index)
 
         // 4. Verify size and checksum.
         jobs[index].state = .verifying
@@ -325,6 +534,7 @@ final class TransferEngine {
         let checksumMatches = switch checksumKind {
         case .md5Hex: remote.checksum.lowercased() == localChecksum.lowercased()
         case .quickXorBase64: remote.checksum == localChecksum
+        case .dropboxContentHash: remote.checksum.lowercased() == localChecksum.lowercased()
         }
         let verified = remote.sizeBytes == localSize && !remote.checksum.isEmpty && checksumMatches
 
@@ -354,6 +564,156 @@ final class TransferEngine {
 
         guard verified else { throw VerificationFailed(remoteSize: remote.sizeBytes, localSize: localSize) }
         return entry
+    }
+
+    // MARK: Network
+
+    /// Uploads once the connection allows it, and retries after network failures, showing the reason meanwhile.
+    /// A retry starts a new upload session, so its progress starts again from 0.
+    private func uploadWhenConnected(fileURL: URL, size: Int64, metadata: UploadMetadata,
+                                     provider: CloudProvider, at index: Int) async throws -> RemoteFile {
+        var failures = 0
+        while true {
+            while let reason = blockingReason() {
+                setWaiting(reason, at: index)
+                try await Task.sleep(for: .seconds(1))
+            }
+            beginBackgroundTaskIfPossible()
+            jobs[index].uploadedBytes = 0
+            jobs[index].state = .uploading(0)
+            let watcher = Task { [weak self] in await self?.watchUpload(at: index, size: size) }
+            do {
+                let remote = try await provider.upload(fileURL: fileURL, metadata: metadata) { [weak self] sent in
+                    self?.setUploaded(sent, of: size, at: index)
+                }
+                watcher.cancel()
+                return remote
+            } catch {
+                watcher.cancel()
+                guard !Task.isCancelled, let reason = networkReason(for: error) else { throw error }
+                jobs[index].uploadedBytes = 0
+                setWaiting(reason, at: index)
+                if !reason.isBlocking {
+                    failures += 1
+                    guard failures <= 20 else { throw error }
+                    try await Task.sleep(for: .seconds(min(30, 5 * failures)))
+                }
+            }
+        }
+    }
+
+    /// A reason the upload can't start on the current connection, for the video uploading now
+    /// (or the next one). Videos the user allowed on mobile data aren't held back by Wi-Fi only.
+    private func blockingReason() -> NetworkWaitReason? {
+        switch network.connection {
+        case .offline(let cellularDenied): return cellularDenied ? .cellularDenied : .offline
+        case .cellular:
+            if NetworkPolicy.allowsCellular { return nil }
+            let jobID = currentJob?.id ?? jobs.first { !$0.state.isFinished }?.id
+            return jobID.map(NetworkPolicy.isMobileDataAllowed(for:)) == true ? nil : .wifiOnly
+        case .wifi, .wired: return nil
+        }
+    }
+
+    /// "Upload with Mobile Data" on the progress screen: the videos listed right now may use mobile data.
+    /// Videos added later still follow "Upload on Wi-Fi only".
+    func allowMobileDataForListedVideos() {
+        let ids = jobs.filter { !$0.state.isFinished }.map(\.id)
+        NetworkPolicy.allowMobileData(for: ids)
+        for index in jobs.indices where ids.contains(jobs[index].id) { jobs[index].usesMobileData = true }
+        saveQueue()
+    }
+
+    /// Maps a failed upload to a connection problem, or nil when the error isn't about the network.
+    private func networkReason(for error: Error) -> NetworkWaitReason? {
+        if error is WiFiRequiredError { return .wifiOnly }
+        guard let urlError = error as? URLError else { return nil }
+        switch urlError.code {
+        case .notConnectedToInternet, .networkConnectionLost, .timedOut, .cannotConnectToHost, .cannotFindHost,
+             .dnsLookupFailed, .dataNotAllowed, .internationalRoamingOff, .secureConnectionFailed:
+            if urlError.networkUnavailableReason == .cellular { return .wifiOnly }
+            if let reason = blockingReason() { return reason }
+            if urlError.code == .dataNotAllowed { return .cellularDenied }
+            return network.connection == .cellular ? .cellularNotReachingInternet : .wifiNotReachingInternet
+        default:
+            return nil
+        }
+    }
+
+    /// While an upload runs, shows when the connection drops or no bytes have gone through for a while.
+    private func watchUpload(at index: Int, size: Int64) async {
+        var lastBytes: Int64 = -1
+        var lastChange = ContinuousClock.now
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled, jobs.indices.contains(index) else { return }
+            let bytes = jobs[index].uploadedBytes
+            if bytes != lastBytes { lastBytes = bytes; lastChange = .now }
+            let stalled = ContinuousClock.now - lastChange > .seconds(20)
+            switch jobs[index].state {
+            case .uploading, .waitingForNetwork:
+                if let reason = blockingReason() ?? (stalled ? .slowConnection : nil) {
+                    setWaiting(reason, at: index)
+                } else {
+                    jobs[index].state = .uploading(size > 0 ? Double(bytes) / Double(size) : 0)
+                }
+            default:
+                return
+            }
+        }
+    }
+
+    private func setWaiting(_ reason: NetworkWaitReason, at index: Int) {
+        guard jobs.indices.contains(index), jobs[index].state != .waitingForNetwork(reason) else { return }
+        jobs[index].state = .waitingForNetwork(reason)
+        if reason.isBlocking { askForReminderPermissionOnce() }
+        if reportsBackgroundProgress {
+            background.update(fractionCompleted: fractionCompleted, subtitle: reason.message)
+        }
+    }
+
+    // MARK: Reminder
+
+    @ObservationIgnored private var didAskForReminderPermission = false
+
+    /// The first time a move has to wait for Wi-Fi or a connection, asks to send notifications,
+    /// so Offload can remind the user when they leave the app. iOS only shows the question once.
+    private func askForReminderPermissionOnce() {
+        guard !didAskForReminderPermission, UIApplication.shared.applicationState == .active else { return }
+        didAskForReminderPermission = true
+        Task { _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) }
+    }
+
+    private static let reminderID = "queue.waiting"
+
+    /// Called when the user leaves the app: if videos are waiting for Wi-Fi or a connection, says so.
+    func remindIfWaiting() {
+        guard isRunning, let reason = blockingReason() ?? networkWaitReason.flatMap({ $0.isBlocking ? $0 : nil }) else { return }
+        let count = jobs.filter { !$0.state.isFinished }.count
+        guard count > 0 else { return }
+        let content = UNMutableNotificationContent()
+        let videos = "\(count) video\(count == 1 ? "" : "s")"
+        switch reason {
+        case .wifiOnly, .cellularDenied:
+            content.title = "\(videos) waiting for Wi-Fi"
+            content.body = "Open Offload when you're on Wi-Fi to upload \(count == 1 ? "it" : "them")."
+        default:
+            content.title = "\(videos) waiting for a connection"
+            content.body = "Open Offload when you're back online to upload \(count == 1 ? "it" : "them")."
+        }
+        content.sound = .default
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 3, repeats: false)
+        Task {
+            try? await UNUserNotificationCenter.current().add(
+                UNNotificationRequest(identifier: Self.reminderID, content: content, trigger: trigger))
+        }
+    }
+
+    /// Called when the app opens: the reminder is no longer needed.
+    func clearReminder() {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [Self.reminderID])
+        center.removeDeliveredNotifications(withIdentifiers: [Self.reminderID])
     }
 
     // MARK: Progress

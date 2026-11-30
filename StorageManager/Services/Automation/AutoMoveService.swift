@@ -20,14 +20,12 @@ final class AutoMoveService {
 
     @ObservationIgnored private let photos: PhotoLibraryService
     @ObservationIgnored private let transfers: TransferEngine
-    @ObservationIgnored private let store: ProStore
     @ObservationIgnored private let container: ModelContainer
     @ObservationIgnored private let defaults = SharedContainer.defaults
 
-    init(photos: PhotoLibraryService, transfers: TransferEngine, store: ProStore, container: ModelContainer) {
+    init(photos: PhotoLibraryService, transfers: TransferEngine, container: ModelContainer) {
         self.photos = photos
         self.transfers = transfers
-        self.store = store
         self.container = container
         if let data = defaults.data(forKey: Self.rulesKey),
            let saved = try? JSONDecoder().decode([AutoMoveRule].self, from: data) {
@@ -63,7 +61,7 @@ final class AutoMoveService {
         if hasEnabledRules {
             Task { _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) }
             schedule()
-        } else {
+        } else if !transfers.hasSavedQueue {
             BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: AppConfig.autoMoveTaskIdentifier)
         }
     }
@@ -88,18 +86,26 @@ final class AutoMoveService {
 
     // MARK: Background
 
-    /// Asks iOS to run the rules the next time the phone is charging and online (usually overnight).
+    /// Asks iOS for background time. With videos left in the move queue, as soon as iOS allows (it picks an
+    /// idle moment, often while charging) to continue them; otherwise for the rules, while charging and
+    /// online (usually overnight). iOS can't be asked for Wi-Fi only, so a run on mobile data with
+    /// "Upload on Wi-Fi only" on skips the uploads and asks again.
     func schedule() {
-        guard store.isPro, hasEnabledRules else { return }
+        let resumesQueue = transfers.hasSavedQueue
+        guard resumesQueue || hasEnabledRules else { return }
         let request = BGProcessingTaskRequest(identifier: AppConfig.autoMoveTaskIdentifier)
-        request.requiresExternalPower = true
+        request.requiresExternalPower = !resumesQueue
         request.requiresNetworkConnectivity = true
-        request.earliestBeginDate = Date.now.addingTimeInterval(60 * 60)
+        request.earliestBeginDate = Date.now.addingTimeInterval(resumesQueue ? 15 * 60 : 60 * 60)
         try? BGTaskScheduler.shared.submit(request)
     }
 
     private func handle(_ task: BGTask) {
-        let work = Task { await self.runRules() }
+        let work = Task {
+            let queueDone = await self.resumeQueue()
+            let rulesDone = await self.runRules()
+            return queueDone && rulesDone
+        }
         task.expirationHandler = { @Sendable in work.cancel() }
         Task {
             let success = await work.value
@@ -108,10 +114,35 @@ final class AutoMoveService {
         }
     }
 
+    /// Continues videos left in the move queue. Returns false if some are still waiting.
+    private func resumeQueue() async -> Bool {
+        guard transfers.hasSavedQueue || transfers.isRunning else { return true }
+        guard let videos = try? await photos.scanVideos() else { return false }
+        let moved = await transfers.runSavedQueueInBackground(library: videos, context: container.mainContext)
+        if moved > 0 { await notifyQueueUploaded(count: moved) }
+        return !transfers.hasSavedQueue
+    }
+
+    private func notifyQueueUploaded(count: Int) async {
+        let content = UNMutableNotificationContent()
+        content.title = "\(count) video\(count == 1 ? "" : "s") uploaded"
+        content.body = transfers.hasSavedQueue
+            ? "Offload continued your move in the background. Open Offload to finish the rest."
+            : "Offload finished your move in the background. Open Offload to see them in your Library."
+        content.sound = .default
+        let request = UNNotificationRequest(identifier: "queue.done", content: content, trigger: nil)
+        try? await UNUserNotificationCenter.current().add(request)
+    }
+
     /// Uploads everything the rules match (without deleting originals). Returns false if it was cut short.
     @discardableResult
     func runRules() async -> Bool {
-        guard store.isPro, hasEnabledRules, !transfers.isRunning else { return true }
+        guard hasEnabledRules, !transfers.isRunning else { return true }
+        // "Upload on Wi-Fi only" without Wi-Fi: try again at the next scheduled run.
+        guard transfers.canUploadNow else {
+            lastRunMessage = "Skipped: waiting for Wi-Fi."
+            return false
+        }
         guard let videos = try? await photos.scanVideos() else { return false }
         let plan = plan(for: videos)
         guard !plan.isEmpty else { return true }
@@ -137,7 +168,7 @@ final class AutoMoveService {
     private func notifyReadyToFree(count: Int, bytes: Int64) async {
         let content = UNMutableNotificationContent()
         content.title = "\(count) video\(count == 1 ? "" : "s") backed up"
-        content.body = "They're safe in your cloud. Open Storage Manager to free \(ByteFormatting.string(bytes)) on your iPhone."
+        content.body = "They're safe in your cloud. Open Offload to free \(ByteFormatting.string(bytes)) on your iPhone."
         content.sound = .default
         let request = UNNotificationRequest(identifier: "automove.done", content: content, trigger: nil)
         try? await UNUserNotificationCenter.current().add(request)

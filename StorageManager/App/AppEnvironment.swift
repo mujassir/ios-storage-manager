@@ -11,9 +11,10 @@ final class AppEnvironment {
     let insights = VideoInsightService()
     let search = LibrarySearchInterpreter()
     let background = ContinuedProcessingCoordinator()
-    let store = ProStore()
     let bridge = ExtensionBridge()
+    let network = NetworkMonitor()
     let scanner: LibraryScanner
+    let sceneIndex: SceneIndex
     let transfers: TransferEngine
     let restores: RestoreService
     let autoMove: AutoMoveService
@@ -21,12 +22,13 @@ final class AppEnvironment {
     init() {
         container = Self.makeModelContainer()
         scanner = LibraryScanner(photos: photos)
+        sceneIndex = SceneIndex(photos: photos, insights: insights)
         transfers = TransferEngine(
             photos: photos, accounts: accounts, insights: insights, settings: settings,
-            background: background, reviewPrompt: reviewPrompt
+            background: background, network: network, reviewPrompt: reviewPrompt
         )
         restores = RestoreService(photos: photos, accounts: accounts)
-        autoMove = AutoMoveService(photos: photos, transfers: transfers, store: store, container: container)
+        autoMove = AutoMoveService(photos: photos, transfers: transfers, container: container)
     }
 
     /// Writes the shared snapshot for the Files extension and widgets.
@@ -38,8 +40,13 @@ final class AppEnvironment {
     /// If CloudKit can't be set up (e.g. a build without the iCloud capability), fall back to a local store.
     private static func makeModelContainer() -> ModelContainer {
         let schema = Schema([LinkedAccount.self, MovedVideo.self])
-        let cloud = ModelConfiguration(schema: schema, cloudKitDatabase: .private(AppConfig.cloudKitContainer))
-        if let container = try? ModelContainer(for: schema, configurations: cloud) {
+        // Without the iCloud entitlement CloudKit setup traps on a background queue rather than throwing,
+        // so the try? below can't catch it; skip CloudKit entirely when the build has it disabled.
+        if AppConfig.cloudKitEnabled,
+           let container = try? ModelContainer(
+               for: schema,
+               configurations: ModelConfiguration(schema: schema, cloudKitDatabase: .private(AppConfig.cloudKitContainer))
+           ) {
             return container
         }
         let local = ModelConfiguration(schema: schema, cloudKitDatabase: .none)

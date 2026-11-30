@@ -10,7 +10,7 @@ import Observation
 ///   crossed the threshold and active days catch up later, the ask waits
 ///   for the next upload)
 /// - Once asked, don't ask again on the same marketing version
-/// - If the user sends feedback, never ask again
+/// - If the user sends feedback from Settings, never ask again
 @Observable
 final class ReviewPromptTracker {
     static let requiredActiveDays = 5
@@ -24,7 +24,7 @@ final class ReviewPromptTracker {
     private(set) var successfulUploadCount: Int
     private(set) var lastAskedVersion: String
     private(set) var hasProvidedFeedback: Bool
-    /// True after an eligible upload finishes, until the enjoyment prompt is handled.
+    /// True after an eligible upload finishes, until the system review prompt is requested.
     private(set) var isPromptPending: Bool
 
     private enum Keys {

@@ -1,6 +1,6 @@
 # Setup
 
-Storage Manager is a native iOS 26 app (SwiftUI, SwiftData, PhotoKit, AVKit, CloudKit, Foundation Models).
+Offload is a native iOS 26 app (SwiftUI, SwiftData, PhotoKit, AVKit, CloudKit, Foundation Models).
 It has **no third-party dependencies**. Google Drive and OneDrive sign-in use Apple's
 `WebAuthenticationSession` with OAuth 2.0 + PKCE.
 
@@ -23,7 +23,7 @@ The `.xcodeproj` is generated from `project.yml` and is git-ignored; re-run `xco
 `Secrets.xcconfig` is git-ignored too: your IDs never land in the repo.
 
 In Xcode, select the **StorageManager** target → *Signing & Capabilities* → choose your team.
-Set `APP_BUNDLE_ID` in `Secrets.xcconfig` to a bundle ID you own (e.g. `com.yourname.storagemanager`).
+Set `APP_BUNDLE_ID` in `Secrets.xcconfig` to a bundle ID you own (e.g. `com.yourname.offload`).
 
 ## 3. iCloud (CloudKit)
 
@@ -54,9 +54,19 @@ The redirect URI (`com.googleusercontent.apps.1234-abc:/oauthredirect`) is deriv
 4. *API permissions → Microsoft Graph → Delegated*: `Files.ReadWrite.AppFolder`, `User.Read`, `offline_access`.
 5. Copy the *Application (client) ID* into `MICROSOFT_CLIENT_ID` in `Secrets.xcconfig`.
 
+## 5b. Dropbox
+
+1. [Dropbox App Console](https://www.dropbox.com/developers/apps) → **Create app** → *Scoped access* → **App folder** → name it `Offload`
+   (files then go to `Dropbox/Apps/Offload`).
+2. *Permissions* tab: tick `account_info.read`, `files.metadata.read`, `files.content.read`, `files.content.write`,
+   `sharing.read`, `sharing.write`, then **Submit**.
+3. *Settings* tab: copy the **App key** into `DROPBOX_APP_KEY` in `Secrets.xcconfig`. There's no secret to copy;
+   sign-in uses PKCE with the redirect `db-<APP_KEY>://2/token`, which Dropbox accepts without registering it.
+4. While the app is in *Development* status, up to 500 Dropbox users can connect. Apply for *Production* before launch.
+
 ## 6. App Group, Keychain sharing, Files and widgets (Phase 3)
 
-The app ships with two extensions: **StorageManagerFiles** (the "Storage Manager" location in the Files app) and
+The app ships with two extensions: **StorageManagerFiles** (the "Offload" location in the Files app) and
 **StorageManagerWidgets** (Home Screen and Lock Screen widgets). They share data with the app through:
 
 - an **App Group** `group.<APP_BUNDLE_ID>` (`APP_GROUP_ID` in `App.xcconfig`): settings, the library snapshot and thumbnails;
@@ -66,25 +76,14 @@ The app ships with two extensions: **StorageManagerFiles** (the "Storage Manager
 With automatic signing, Xcode registers the App Group and the extension bundle IDs (`.files`, `.widgets`) for you.
 If it doesn't, add the App Group under *Signing & Capabilities* for all three targets.
 
-To check: run the app once (it registers the Files location), then open **Files › Browse › Storage Manager**.
+To check: run the app once (it registers the Files location), then open **Files › Browse › Offload**.
 
-## 7. Storage Manager Pro (StoreKit)
+## 7. Auto-move
 
-Create these products in App Store Connect (*your app › Monetization*), replacing the bundle ID with yours:
-
-| Product ID | Type |
-|---|---|
-| `com.yourco.storagemanager.pro.monthly` | Auto-renewable subscription (group "Pro") |
-| `com.yourco.storagemanager.pro.yearly` | Auto-renewable subscription (same group) |
-| `com.yourco.storagemanager.pro.lifetime` | Non-consumable |
-
-For local testing without App Store Connect: *File › New › File › StoreKit Configuration File*, add the same three
-products, then *Product › Scheme › Edit Scheme › Run › Options › StoreKit Configuration*.
-
-Auto-move rules run in a `BGProcessingTask` while charging. To trigger one in the debugger, pause the app and run:
+Offload is free, with no in-app purchases. Auto-move rules run in a `BGProcessingTask` while charging. To trigger one in the debugger, pause the app and run:
 
 ```
-e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"com.yourco.storagemanager.automove"]
+e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"com.yourco.offload.automove"]
 ```
 
 ## 8. Run the tests

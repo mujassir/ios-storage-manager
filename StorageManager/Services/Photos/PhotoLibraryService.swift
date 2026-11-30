@@ -1,5 +1,6 @@
 import Foundation
 import Photos
+import AVFoundation
 import UIKit
 import Observation
 
@@ -11,7 +12,7 @@ enum PhotoLibraryError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notAuthorized: "Storage Manager needs access to your Photos library. You can allow it in Settings."
+        case .notAuthorized: "Offload needs access to your Photos library. You can allow it in Settings."
         case .assetNotFound: "This video is no longer in your Photos library."
         case .noVideoResource: "Couldn't read the original video file."
         case .thumbnailFailed: "Couldn't create a thumbnail."
@@ -106,6 +107,30 @@ final class PhotoLibraryService {
         return destination
     }
 
+    // MARK: Playback
+
+    /// A player item for a video in the library. When the original is only in iCloud Photos it streams,
+    /// starting right away, instead of downloading the whole file first (which `requestAVAsset` would do).
+    func playerItem(for identifier: String) async throws -> AVPlayerItem {
+        guard let asset = asset(for: identifier) else { throw PhotoLibraryError.assetNotFound }
+        let options = PHVideoRequestOptions()
+        options.isNetworkAccessAllowed = true
+        options.deliveryMode = .automatic
+        options.version = .current
+        let once = OnceFlag()
+        let box: HandOff<AVPlayerItem> = try await withCheckedThrowingContinuation { continuation in
+            imageManager.requestPlayerItem(forVideo: asset, options: options) { @Sendable item, info in
+                guard once.claim() else { return }
+                if let item {
+                    continuation.resume(returning: HandOff(value: item))
+                } else {
+                    continuation.resume(throwing: (info?[PHImageErrorKey] as? Error) ?? PhotoLibraryError.noVideoResource)
+                }
+            }
+        }
+        return box.value
+    }
+
     // MARK: Thumbnails
 
     func thumbnail(for identifier: String, size: CGSize) async -> UIImage? {
@@ -182,4 +207,9 @@ nonisolated final class OnceFlag: @unchecked Sendable {
             return true
         }
     }
+}
+
+/// Carries a value PhotoKit hands over once and never touches again across the callback boundary.
+nonisolated private struct HandOff<Value>: @unchecked Sendable {
+    nonisolated(unsafe) let value: Value
 }

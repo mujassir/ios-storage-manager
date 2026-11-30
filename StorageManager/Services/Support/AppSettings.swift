@@ -1,5 +1,30 @@
 import Foundation
+import SwiftUI
 import Observation
+
+/// Light, dark, or follow the iPhone's setting.
+enum AppAppearance: String, CaseIterable, Identifiable {
+    case system, light, dark
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .system: "System"
+        case .light: "Light"
+        case .dark: "Dark"
+        }
+    }
+
+    /// nil follows the iPhone's appearance.
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
+        }
+    }
+}
 
 /// User preferences, persisted in the App Group defaults so extensions see them too (per device; not synced).
 @Observable
@@ -11,11 +36,13 @@ final class AppSettings {
     var pauseOnLowPower: Bool { didSet { defaults.set(pauseOnLowPower, forKey: TransferThrottle.pauseOnLowPowerKey) } }
     var deleteAfterMove: Bool { didSet { defaults.set(deleteAfterMove, forKey: Keys.deleteAfterMove) } }
     var useAppleIntelligence: Bool { didSet { defaults.set(useAppleIntelligence, forKey: Keys.useAI) } }
+    var appearance: AppAppearance { didSet { defaults.set(appearance.rawValue, forKey: Keys.appearance) } }
 
     private enum Keys {
         static let onboarding = "settings.onboardingDone"
         static let deleteAfterMove = "settings.deleteAfterMove"
         static let useAI = "settings.useAppleIntelligence"
+        static let appearance = "settings.appearance"
     }
 
     init(defaults: UserDefaults = SharedContainer.defaults) {
@@ -23,7 +50,7 @@ final class AppSettings {
         defaults.register(defaults: [
             NetworkPolicy.wifiOnlyKey: true,
             TransferThrottle.pauseOnLowPowerKey: true,
-            Keys.deleteAfterMove: true,
+            Keys.deleteAfterMove: false,
             Keys.useAI: true,
         ])
         hasCompletedOnboarding = defaults.bool(forKey: Keys.onboarding)
@@ -31,5 +58,6 @@ final class AppSettings {
         pauseOnLowPower = defaults.bool(forKey: TransferThrottle.pauseOnLowPowerKey)
         deleteAfterMove = defaults.bool(forKey: Keys.deleteAfterMove)
         useAppleIntelligence = defaults.bool(forKey: Keys.useAI)
+        appearance = AppAppearance(rawValue: defaults.string(forKey: Keys.appearance) ?? "") ?? .system
     }
 }

@@ -4,7 +4,7 @@ import FileProvider
 import WidgetKit
 
 /// Keeps the Files extension and the widgets up to date: writes the shared snapshot and thumbnails into the
-/// App Group, registers the "Storage Manager" location in Files, and tells both extensions to refresh.
+/// App Group, registers the "Offload" location in Files, and tells both extensions to refresh.
 final class ExtensionBridge {
     private var generation: Int
     private var domainRegistered = false
@@ -15,10 +15,10 @@ final class ExtensionBridge {
 
     static var fileProviderDomain: NSFileProviderDomain {
         NSFileProviderDomain(identifier: NSFileProviderDomainIdentifier(rawValue: AppConfig.fileProviderDomainID),
-                             displayName: "Storage Manager")
+                             displayName: "Offload")
     }
 
-    /// Adds the Storage Manager location to the Files app (idempotent).
+    /// Adds the Offload location to the Files app (idempotent).
     func registerFileProviderDomain() async {
         guard !domainRegistered else { return }
         do {

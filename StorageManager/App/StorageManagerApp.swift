@@ -21,12 +21,12 @@ struct StorageManagerApp: App {
                 .environment(environment.reviewPrompt)
                 .environment(environment.accounts)
                 .environment(environment.scanner)
+                .environment(environment.sceneIndex)
                 .environment(environment.transfers)
                 .environment(environment.restores)
                 .environment(environment.insights)
                 .environment(environment.search)
                 .environment(environment.photos)
-                .environment(environment.store)
                 .environment(environment.autoMove)
         }
         .modelContainer(environment.container)
@@ -34,10 +34,12 @@ struct StorageManagerApp: App {
             switch phase {
             case .background:
                 environment.refreshExtensions()
+                environment.transfers.remindIfWaiting()
+                // Also asks iOS to continue a waiting move later in the background.
                 environment.autoMove.schedule()
             case .active:
+                environment.transfers.clearReminder()
                 environment.reviewPrompt.recordAppOpen()
-                Task { await environment.store.refreshEntitlements() }
             default:
                 break
             }

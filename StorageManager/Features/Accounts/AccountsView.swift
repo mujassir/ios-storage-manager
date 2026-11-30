@@ -5,12 +5,18 @@ struct AccountsView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
     @Environment(AccountManager.self) private var accounts
+    @Environment(TransferEngine.self) private var transfers
     @Query(sort: \LinkedAccount.linkedAt) private var linkedAccounts: [LinkedAccount]
     @Query private var movedVideos: [MovedVideo]
 
     @State private var busyProvider: ProviderKind?
     @State private var errorMessage: String?
     @State private var accountToDisconnect: LinkedAccount?
+    @State private var removeError: String?
+    @State private var showsAddOptions = false
+
+    /// With no account yet there's nothing else on this screen, so the options are always shown.
+    private var showsAddOptionsList: Bool { showsAddOptions || linkedAccounts.isEmpty }
 
     private var totalFree: Int64 {
         linkedAccounts.filter { accounts.isConnected($0) }.compactMap { accounts.quota(for: $0)?.freeBytes }.reduce(0, +)
@@ -18,6 +24,7 @@ struct AccountsView: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { scroller in
             List {
                 if !linkedAccounts.isEmpty {
                     Section {
@@ -28,43 +35,91 @@ struct AccountsView: View {
                                 quota: accounts.quota(for: account),
                                 videoCount: movedVideos.filter { $0.accountKey == account.accountKey }.count,
                                 isBusy: busyProvider == account.provider,
-                                reconnect: { connect(account.provider, reconnecting: account) }
+                                canRemove: !transfers.isRunning,
+                                reconnect: { connect(account.provider, reconnecting: account) },
+                                remove: { accountToDisconnect = account }
                             )
                             .swipeActions {
-                                Button("Disconnect", role: .destructive) { accountToDisconnect = account }
+                                Button("Remove", systemImage: "trash", role: .destructive) { accountToDisconnect = account }
+                                    .disabled(transfers.isRunning)
+                            }
+                            .contextMenu {
+                                Button("Remove Account", systemImage: "trash", role: .destructive) { accountToDisconnect = account }
+                                    .disabled(transfers.isRunning)
                             }
                         }
                     } header: {
-                        Text("Your Clouds")
+                        Text("Your Cloud Accounts")
                     } footer: {
                         Text("\(ByteFormatting.string(totalFree)) free in total. Sign-in tokens stay on this iPhone only; they are never synced or sent to us.")
                     }
                 }
 
                 Section {
-                    ForEach(ProviderKind.allCases) { kind in
-                        Button {
-                            connect(kind, reconnecting: nil)
-                        } label: {
-                            HStack(spacing: 14) {
-                                Image(systemName: kind.symbolName)
-                                    .font(.title2)
-                                    .frame(width: 36)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("Connect \(kind.displayName)").font(.body.weight(.medium))
-                                    Text(kind.freeTierDescription).font(.caption).foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                if busyProvider == kind { ProgressView() }
+                    Button {
+                        guard !linkedAccounts.isEmpty else { return }
+                        withAnimation { showsAddOptions.toggle() }
+                        // The button is often at the bottom of the screen: bring the new rows into view.
+                        if showsAddOptions, let last = ProviderKind.allCases.last {
+                            Task {
+                                try? await Task.sleep(for: .milliseconds(150))
+                                withAnimation { scroller.scrollTo(last, anchor: .bottom) }
                             }
                         }
-                        .disabled(busyProvider != nil)
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "plus.circle.fill")
+                                .font(.title3)
+                                .foregroundStyle(.tint)
+                                .accessibilityHidden(true)
+                            Text("Add a Cloud Account")
+                                .font(.body.weight(.medium))
+                                .foregroundStyle(Color.primary)
+                            Spacer()
+                            if !linkedAccounts.isEmpty {
+                                Image(systemName: "chevron.down")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(Color.secondary)
+                                    .rotationEffect(.degrees(showsAddOptions ? 180 : 0))
+                                    .accessibilityHidden(true)
+                            }
+                        }
+                        .contentShape(.rect)
                     }
-                } header: {
-                    Text("Add a Cloud")
+                    .accessibilityValue(linkedAccounts.isEmpty ? "" : (showsAddOptions ? "Expanded" : "Collapsed"))
+
+                    if showsAddOptionsList {
+                        ForEach(ProviderKind.allCases) { kind in
+                            Button {
+                                connect(kind, reconnecting: nil)
+                            } label: {
+                                HStack(spacing: 14) {
+                                    Image(systemName: kind.symbolName)
+                                        .font(.title2)
+                                        .foregroundStyle(kind.brandColor)
+                                        .frame(width: 36)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(kind.displayName)
+                                            .font(.body.weight(.medium))
+                                            // Color.primary, not .primary: inside a list Button, .primary resolves to the tint (blue).
+                                            .foregroundStyle(Color.primary)
+                                        Text(kind.freeTierDescription)
+                                            .font(.caption)
+                                            .foregroundStyle(Color.secondary)
+                                    }
+                                    Spacer()
+                                    if busyProvider == kind { ProgressView() }
+                                }
+                                .contentShape(.rect)
+                            }
+                            .disabled(busyProvider != nil)
+                            .id(kind)
+                        }
+                    }
                 } footer: {
-                    Text("Storage Manager only gets access to its own folder (OneDrive) or files it creates (Google Drive). It can't see your other files.")
+                    Text("Offload only gets access to its own folder (OneDrive, Dropbox) or files it creates (Google Drive). It can't see your other files.")
                 }
+            }
             }
             .navigationTitle("Clouds")
             .refreshable { await accounts.refreshAllQuotas(linkedAccounts) }
@@ -73,18 +128,42 @@ struct AccountsView: View {
             } message: {
                 Text(errorMessage ?? "")
             }
-            .confirmationDialog(
-                "Disconnect \(accountToDisconnect?.email ?? "")?",
+            // An alert, not a confirmation dialog: on iOS 26 the dialog becomes a popover with an arrow over the card.
+            .alert(
+                "Remove \(accountToDisconnect?.provider.displayName ?? "") Account?",
                 isPresented: Binding(get: { accountToDisconnect != nil }, set: { if !$0 { accountToDisconnect = nil } }),
-                titleVisibility: .visible
-            ) {
-                Button("Disconnect", role: .destructive) {
-                    if let account = accountToDisconnect { try? accounts.disconnect(account, context: context) }
-                    accountToDisconnect = nil
+                presenting: accountToDisconnect
+            ) { account in
+                Button("Remove Account", role: .destructive) { remove(account, removingLibraryEntries: false) }
+                if libraryCount(for: account) > 0 {
+                    Button("Remove Account and Videos from Library", role: .destructive) {
+                        remove(account, removingLibraryEntries: true)
+                    }
                 }
-            } message: {
-                Text("Your videos stay in this cloud account and in your library list, but can't be played or restored until you connect it again.")
+                Button("Cancel", role: .cancel) { accountToDisconnect = nil }
+            } message: { account in
+                Text(libraryCount(for: account) == 0
+                     ? "Offload signs out of \(account.email) on this iPhone. Files in \(account.provider.displayName) aren't touched."
+                     : "Offload signs out of \(account.email) on this iPhone. Your videos stay in \(account.provider.displayName) either way. Keep them in your library to play and restore them again after reconnecting.")
             }
+            .alert("Couldn't Remove Account", isPresented: Binding(get: { removeError != nil }, set: { if !$0 { removeError = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(removeError ?? "")
+            }
+        }
+    }
+
+    private func libraryCount(for account: LinkedAccount) -> Int {
+        movedVideos.filter { $0.accountKey == account.accountKey }.count
+    }
+
+    private func remove(_ account: LinkedAccount, removingLibraryEntries: Bool) {
+        accountToDisconnect = nil
+        do {
+            try accounts.disconnect(account, removingLibraryEntries: removingLibraryEntries, context: context)
+        } catch {
+            removeError = error.localizedDescription
         }
     }
 
@@ -94,6 +173,7 @@ struct AccountsView: View {
             defer { busyProvider = nil }
             do {
                 try await accounts.connect(kind, reconnecting: existing, presenter: webAuthenticationSession.presenter, context: context)
+                if existing == nil { withAnimation { showsAddOptions = false } }
             } catch let error where !error.isUserCancelledSignIn {
                 errorMessage = error.localizedDescription
             } catch {}
@@ -107,12 +187,17 @@ struct AccountRow: View {
     let quota: StorageQuota?
     let videoCount: Int
     let isBusy: Bool
+    let canRemove: Bool
     let reconnect: () -> Void
+    let remove: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 12) {
-                Image(systemName: account.provider.symbolName).font(.title2).frame(width: 36)
+                Image(systemName: account.provider.symbolName)
+                    .font(.title2)
+                    .foregroundStyle(account.provider.brandColor)
+                    .frame(width: 36)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(account.provider.displayName).font(.headline)
                     Text(account.email).font(.subheadline).foregroundStyle(.secondary)
@@ -123,15 +208,34 @@ struct AccountRow: View {
                 } else if !isConnected {
                     Button("Reconnect", action: reconnect).buttonStyle(.glassProminent)
                 }
-            }
-            if let quota, quota.totalBytes > 0 {
-                UsageBar(used: quota.usedBytes, total: quota.totalBytes)
-                HStack {
-                    Text("\(ByteFormatting.string(quota.freeBytes)) free of \(ByteFormatting.string(quota.totalBytes))")
-                    Spacer()
-                    Text("\(videoCount) videos")
+                Menu {
+                    Button("Remove Account", systemImage: "trash", role: .destructive, action: remove)
+                        .disabled(!canRemove)
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .font(.title3)
+                        .foregroundStyle(.secondary)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(.rect)
                 }
-                .font(.caption).foregroundStyle(.secondary)
+                .accessibilityLabel("Options for \(account.provider.displayName)")
+            }
+            if let quota, quota.isFreeSpaceKnown {
+                UsageBar(used: quota.usedBytes, total: quota.totalBytes)
+            }
+            HStack {
+                if let quota {
+                    Text(quota.isFreeSpaceKnown
+                         ? "\(ByteFormatting.string(quota.freeBytes)) free of \(ByteFormatting.string(quota.totalBytes))"
+                         : "\(ByteFormatting.string(quota.usedBytes)) used by Offload")
+                }
+                Spacer()
+                Text("\(videoCount) video\(videoCount == 1 ? "" : "s")")
+            }
+            .font(.caption).foregroundStyle(.secondary)
+            if let quota, !quota.isFreeSpaceKnown {
+                Text("\(account.provider.displayName) only shares free space with apps that can read all your files. Offload can only see its own folder.")
+                    .font(.caption2).foregroundStyle(.tertiary)
             }
         }
         .padding(.vertical, 4)

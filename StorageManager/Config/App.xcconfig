@@ -1,9 +1,12 @@
 // Shared build settings. Your private values live in Secrets.xcconfig (git-ignored).
 // Copy Secrets.example.xcconfig to Secrets.xcconfig and fill it in.
-APP_BUNDLE_ID = com.yourco.storagemanager
+APP_BUNDLE_ID = com.yourco.offload
 CLOUDKIT_CONTAINER = iCloud.$(APP_BUNDLE_ID)
+// Set to NO in Secrets.xcconfig when signing with a free personal team (no iCloud capability).
+CLOUDKIT_ENABLED = YES
 APP_GROUP_ID = group.$(APP_BUNDLE_ID)
 GOOGLE_CLIENT_ID =
 MICROSOFT_CLIENT_ID =
+DROPBOX_APP_KEY =
 
 #include? "Secrets.xcconfig"

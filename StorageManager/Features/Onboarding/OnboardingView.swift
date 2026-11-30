@@ -43,7 +43,7 @@ struct OnboardingView: View {
             .indexViewStyle(.page(backgroundDisplayMode: .always))
 
             if permissionDenied {
-                ErrorBanner(message: "Photos access is off. You can turn it on in Settings › Apps › Storage Manager › Photos.")
+                ErrorBanner(message: "Photos access is off. You can turn it on in Settings › Apps › Offload › Photos.")
                     .padding(.horizontal)
                 Button("Open Settings") {
                     if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }

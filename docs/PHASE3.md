@@ -23,7 +23,7 @@ Files folder tree). It must not reference app-only types.
 
 | # | Feature | Where | Status |
 |---|---|---|---|
-| 1 | **Files app**: "Storage Manager" location with Year › Month folders, readable names, thumbnails, download on open | `FileProvider/`, `Core/Shared/LibraryTree.swift` | ✅ read-only |
+| 1 | **Files app**: "Offload" location with Year › Month folders, readable names, thumbnails, download on open | `FileProvider/`, `Core/Shared/LibraryTree.swift` | ✅ read-only |
 | 2 | **Widgets**: small/medium Home Screen, circular/rectangular Lock Screen; deep links to Storage, Videos, Library, cleanup | `Widgets/` | ✅ |
 | 3 | **Share links**: create/stop an "anyone with the link can view" link (Drive permission / OneDrive `createLink`) | `CloudVideoDetailView`, providers | ✅ |
 | 4 | **iPad & Mac**: sidebar navigation, all iPad orientations, ⌘A / ⌘M shortcuts, pointer hover, context menus, "Designed for iPad" on Apple silicon Macs | `RootView`, `project.yml` | ✅ |

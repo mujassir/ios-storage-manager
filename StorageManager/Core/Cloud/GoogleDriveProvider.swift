@@ -31,7 +31,9 @@ final class GoogleDriveProvider: CloudProvider {
             tokenURL: URL(string: "https://oauth2.googleapis.com/token")!,
             clientID: clientID,
             redirectURI: "\(reversed):/oauthredirect",
-            scopes: ["openid", "email", "profile", "https://www.googleapis.com/auth/drive.file"]
+            scopes: ["openid", "email", "profile", "https://www.googleapis.com/auth/drive.file"],
+            // Always show the account picker so "Add Google Drive" can link a second account.
+            extraAuthorizeParameters: ["prompt": "select_account"]
         )
     }
 
@@ -105,7 +107,7 @@ final class GoogleDriveProvider: CloudProvider {
                     request.setValue("bytes \(offset)-\(offset + Int64(chunk.count) - 1)/\(totalSize)", forHTTPHeaderField: "Content-Range")
                 }
                 request.httpBody = chunk
-                let (data, response) = try await http.data(for: request, acceptedStatus: [308])
+                let (data, response) = try await http.data(for: request, acceptedStatus: [308], isUpload: true)
                 if response.statusCode == 308 {
                     offset = Self.nextOffset(fromRangeHeader: response.value(forHTTPHeaderField: "Range"))
                     progress(offset)
@@ -114,7 +116,7 @@ final class GoogleDriveProvider: CloudProvider {
                 }
                 progress(totalSize)
                 return try Self.remoteFile(from: data, folderPath: metadata.folderPath)
-            } catch let error where !(error is CancellationError) && failures < 5 {
+            } catch let error where !(error is CancellationError) && !(error is WiFiRequiredError) && failures < 5 {
                 failures += 1
                 try await Task.sleep(for: .seconds(pow(2, Double(failures))))
                 offset = try await uploadedBytes(sessionURL: sessionURL, totalSize: totalSize)
@@ -231,7 +233,7 @@ final class GoogleDriveProvider: CloudProvider {
 
     // MARK: Folders
 
-    /// Finds or creates each folder along a path like "Storage Manager/Videos/2024/2024-07".
+    /// Finds or creates each folder along a path like "Offload/Videos/2024/2024-07".
     private func folderID(forPath path: String) async throws -> String {
         if let cached = folderIDs[path] { return cached }
         var parent = "root"

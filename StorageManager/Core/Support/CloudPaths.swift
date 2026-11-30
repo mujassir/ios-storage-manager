@@ -1,7 +1,7 @@
 import Foundation
 
 /// Builds the folder layout and readable file names used in every cloud account:
-/// `Storage Manager/Videos/2024/2024-07/2024-07-14 Beach in Santa Monica.mov`
+/// `Offload/Videos/2024/2024-07/2024-07-14 Beach in Santa Monica.mov`
 nonisolated enum CloudPaths {
     static func folderPath(for date: Date?, calendar: Calendar = .current) -> String {
         guard let date else { return "Videos/Undated" }

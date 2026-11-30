@@ -100,8 +100,14 @@ final class AccountManager {
         return account
     }
 
-    func disconnect(_ account: LinkedAccount, context: ModelContext) throws {
+    /// Removes an account from Offload: deletes its sign-in tokens from this iPhone and its entry in the
+    /// account list. With `removingLibraryEntries`, its videos also leave the library list. Files in the
+    /// cloud are never touched, and the account's `index.json` lets a later reconnect bring the list back.
+    func disconnect(_ account: LinkedAccount, removingLibraryEntries: Bool = false, context: ModelContext) throws {
         let key = account.accountKey
+        if removingLibraryEntries {
+            for video in try Self.videos(for: key, in: context) { context.delete(video) }
+        }
         store.delete(for: key)
         providers[key] = nil
         quotas[key] = nil

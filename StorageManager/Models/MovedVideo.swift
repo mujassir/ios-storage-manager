@@ -91,7 +91,12 @@ final class MovedVideo {
         return CLLocation(latitude: latitude, longitude: longitude)
     }
 
-    var displayTitle: String { title.isEmpty ? originalFilename : title }
+    /// The title, or the date and time when there's none (rather than a file name like IMG_1234.MOV).
+    var displayTitle: String {
+        if !title.isEmpty { return title }
+        if let createdAt { return createdAt.formatted(date: .abbreviated, time: .shortened) }
+        return originalFilename
+    }
 
     var shareURL: URL? { shareURLString.isEmpty ? nil : URL(string: shareURLString) }
 

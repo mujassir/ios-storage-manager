@@ -7,6 +7,7 @@ enum ProviderFactory {
         switch kind {
         case .googleDrive: try GoogleDriveProvider.oauthConfiguration()
         case .oneDrive: try OneDriveProvider.oauthConfiguration()
+        case .dropbox: try DropboxProvider.oauthConfiguration()
         }
     }
 
@@ -16,6 +17,7 @@ enum ProviderFactory {
         switch key.provider {
         case .googleDrive: return GoogleDriveProvider(account: key, http: http)
         case .oneDrive: return OneDriveProvider(account: key, http: http)
+        case .dropbox: return DropboxProvider(account: key, http: http)
         }
     }
 }

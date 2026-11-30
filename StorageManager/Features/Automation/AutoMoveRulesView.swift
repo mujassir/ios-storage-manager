@@ -1,21 +1,13 @@
 import SwiftUI
 import SwiftData
 
-/// List and edit auto-move rules (Pro).
+/// List and edit auto-move rules.
 struct AutoMoveRulesView: View {
     @Environment(AutoMoveService.self) private var autoMove
-    @Environment(ProStore.self) private var store
     @State private var editing: AutoMoveRule?
-    @State private var showPaywall = false
 
     var body: some View {
         List {
-            if !store.isPro {
-                Section {
-                    Label("Auto-move rules are part of Storage Manager Pro.", systemImage: "lock")
-                    Button("See Pro") { showPaywall = true }
-                }
-            }
             Section {
                 if autoMove.rules.isEmpty {
                     Text("No rules yet. Start from a suggestion below.").foregroundStyle(.secondary)
@@ -65,9 +57,6 @@ struct AutoMoveRulesView: View {
         .sheet(item: $editing) { rule in
             AutoMoveRuleEditor(rule: rule)
         }
-        .sheet(isPresented: $showPaywall) {
-            ProPaywallView(reason: "Let Storage Manager move videos for you.")
-        }
     }
 }
 
@@ -77,9 +66,7 @@ struct AutoMoveRuleEditor: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AutoMoveService.self) private var autoMove
     @Environment(AccountManager.self) private var accounts
-    @Environment(ProStore.self) private var store
     @Query(sort: \LinkedAccount.linkedAt) private var linkedAccounts: [LinkedAccount]
-    @State private var showPaywall = false
 
     private let sizeOptions = [0, 100, 500, 1024, 2048, 5120]
     private let ageOptions = [0, 7, 30, 90, 180, 365]
@@ -126,18 +113,11 @@ struct AutoMoveRuleEditor: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", role: .confirm) {
-                        guard store.isPro else {
-                            showPaywall = true
-                            return
-                        }
                         if rule.name.trimmingCharacters(in: .whitespaces).isEmpty { rule.name = rule.summary }
                         autoMove.save(rule)
                         dismiss()
                     }
                 }
-            }
-            .sheet(isPresented: $showPaywall) {
-                ProPaywallView(reason: "Auto-move rules are part of Pro.")
             }
         }
     }

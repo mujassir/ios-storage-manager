@@ -10,6 +10,7 @@ nonisolated enum FileHasher {
         switch kind {
         case .md5Hex: try md5Hex(of: url)
         case .quickXorBase64: try quickXorBase64(of: url)
+        case .dropboxContentHash: try dropboxContentHash(of: url)
         }
     }
 
@@ -23,6 +24,21 @@ nonisolated enum FileHasher {
         var hasher = QuickXorHash()
         try forEachChunk(of: url) { hasher.update($0) }
         return hasher.base64Digest()
+    }
+
+    /// https://www.dropbox.com/developers/reference/content-hash
+    static func dropboxContentHash(of url: URL) throws -> String {
+        let blockSize = 4 * 1024 * 1024
+        var blockHashes = SHA256()
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        while true {
+            try Task.checkCancellation()
+            let block = try autoreleasepool { try handle.read(upToCount: blockSize) } ?? Data()
+            if block.isEmpty { break }
+            blockHashes.update(data: Data(SHA256.hash(data: block)))
+        }
+        return blockHashes.finalize().map { String(format: "%02x", $0) }.joined()
     }
 
     static func forEachChunk(of url: URL, _ body: (Data) throws -> Void) throws {

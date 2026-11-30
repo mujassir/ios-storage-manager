@@ -1,4 +1,4 @@
-# Storage Manager for iPhone
+# Offload for iPhone
 
 Free up iPhone space by moving large videos to free cloud storage you already have (Google Drive, OneDrive),
 and keep them in a Photos-style library where you can stream or restore them anytime.
@@ -10,7 +10,7 @@ and keep them in a Photos-style library where you can stream or restore them any
 - **On-device AI**: Apple Intelligence writes titles and understands searches like "beach videos from last summer".
 - **New phone? No problem**: the library syncs through the user's private iCloud; reconnect each cloud once.
 - **Everywhere**: browse moved videos in the Files app, check space in widgets, share links, iPhone, iPad and Mac.
-- **Pro**: unlimited batch moves and auto-move rules that run overnight while charging (StoreKit 2).
+- **Auto-move**: rules that move matching videos overnight while charging. Everything is free.
 
 ## Getting started
 

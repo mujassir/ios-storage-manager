@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 import SwiftData
 import AVKit
 
@@ -9,16 +10,23 @@ struct CloudVideoDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(AccountManager.self) private var accounts
+    @Environment(PhotoLibraryService.self) private var photos
     @Environment(RestoreService.self) private var restores
     @Query private var linkedAccounts: [LinkedAccount]
 
     @State private var media: PlayableMedia?
     @State private var player: AVPlayer?
+    @State private var hasStartedPlaying = false
+    @State private var isBuffering = false
     @State private var loadError: String?
     @State private var showRestoreOptions = false
-    @State private var showShareConfirmation = false
     @State private var isUpdatingShare = false
     @State private var shareError: String?
+    @State private var showDeleteConfirmation = false
+    /// The original is still in the Photos library (checked when the screen opens).
+    @State private var isInPhotos = false
+    @State private var isDeleting = false
+    @State private var deleteError: String?
 
     private var account: LinkedAccount? {
         linkedAccounts.first { $0.accountKey == video.accountKey }
@@ -28,8 +36,12 @@ struct CloudVideoDetailView: View {
     var body: some View {
         List {
             Section {
+                // Portrait videos would make the player taller than the screen and push the timeline
+                // off the bottom, so the box is at most 4:5 (the video is letterboxed inside it).
                 playerArea
-                    .aspectRatio(aspectRatio, contentMode: .fit)
+                    .aspectRatio(max(aspectRatio, 4 / 5), contentMode: .fit)
+                    .frame(maxWidth: .infinity, maxHeight: 560)
+                    .background(.black)
                     .listRowInsets(EdgeInsets())
             }
 
@@ -61,20 +73,45 @@ struct CloudVideoDetailView: View {
                      : "Anyone with this link can watch and download the video.")
             }
 
+            // Only offered when the video isn't in Photos anymore (or a restore is in progress or just finished).
+            if !isInPhotos || restores.states[video.catalogID] != nil {
+                Section {
+                    restoreButton
+                } footer: {
+                    Text("Restoring saves the original file back to Photos at its original date and place.")
+                }
+            }
+
             Section {
-                restoreButton
+                Button(role: .destructive) {
+                    showDeleteConfirmation = true
+                } label: {
+                    HStack {
+                        Label("Delete Video", systemImage: "trash")
+                        if isDeleting { Spacer(); ProgressView() }
+                    }
+                }
+                .disabled(isDeleting || !isConnected)
+                if let deleteError {
+                    Text(deleteError).font(.footnote).foregroundStyle(.red)
+                }
             } footer: {
-                Text("Restoring saves the original file back to Photos at its original date and place.")
+                Text("Deletes the video from \(video.provider.displayName) and removes it from the Library.")
             }
         }
         .navigationTitle(video.createdAt?.formatted(date: .abbreviated, time: .omitted) ?? "Video")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: isConnected) { await loadMedia() }
+        .task(id: video.originalAssetIdentifier) {
+            let id = video.originalAssetIdentifier
+            isInPhotos = !id.isEmpty && photos.asset(for: id) != nil
+        }
         .onDisappear { player?.pause() }
-        .confirmationDialog("Create a public link?", isPresented: $showShareConfirmation, titleVisibility: .visible) {
-            Button("Create Link") { Task { await createShareLink() } }
+        .alert("Delete This Video?", isPresented: $showDeleteConfirmation) {
+            Button("Delete", role: .destructive) { Task { await deleteVideo() } }
+            Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Anyone who has the link will be able to view this video.")
+            Text(deleteWarning)
         }
         .confirmationDialog("Restore to Photos", isPresented: $showRestoreOptions, titleVisibility: .visible) {
             Button("Restore and Keep Cloud Copy") { restore(deleteCloudCopy: false) }
@@ -96,7 +133,7 @@ struct CloudVideoDetailView: View {
             .disabled(isUpdatingShare || !isConnected)
         } else {
             Button {
-                showShareConfirmation = true
+                Task { await createShareLink() }
             } label: {
                 HStack {
                     Label("Create Share Link", systemImage: "link")
@@ -107,6 +144,44 @@ struct CloudVideoDetailView: View {
         }
         if let shareError {
             Text(shareError).font(.footnote).foregroundStyle(.red)
+        }
+    }
+
+    /// Says whether this is the last copy, and whether the cloud keeps a deleted copy for a while.
+    private var deleteWarning: String {
+        let phone = video.isPendingCleanup
+            ? "The copy on your iPhone isn't affected."
+            : "It's no longer on your iPhone, so this deletes the only copy Offload knows about."
+        let cloud = switch video.provider {
+        case .googleDrive: "Google Drive deletes it permanently; it won't be in the trash."
+        case .oneDrive: "OneDrive keeps it in its recycle bin for a while."
+        case .dropbox: "Dropbox keeps deleted files for a while, so it can be restored on dropbox.com."
+        }
+        return "\(phone) \(cloud)"
+    }
+
+    private func deleteVideo() async {
+        guard let provider = accounts.provider(for: video.accountKey) else { return }
+        isDeleting = true
+        deleteError = nil
+        player?.pause()
+        do {
+            try await provider.delete(video.remoteFile)
+        } catch {
+            isDeleting = false
+            deleteError = error.localizedDescription
+            return
+        }
+        // Leave the screen before removing the catalog entry it shows, then update the cloud's index.json.
+        let target = video
+        let key = video.accountKey
+        let id = video.catalogID
+        dismiss()
+        Task {
+            try? await Task.sleep(for: .milliseconds(400))
+            context.delete(target)
+            try? context.save()
+            try? await accounts.syncManifest(for: key, removing: [id], context: context)
         }
     }
 
@@ -148,6 +223,12 @@ struct CloudVideoDetailView: View {
     private var playerArea: some View {
         if let player {
             PlayerView(player: player)
+                .overlay { bufferingOverlay }
+                // Show a spinner until the first frame plays, and again whenever playback stalls to buffer.
+                .onReceive(player.publisher(for: \.timeControlStatus).receive(on: RunLoop.main)) { status in
+                    if status == .playing { hasStartedPlaying = true }
+                    isBuffering = status == .waitingToPlayAtSpecifiedRate
+                }
         } else {
             ZStack {
                 CatalogThumbnail(data: video.thumbnailJPEG)
@@ -165,6 +246,28 @@ struct CloudVideoDetailView: View {
                     }
                 }
             }
+        }
+    }
+
+    /// Before the first frame: the thumbnail, dimmed, with a spinner. Later stalls: just the spinner.
+    @ViewBuilder
+    private var bufferingOverlay: some View {
+        if !hasStartedPlaying {
+            ZStack {
+                CatalogThumbnail(data: video.thumbnailJPEG)
+                Rectangle().fill(.black.opacity(0.35))
+                ProgressView().tint(.white).controlSize(.large)
+            }
+            .allowsHitTesting(false)
+            .accessibilityLabel("Loading video")
+        } else if isBuffering {
+            ProgressView()
+                .tint(.white)
+                .controlSize(.large)
+                .padding(14)
+                .background(.black.opacity(0.4), in: .circle)
+                .allowsHitTesting(false)
+                .accessibilityLabel("Buffering")
         }
     }
 
@@ -198,7 +301,10 @@ struct CloudVideoDetailView: View {
         do {
             let media = try await provider.playableMedia(for: video.remoteFile, filename: video.remotePath)
             self.media = media
-            player = AVPlayer(playerItem: AVPlayerItem(asset: media.asset))
+            let player = AVPlayer(playerItem: AVPlayerItem(asset: media.asset))
+            self.player = player
+            // Start right away; AVPlayer begins as soon as enough has streamed.
+            player.play()
         } catch {
             loadError = error.localizedDescription
         }

@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 nonisolated enum HTTPError: LocalizedError {
     case invalidResponse
@@ -19,18 +20,50 @@ nonisolated enum HTTPError: LocalizedError {
     /// Errors worth retrying: rate limits and server-side failures.
     var isTransient: Bool {
         guard let code = statusCode else { return true }
-        return code == 408 || code == 429 || (500..<600).contains(code)
+        // 507 Insufficient Storage means the account is full; retrying won't help.
+        return code == 408 || code == 429 || ((500..<600).contains(code) && code != 507)
     }
 }
 
-/// Network rules from Settings, read on every request.
+/// Network rules from Settings, read on every request. "Upload on Wi-Fi only" applies to video upload
+/// chunks only; sign-in, account info, folder listing and downloads always use any connection.
 nonisolated enum NetworkPolicy {
     static let wifiOnlyKey = "settings.wifiOnly"
+
+    /// The move job the current task uploads for (set by the transfer engine).
+    @TaskLocal static var currentJobID: String?
+
+    /// Videos the user allowed to upload over mobile data from the progress screen, even with Wi-Fi only on.
+    private static let mobileDataJobs = OSAllocatedUnfairLock<Set<String>>(initialState: [])
+
+    static func allowMobileData(for jobIDs: [String]) {
+        mobileDataJobs.withLock { $0.formUnion(jobIDs) }
+    }
+
+    static func isMobileDataAllowed(for jobID: String) -> Bool {
+        mobileDataJobs.withLock { $0.contains(jobID) }
+    }
+
+    static func forgetMobileData(for jobID: String) {
+        _ = mobileDataJobs.withLock { $0.remove(jobID) }
+    }
+
+    /// Whether the upload running in the current task may use mobile data.
+    static var allowsCellularForCurrentUpload: Bool {
+        allowsCellular || currentJobID.map(isMobileDataAllowed(for:)) == true
+    }
 
     static var allowsCellular: Bool {
         // Wi-Fi only is the default, so a missing value means "no cellular".
         let defaults = SharedContainer.defaults
         return defaults.object(forKey: wifiOnlyKey) == nil ? false : !defaults.bool(forKey: wifiOnlyKey)
+    }
+}
+
+/// An upload was held back because "Upload on Wi-Fi only" is on and the device is on cellular.
+nonisolated struct WiFiRequiredError: LocalizedError {
+    var errorDescription: String? {
+        "Upload on Wi-Fi only is on. Connect to Wi-Fi, or turn it off in Settings to upload over cellular."
     }
 }
 
@@ -45,16 +78,22 @@ final class AuthorizedHTTPClient {
         self.session = session
     }
 
-    func data(for request: URLRequest, authorized: Bool = true, acceptedStatus: Set<Int> = []) async throws -> (Data, HTTPURLResponse) {
+    /// `isUpload` marks video upload chunks, the only requests "Upload on Wi-Fi only" holds back.
+    func data(for request: URLRequest, authorized: Bool = true, acceptedStatus: Set<Int> = [], isUpload: Bool = false) async throws -> (Data, HTTPURLResponse) {
         var attempt = 0
         while true {
             var request = request
-            request.allowsCellularAccess = NetworkPolicy.allowsCellular
+            if isUpload { request.allowsCellularAccess = NetworkPolicy.allowsCellularForCurrentUpload }
             if authorized {
                 let token = try await tokens.validAccessToken(forceRefresh: attempt > 0)
                 request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
             }
-            let (data, response) = try await session.data(for: request)
+            let (data, response): (Data, URLResponse)
+            do {
+                (data, response) = try await session.data(for: request)
+            } catch let error as URLError where error.networkUnavailableReason == .cellular {
+                throw WiFiRequiredError()
+            }
             guard let http = response as? HTTPURLResponse else { throw HTTPError.invalidResponse }
             if http.statusCode == 401 && authorized && attempt == 0 {
                 attempt += 1
@@ -75,7 +114,6 @@ final class AuthorizedHTTPClient {
     /// Downloads to a file the caller owns.
     func download(_ request: URLRequest, to destination: URL, authorized: Bool = true) async throws {
         var request = request
-        request.allowsCellularAccess = NetworkPolicy.allowsCellular
         if authorized {
             request.setValue("Bearer \(try await tokens.validAccessToken())", forHTTPHeaderField: "Authorization")
         }

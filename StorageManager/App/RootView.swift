@@ -6,7 +6,7 @@ enum AppTab: Hashable {
     case storage, videos, library, clouds, settings
 }
 
-/// Opened from widgets, notifications and the Files app: `storagemanager://videos?filter=large`.
+/// Opened from widgets, notifications and the Files app: `offload://videos?filter=large`.
 enum DeepLink: Equatable {
     case storage, cleanup, library, clouds, settings
     case videos(VideoFilter?)
@@ -43,6 +43,7 @@ struct RootView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(ReviewPromptTracker.self) private var reviewPrompt
     @Environment(LibraryScanner.self) private var scanner
+    @Environment(SceneIndex.self) private var sceneIndex
     @Environment(TransferEngine.self) private var transfers
     @Environment(AccountManager.self) private var accounts
     @Environment(\.modelContext) private var context
@@ -51,6 +52,7 @@ struct RootView: View {
     @Query private var movedVideos: [MovedVideo]
     @AppStorage("videos.filter") private var videoFilter: VideoFilter = .all
 
+    @Environment(\.scenePhase) private var scenePhase
     @State private var selectedTab: AppTab = .storage
     @State private var welcomeBackDismissed = false
     @State private var iCloudStatus: ICloudStatus = .checking
@@ -59,18 +61,16 @@ struct RootView: View {
         linkedAccounts.filter { !accounts.isConnected($0) }
     }
 
-    private var appDisplayName: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String
-            ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String
-            ?? "Offload"
+    private var shouldRequestReview: Bool {
+        reviewPrompt.isPromptPending && settings.hasCompletedOnboarding
     }
 
-    private var reviewPromptBinding: Binding<Bool> {
-        Binding(
-            get: { reviewPrompt.isPromptPending && settings.hasCompletedOnboarding },
-            // Any dismiss that isn't "Send Feedback" counts as asked for this version.
-            set: { if !$0 && reviewPrompt.isPromptPending { reviewPrompt.markAskedThisVersion() } }
-        )
+    /// Shows Apple's own rating prompt (no custom pre-prompt, Guideline 5.6.1).
+    /// iOS decides whether it actually appears; either way this version counts as asked.
+    private func requestReviewIfPending() {
+        guard shouldRequestReview else { return }
+        reviewPrompt.markAskedThisVersion()
+        requestReview()
     }
 
     var body: some View {
@@ -81,18 +81,11 @@ struct RootView: View {
                 OnboardingView()
             }
         }
-        .alert("Enjoying \(appDisplayName)?", isPresented: reviewPromptBinding) {
-            Button("Rate App") {
-                reviewPrompt.markAskedThisVersion()
-                requestReview()
-            }
-            Button("Send Feedback") {
-                reviewPrompt.markFeedbackProvided()
-                UIApplication.shared.open(AppConfig.feedbackURL)
-            }
-            Button("Not Now", role: .cancel) {}
-        } message: {
-            Text("A quick App Store rating helps other people find \(appDisplayName). If something's not working, send feedback instead.")
+        // Applies to the whole window, including sheets and full-screen players.
+        .preferredColorScheme(settings.appearance.colorScheme)
+        // Fires after an eligible upload, or on launch if one was pending when the app closed.
+        .onChange(of: shouldRequestReview, initial: true) { _, pending in
+            if pending { requestReviewIfPending() }
         }
     }
 
@@ -125,9 +118,19 @@ struct RootView: View {
         // Keep the Files app and widgets in step with the library.
         .onChange(of: movedVideos.count) { refreshExtensions() }
         .onChange(of: linkedAccounts.count) { refreshExtensions() }
-        .onChange(of: scanner.lastScan) { refreshExtensions() }
+        .onChange(of: scanner.lastScan) {
+            refreshExtensions()
+            // Continue a move that was still queued when the app was closed.
+            transfers.resumeSavedQueue(from: scanner.videos, context: context)
+            // Learn what's in new videos so the Videos tab can search them ("beach", "water").
+            sceneIndex.update(for: scanner.videos)
+        }
         .onChange(of: transfers.isRunning) { refreshExtensions() }
         .onChange(of: accounts.connectionRevision) { refreshExtensions() }
+        // Coming back to the app: quietly rescan Photos and cloud space. The old list stays on screen until it finishes.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await refreshInBackground() } }
+        }
         .sheet(isPresented: welcomeBackBinding) {
             WelcomeBackView(accounts: accountsNeedingReconnect) {
                 welcomeBackDismissed = true
@@ -138,6 +141,13 @@ struct RootView: View {
             refreshExtensions()
             iCloudStatus = await ICloudStatus.check()
         }
+    }
+
+    /// Skipped right after launch, when the first scan is still running or just finished.
+    private func refreshInBackground() async {
+        guard let last = scanner.lastScan, Date.now.timeIntervalSince(last) > 30, !scanner.isScanning else { return }
+        await scanner.scan()
+        await accounts.refreshAllQuotas(linkedAccounts)
     }
 
     /// On a new iPhone, accounts arrive from iCloud without tokens: offer to reconnect them.

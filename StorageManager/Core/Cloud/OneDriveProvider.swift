@@ -4,7 +4,7 @@ import AVFoundation
 /// OneDrive via Microsoft Graph.
 ///
 /// Uses the `Files.ReadWrite.AppFolder` scope: the app only gets its own folder
-/// (`OneDrive/Apps/Storage Manager`), never the rest of the user's files.
+/// (`OneDrive/Apps/Offload`), never the rest of the user's files.
 final class OneDriveProvider: CloudProvider {
     let kind: ProviderKind = .oneDrive
     let account: AccountKey
@@ -24,7 +24,9 @@ final class OneDriveProvider: CloudProvider {
             tokenURL: URL(string: "https://login.microsoftonline.com/common/oauth2/v2.0/token")!,
             clientID: clientID,
             redirectURI: "msauth.\(AppConfig.bundleID)://auth",
-            scopes: ["openid", "email", "offline_access", "User.Read", "Files.ReadWrite.AppFolder"]
+            scopes: ["openid", "email", "offline_access", "User.Read", "Files.ReadWrite.AppFolder"],
+            // Always show the account picker so "Add OneDrive" can link a second account.
+            extraAuthorizeParameters: ["prompt": "select_account"]
         )
     }
 
@@ -42,15 +44,35 @@ final class OneDriveProvider: CloudProvider {
         return AccountIdentity(providerUserID: me.id, email: email, displayName: me.displayName ?? email)
     }
 
+    /// Graph only returns the drive quota to apps that can read the whole drive. With app-folder access
+    /// it refuses, so fall back to the size of the app's own folder and leave free space unknown.
     func fetchQuota() async throws -> StorageQuota {
         struct Drive: Decodable { struct Quota: Decodable { let total: Int64?; let used: Int64? }; let quota: Quota? }
-        let drive = try await http.json(Drive.self, for: URLRequest(url: Self.graph.appending(path: "me/drive")))
-        return StorageQuota(totalBytes: drive.quota?.total ?? 0, usedBytes: drive.quota?.used ?? 0)
+        do {
+            let drive = try await http.json(Drive.self, for: URLRequest(url: Self.graph.appending(path: "me/drive")))
+            if let total = drive.quota?.total, total > 0 {
+                return StorageQuota(totalBytes: total, usedBytes: drive.quota?.used ?? 0)
+            }
+        } catch is HTTPError {
+            // Expected with Files.ReadWrite.AppFolder; use the app folder below.
+        }
+        struct Folder: Decodable { let size: Int64? }
+        let folder = try await http.json(Folder.self, for: URLRequest(url: Self.graph.appending(path: "me/drive/special/approot")))
+        return StorageQuota(totalBytes: 0, usedBytes: folder.size ?? 0)
     }
 
     // MARK: Upload (upload session)
 
     func upload(fileURL: URL, metadata: UploadMetadata, progress: @escaping (Int64) -> Void) async throws -> RemoteFile {
+        do {
+            return try await uploadSession(fileURL: fileURL, metadata: metadata, progress: progress)
+        } catch let error as HTTPError where error.statusCode == 507 {
+            // 507 Insufficient Storage: the OneDrive is full.
+            throw CloudProviderError.notEnoughSpace
+        }
+    }
+
+    private func uploadSession(fileURL: URL, metadata: UploadMetadata, progress: @escaping (Int64) -> Void) async throws -> RemoteFile {
         let totalSize = try FileHasher.fileSize(of: fileURL)
         let path = "\(metadata.folderPath)/\(metadata.filename)"
 
@@ -79,7 +101,7 @@ final class OneDriveProvider: CloudProvider {
                 request.setValue("bytes \(offset)-\(offset + Int64(chunk.count) - 1)/\(totalSize)", forHTTPHeaderField: "Content-Range")
                 request.httpBody = chunk
                 // The upload URL is pre-authorized; sending a bearer token to it is an error.
-                let (data, response) = try await http.data(for: request, authorized: false)
+                let (data, response) = try await http.data(for: request, authorized: false, isUpload: true)
                 if response.statusCode == 202 {
                     offset = Self.nextOffset(fromUploadSession: data) ?? offset + Int64(chunk.count)
                     progress(offset)
@@ -88,7 +110,7 @@ final class OneDriveProvider: CloudProvider {
                 }
                 progress(totalSize)
                 return try Self.remoteFile(from: data, folderPath: metadata.folderPath)
-            } catch let error where !(error is CancellationError) && failures < 5 {
+            } catch let error where !(error is CancellationError) && !(error is WiFiRequiredError) && (error as? HTTPError)?.statusCode != 507 && failures < 5 {
                 failures += 1
                 try await Task.sleep(for: .seconds(pow(2, Double(failures))))
                 let (data, _) = try await http.data(for: URLRequest(url: uploadURL), authorized: false)

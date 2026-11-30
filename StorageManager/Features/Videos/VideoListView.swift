@@ -5,15 +5,56 @@ struct VideoListView: View {
     @Binding var selectedTab: AppTab
 
     @Environment(LibraryScanner.self) private var scanner
+    @Environment(SceneIndex.self) private var sceneIndex
     @Environment(TransferEngine.self) private var transfers
     @AppStorage("videos.filter") private var filter: VideoFilter = .all
+    @Query private var movedVideos: [MovedVideo]
 
     @State private var selection = Set<String>()
     @State private var showMoveSheet = false
     @State private var showProgress = false
+    @State private var playing: VideoAsset?
+    @State private var searchText = ""
 
-    private var visibleVideos: [VideoAsset] { scanner.videos.filter(filter.matches) }
-    private var selectedVideos: [VideoAsset] { scanner.videos.filter { selection.contains($0.id) } }
+    /// Videos waiting to move, moving, or already safe in the cloud are listed in the Library tab instead.
+    private var hiddenIDs: Set<String> {
+        var ids = Set(movedVideos.filter { $0.isVerified && !$0.originalAssetIdentifier.isEmpty }.map(\.originalAssetIdentifier))
+        for job in transfers.jobs where !job.state.isFinished { ids.insert(job.id) }
+        return ids
+    }
+    private var availableVideos: [VideoAsset] {
+        let hidden = hiddenIDs
+        return scanner.videos.filter { !hidden.contains($0.id) }
+    }
+    private var visibleVideos: [VideoAsset] {
+        availableVideos.filter { filter.matches($0) && matchesSearch($0) }
+    }
+
+    /// Every word must appear in the video's date ("November 2026", "Nov 12"), file name, kind,
+    /// or what's in it ("beach", "water", "kids"), from the on-device scene index.
+    private func matchesSearch(_ video: VideoAsset) -> Bool {
+        // Little words ("kids playing at the beach") would never match a scene word, so they're ignored.
+        let ignored: Set<Substring> = ["a", "an", "the", "at", "in", "on", "of", "with", "and", "to",
+                                       "playing", "play", "video", "videos", "my", "some"]
+        let typed = searchText.lowercased().split(whereSeparator: \.isWhitespace)
+        let words = typed.filter { !ignored.contains($0) }
+        guard !typed.isEmpty else { return true }
+        guard !words.isEmpty else { return true }
+        var haystack = video.filename
+        if let date = video.creationDate {
+            haystack += " " + date.formatted(date: .long, time: .shortened)
+            haystack += " " + date.formatted(date: .abbreviated, time: .omitted)
+            haystack += " " + date.formatted(.dateTime.weekday(.wide))
+        }
+        if video.isScreenRecording { haystack += " screen recording" }
+        if video.isFavorite { haystack += " favorite favourite" }
+        if !video.isLocallyAvailable { haystack += " icloud" }
+        haystack = haystack.lowercased()
+        return words.allSatisfy { word in
+            haystack.contains(word) || sceneIndex.matches(video.id, word: String(word))
+        }
+    }
+    private var selectedVideos: [VideoAsset] { availableVideos.filter { selection.contains($0.id) } }
     private var selectedBytes: Int64 { selectedVideos.reduce(0) { $0 + $1.sizeBytes } }
 
     var body: some View {
@@ -29,40 +70,34 @@ struct VideoListView: View {
                         ContentUnavailableView(
                             scanner.isScanning ? "Scanning…" : "No Videos",
                             systemImage: "video.slash",
-                            description: Text(scanner.isScanning ? "Looking through your library." : "Nothing matches this filter.")
+                            description: Text(scanner.isScanning ? "Looking through your library." : searchText.isEmpty ? "Nothing matches this filter." : "No videos match “\(searchText)”.")
                         )
                     }
+                    if !searchText.isEmpty && sceneIndex.remainingCount > 0 {
+                        Label("Still looking through \(sceneIndex.remainingCount) video\(sceneIndex.remainingCount == 1 ? "" : "s"). More results may appear.",
+                              systemImage: "sparkle.magnifyingglass")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
                     ForEach(visibleVideos) { video in
-                        VideoRow(video: video, isSelected: selection.contains(video.id))
+                        VideoRow(video: video, isSelected: selection.contains(video.id)) { playing = video }
                             .contentShape(.rect)
                             .onTapGesture { toggle(video) }
                             .hoverEffect(.highlight)
+                            .contextMenu {
+                                Button("Play", systemImage: "play.fill") { playing = video }
+                                Button(selection.contains(video.id) ? "Deselect" : "Select",
+                                       systemImage: selection.contains(video.id) ? "circle" : "checkmark.circle") { toggle(video) }
+                            }
                     }
                 } header: {
-                    Text("\(visibleVideos.count) videos · \(ByteFormatting.string(visibleVideos.reduce(0) { $0 + $1.sizeBytes }))")
+                    selectAllHeader
                 }
             }
-            .navigationTitle("Videos")
+            .navigationTitle("Phone Videos")
+            .searchable(text: $searchText, prompt: "Search “beach”, “dog” or a date")
             .refreshable { await scanner.scan() }
             .task { if scanner.lastScan == nil { await scanner.scan() } }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    if transfers.hasActivity {
-                        Button("Progress", systemImage: "arrow.up.circle") { showProgress = true }
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(allVisibleSelected ? "Deselect All" : "Select All") {
-                        if allVisibleSelected {
-                            selection.subtract(visibleVideos.map(\.id))
-                        } else {
-                            selection.formUnion(visibleVideos.map(\.id))
-                        }
-                    }
-                    .disabled(visibleVideos.isEmpty)
-                    .keyboardShortcut("a", modifiers: .command)
-                }
-            }
             .safeAreaInset(edge: .bottom) {
                 if !selection.isEmpty {
                     Button {
@@ -74,7 +109,6 @@ struct VideoListView: View {
                             .padding(.vertical, 6)
                     }
                     .buttonStyle(.glassProminent)
-                    .disabled(transfers.isRunning)
                     .keyboardShortcut("m", modifiers: .command)
                     .padding()
                 }
@@ -88,11 +122,46 @@ struct VideoListView: View {
             .sheet(isPresented: $showProgress) {
                 TransferProgressView()
             }
-            .onChange(of: scanner.videos) {
-                // Drop selections for videos that are gone (e.g. just moved).
-                selection.formIntersection(scanner.videos.map(\.id))
+            .fullScreenCover(item: $playing) { video in
+                LocalVideoPlayerView(video: video)
+            }
+            .onChange(of: availableVideos.map(\.id)) { _, ids in
+                // Drop selections for videos that are gone or now moving.
+                selection.formIntersection(ids)
             }
         }
+    }
+
+    private var someVisibleSelected: Bool {
+        visibleVideos.contains { selection.contains($0.id) }
+    }
+
+    /// "37 videos · 4.43 GB" with a checkbox that selects or deselects every video in the current filter.
+    private var selectAllHeader: some View {
+        Button {
+            if allVisibleSelected {
+                selection.subtract(visibleVideos.map(\.id))
+            } else {
+                selection.formUnion(visibleVideos.map(\.id))
+            }
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: allVisibleSelected ? "checkmark.circle.fill"
+                      : someVisibleSelected ? "minus.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(someVisibleSelected ? Color.accentColor : Color.secondary)
+                Text("\(visibleVideos.count) videos · \(ByteFormatting.string(visibleVideos.reduce(0) { $0 + $1.sizeBytes }))")
+                    .foregroundStyle(Color.secondary)
+                Spacer()
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .textCase(nil)
+        .disabled(visibleVideos.isEmpty)
+        .keyboardShortcut("a", modifiers: .command)
+        .accessibilityLabel(allVisibleSelected ? "Deselect all" : "Select all")
+        .accessibilityValue("\(visibleVideos.count) videos")
     }
 
     private var allVisibleSelected: Bool {
@@ -111,7 +180,7 @@ struct VideoListView: View {
                         Button {
                             filter = option
                         } label: {
-                            Text("\(option.title) \(scanner.count(matching: option))")
+                            Text("\(option.title) (\(availableVideos.filter(option.matches).count))")
                                 .font(.subheadline.weight(filter == option ? .semibold : .regular))
                                 .padding(.horizontal, 14)
                                 .padding(.vertical, 8)
@@ -130,16 +199,29 @@ struct VideoListView: View {
 private struct VideoRow: View {
     let video: VideoAsset
     let isSelected: Bool
+    let onPlay: () -> Void
 
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                 .font(.title3)
                 .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
-            AssetThumbnail(identifier: video.id)
+            Button(action: onPlay) {
+                AssetThumbnail(identifier: video.id)
+                    .overlay {
+                        Image(systemName: "play.fill")
+                            .font(.caption)
+                            .foregroundStyle(.white)
+                            .padding(7)
+                            .background(.black.opacity(0.45), in: .circle)
+                    }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Play")
             VStack(alignment: .leading, spacing: 4) {
                 Text(video.creationDate?.formatted(date: .abbreviated, time: .shortened) ?? video.filename)
                     .font(.body)
+                    .lineLimit(1)
                 HStack(spacing: 6) {
                     Text(DurationFormatting.string(video.durationSeconds))
                     if video.isScreenRecording { Image(systemName: "record.circle").accessibilityLabel("Screen recording") }
@@ -147,15 +229,20 @@ private struct VideoRow: View {
                     if !video.isLocallyAvailable {
                         Label("iCloud only", systemImage: "icloud").labelStyle(.titleAndIcon)
                     }
+                    Spacer(minLength: 8)
+                    Text(ByteFormatting.string(video.sizeBytes))
+                        .monospacedDigit()
+                        .fontWeight(.medium)
+                        .foregroundStyle(Color.primary)
                 }
-                .font(.caption)
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
+                .lineLimit(1)
             }
-            Spacer()
-            Text(ByteFormatting.string(video.sizeBytes))
-                .font(.subheadline.monospacedDigit().weight(.medium))
+            Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityAction(named: "Play", onPlay)
     }
 }

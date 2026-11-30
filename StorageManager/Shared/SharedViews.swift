@@ -42,12 +42,24 @@ struct CatalogThumbnail: View {
     }
 }
 
+extension ProviderKind {
+    /// Each service's own brand color, so its icon is recognizable at a glance.
+    var brandColor: Color {
+        switch self {
+        case .googleDrive: Color(red: 0.06, green: 0.62, blue: 0.35) // Google green #0F9D58
+        case .oneDrive: Color(red: 0.0, green: 0.47, blue: 0.83)     // Microsoft blue #0078D4
+        case .dropbox: Color(red: 0.0, green: 0.38, blue: 1.0)       // Dropbox blue #0061FE
+        }
+    }
+}
+
 struct ProviderBadge: View {
     let provider: ProviderKind
 
     var body: some View {
         Image(systemName: provider.symbolName)
             .font(.caption2.weight(.semibold))
+            .foregroundStyle(provider.brandColor)
             .padding(5)
             .glassEffect(.regular, in: .circle)
             .accessibilityLabel(provider.displayName)

@@ -8,48 +8,52 @@ struct SettingsView: View {
     @Environment(ReviewPromptTracker.self) private var reviewPrompt
     @Environment(VideoInsightService.self) private var insights
     @Environment(AccountManager.self) private var accounts
-    @Environment(ProStore.self) private var store
     @Environment(AutoMoveService.self) private var autoMove
     @Environment(\.modelContext) private var context
     @Query private var linkedAccounts: [LinkedAccount]
 
     @State private var rebuildMessage: String?
     @State private var isRebuilding = false
-    @State private var showPaywall = false
 
     var body: some View {
         @Bindable var settings = settings
         NavigationStack {
             Form {
                 Section {
-                    if store.isPro {
-                        Label("Storage Manager Pro is active", systemImage: "checkmark.seal.fill").foregroundStyle(.green)
-                    } else {
-                        Button {
-                            showPaywall = true
-                        } label: {
-                            Label("Get Storage Manager Pro", systemImage: "wand.and.stars")
-                        }
-                    }
                     NavigationLink {
                         AutoMoveRulesView()
                     } label: {
                         LabeledContent("Auto-Move Rules", value: autoMove.hasEnabledRules ? "On" : "Off")
                     }
-                    Button("Restore Purchases") { Task { await store.restorePurchases() } }
                 } header: {
-                    Text("Pro")
+                    Text("Automation")
                 } footer: {
-                    Text("Free: move up to \(ProStore.freeBatchLimit) videos at a time. Pro: unlimited moves and automatic overnight moves.")
+                    Text("Rules move matching videos overnight while your iPhone is charging.")
                 }
 
                 Section {
-                    Label("Open the Files app › Browse › Storage Manager to see moved videos in folders by year and month. They download when you open them.", systemImage: "folder")
+                    Label("Open the Files app › Browse › Offload to see moved videos in folders by year and month. They download when you open them.", systemImage: "folder")
                         .font(.footnote)
                     Label("Add the Storage widget to your Home Screen or Lock Screen to see free space at a glance.", systemImage: "square.grid.2x2")
                         .font(.footnote)
                 } header: {
                     Text("Files & Widgets")
+                }
+
+                Section {
+                    Picker("Appearance", selection: $settings.appearance) {
+                        ForEach(AppAppearance.allCases) { option in
+                            Text(option.title).tag(option)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .controlSize(.large)
+                    // Tighter than a normal row: the segments already have their own height.
+                    .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
+                } header: {
+                    Text("Appearance")
+                } footer: {
+                    Text("System follows your iPhone's Light or Dark setting.")
                 }
 
                 Section {
@@ -93,6 +97,16 @@ struct SettingsView: View {
 
                 Section {
                     NavigationLink("Privacy") { PrivacyView() }
+                    Link(destination: AppConfig.termsURL) {
+                        HStack {
+                            Text("Terms of Service").foregroundStyle(.primary)
+                            Spacer()
+                            Image(systemName: "arrow.up.right")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                    }
+                    .accessibilityHint("Opens in Safari")
                     Button {
                         reviewPrompt.markFeedbackProvided()
                         UIApplication.shared.open(AppConfig.feedbackURL)
@@ -105,12 +119,19 @@ struct SettingsView: View {
                                 .foregroundStyle(.tertiary)
                         }
                     }
-                    LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—")
+                    LabeledContent("Version", value: Self.appVersionLabel)
                 }
             }
             .navigationTitle("Settings")
-            .sheet(isPresented: $showPaywall) { ProPaywallView() }
         }
+    }
+
+    /// Marketing version plus build, e.g. "1.0 (4)".
+    private static var appVersionLabel: String {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
+        if let build, !build.isEmpty { return "\(version) (\(build))" }
+        return version
     }
 
     private func rebuild() async {
@@ -137,7 +158,7 @@ struct PrivacyView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Group {
                     Text("Your videos go straight to your cloud").font(.headline)
-                    Text("Storage Manager uploads videos directly from your iPhone to the cloud accounts you connect. There is no Storage Manager server, and the developer never receives your videos, photos, or account details.")
+                    Text("Offload uploads videos directly from your iPhone to the cloud accounts you connect. There is no Offload server, and the developer never receives your videos, photos, or account details.")
                     Text("Sign-in stays on your iPhone").font(.headline)
                     Text("Sign-in tokens are stored in this iPhone's Keychain, marked “this device only”. They are not synced to iCloud, not included in backups, and never leave the device. Disconnecting an account deletes them.")
                     Text("Your library list is in your iCloud").font(.headline)
@@ -145,7 +166,11 @@ struct PrivacyView: View {
                     Text("Intelligence runs on-device").font(.headline)
                     Text("Scene labels, titles and search use Apple's on-device Vision and Apple Intelligence models. Place names are looked up with Apple Maps.")
                     Text("Limited access").font(.headline)
-                    Text("On OneDrive the app can only use its own app folder. On Google Drive it can only see files it created.")
+                    Text("On OneDrive and Dropbox the app can only use its own app folder. On Google Drive it can only see files it created.")
+                    Text("No tracking").font(.headline)
+                    Text("Offload has no analytics, ads or third-party SDKs, and no account with Offload. Nothing is sent to the developer.")
+                    Link("Read the full privacy policy", destination: AppConfig.privacyPolicyURL)
+                    Link("Terms of Service", destination: AppConfig.termsURL)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

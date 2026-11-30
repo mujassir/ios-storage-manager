@@ -12,25 +12,31 @@ struct MoveSheet: View {
     @Environment(AccountManager.self) private var accounts
     @Environment(TransferEngine.self) private var transfers
     @Environment(AppSettings.self) private var settings
-    @Environment(ProStore.self) private var store
     @Query(sort: \LinkedAccount.linkedAt) private var linkedAccounts: [LinkedAccount]
 
-    @State private var destination: TransferEngine.Destination = .automatic
-    @State private var deleteAfterMove = true
-    @State private var showPaywall = false
+    /// The account the user tapped. Until they tap one, the account with the most free space is used.
+    @State private var pickedKey: AccountKey?
+    @State private var deleteAfterMove = false
 
     private var connected: [LinkedAccount] { linkedAccounts.filter { accounts.isConnected($0) } }
     private var totalBytes: Int64 { videos.reduce(0) { $0 + $1.sizeBytes } }
     private var iCloudOnlyCount: Int { videos.filter { !$0.isLocallyAvailable }.count }
-    private var largestVideo: Int64 { videos.map(\.sizeBytes).max() ?? 0 }
 
-    private var freeBytesForDestination: Int64 {
-        switch destination {
-        case .automatic:
-            connected.compactMap { accounts.quota(for: $0)?.freeBytes }.reduce(0, +)
-        case .account(let key):
-            connected.first { $0.accountKey == key }.flatMap { accounts.quota(for: $0)?.freeBytes } ?? 0
+    /// The connected account with the most known free space; accounts that don't share it (OneDrive app folder) come last.
+    private var accountWithMostSpace: LinkedAccount? {
+        connected.max { lhs, rhs in
+            freeSpace(of: lhs) ?? -1 < freeSpace(of: rhs) ?? -1
         }
+    }
+
+    private var selectedAccount: LinkedAccount? {
+        connected.first { $0.accountKey == pickedKey } ?? accountWithMostSpace
+    }
+
+    /// nil when the provider doesn't report free space.
+    private func freeSpace(of account: LinkedAccount) -> Int64? {
+        guard let quota = accounts.quota(for: account), quota.isFreeSpaceKnown else { return nil }
+        return quota.freeBytes
     }
 
     var body: some View {
@@ -39,14 +45,6 @@ struct MoveSheet: View {
                 Section {
                     LabeledContent("Videos", value: "\(videos.count)")
                     LabeledContent("Total size", value: ByteFormatting.string(totalBytes))
-                }
-
-                if !store.canMove(count: videos.count) {
-                    Section {
-                        Label("The free version moves up to \(ProStore.freeBatchLimit) videos at a time. Move the first \(ProStore.freeBatchLimit) now, or get Pro for unlimited moves.", systemImage: "lock")
-                            .font(.footnote)
-                        Button("Get Pro") { showPaywall = true }
-                    }
                 }
 
                 if connected.isEmpty {
@@ -59,20 +57,22 @@ struct MoveSheet: View {
                     }
                 } else {
                     Section {
-                        Picker("Move to", selection: $destination) {
-                            Text("Automatic (most free space)").tag(TransferEngine.Destination.automatic)
-                            ForEach(connected) { account in
-                                Text("\(account.provider.displayName) · \(account.email)")
-                                    .tag(TransferEngine.Destination.account(account.accountKey))
+                        ForEach(connected) { account in
+                            Button {
+                                pickedKey = account.accountKey
+                            } label: {
+                                destinationRow(account, isSelected: account.accountKey == selectedAccount?.accountKey)
                             }
+                            .accessibilityAddTraits(account.accountKey == selectedAccount?.accountKey ? .isSelected : [])
                         }
-                        LabeledContent("Free space", value: ByteFormatting.string(freeBytesForDestination))
-                        if freeBytesForDestination < totalBytes {
+                        if let selectedAccount, let free = freeSpace(of: selectedAccount), free < totalBytes {
                             Label("Not all videos may fit. Ones that don't will stay on your iPhone.", systemImage: "exclamationmark.triangle")
                                 .font(.footnote).foregroundStyle(.orange)
                         }
+                    } header: {
+                        Text("Move to")
                     } footer: {
-                        Text("Videos are uploaded in original quality to “Storage Manager/Videos” in your cloud.")
+                        Text("Videos are uploaded in original quality to “Offload/Videos” in your cloud.")
                     }
 
                     Section {
@@ -106,18 +106,44 @@ struct MoveSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Move", role: .confirm) {
-                        let batch = store.canMove(count: videos.count) ? videos : Array(videos.prefix(ProStore.freeBatchLimit))
-                        transfers.start(batch, destination: destination, deleteAfterMove: deleteAfterMove, context: context)
+                        guard let selectedAccount else { return }
+                        transfers.start(videos, destination: .account(selectedAccount.accountKey),
+                                        deleteAfterMove: deleteAfterMove, context: context)
                         dismiss()
                         onStart()
                     }
-                    .disabled(connected.isEmpty || transfers.isRunning)
+                    .disabled(selectedAccount == nil)
                 }
             }
             .onAppear { deleteAfterMove = settings.deleteAfterMove }
-            .sheet(isPresented: $showPaywall) {
-                ProPaywallView(reason: "Move all \(videos.count) videos in one go.")
-            }
         }
+    }
+
+    private func destinationRow(_ account: LinkedAccount, isSelected: Bool) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: account.provider.symbolName)
+                .font(.title2)
+                .foregroundStyle(account.provider.brandColor)
+                .frame(width: 36)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(account.provider.displayName)
+                    .font(.body.weight(.medium))
+                    // Color.primary, not .primary: inside a list Button, .primary resolves to the tint (blue).
+                    .foregroundStyle(Color.primary)
+                Text(account.email)
+                    .font(.caption)
+                    .foregroundStyle(Color.secondary)
+                    .lineLimit(1)
+                Text(freeSpace(of: account).map { "\(ByteFormatting.string($0)) free" } ?? "Free space not shared")
+                    .font(.caption)
+                    .foregroundStyle(Color.secondary)
+            }
+            Spacer(minLength: 8)
+            Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                .font(.title3)
+                .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
+                .accessibilityHidden(true)
+        }
+        .contentShape(.rect)
     }
 }
