@@ -3,7 +3,8 @@ import CryptoKit
 
 /// Presents the provider's sign-in page and returns the callback URL.
 /// In views this wraps SwiftUI's `WebAuthenticationSession` (ASWebAuthenticationSession).
-typealias WebAuthPresenter = (_ url: URL, _ callbackScheme: String) async throws -> URL
+/// `ephemeral` asks for a private browser session that doesn't reuse the provider's sign-in cookies.
+typealias WebAuthPresenter = (_ url: URL, _ callbackScheme: String, _ ephemeral: Bool) async throws -> URL
 
 nonisolated struct OAuthConfiguration: Sendable {
     var authorizeURL: URL
@@ -12,6 +13,11 @@ nonisolated struct OAuthConfiguration: Sendable {
     var redirectURI: String
     var scopes: [String]
     var extraAuthorizeParameters: [String: String] = [:]
+    /// Implicit grant (`response_type=token`): the access token comes back in the redirect's fragment.
+    /// For providers without PKCE that would otherwise need a client secret in the app (pCloud).
+    var usesImplicitGrant = false
+    /// Sign in without the browser's existing session, so adding a second account doesn't reuse the first.
+    var prefersEphemeralSession = false
 
     var callbackScheme: String {
         URLComponents(string: redirectURI)?.scheme ?? ""
@@ -46,6 +52,9 @@ nonisolated struct OAuthClient: Sendable {
     }
 
     func authorize(_ config: OAuthConfiguration, loginHint: String?, presenter: WebAuthPresenter) async throws -> TokenSet {
+        if config.usesImplicitGrant {
+            return try await authorizeImplicit(config, presenter: presenter)
+        }
         let verifier = Self.randomURLSafeString(byteCount: 32)
         let challenge = Self.codeChallenge(for: verifier)
         let state = Self.randomURLSafeString(byteCount: 16)
@@ -66,7 +75,7 @@ nonisolated struct OAuthClient: Sendable {
         items += config.extraAuthorizeParameters.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
         components.queryItems = items
 
-        let callback = try await presenter(components.url!, config.callbackScheme)
+        let callback = try await presenter(components.url!, config.callbackScheme, config.prefersEphemeralSession)
         let query = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems ?? []
         if let error = query.first(where: { $0.name == "error" })?.value {
             let description = query.first(where: { $0.name == "error_description" })?.value
@@ -83,6 +92,39 @@ nonisolated struct OAuthClient: Sendable {
             "code_verifier": verifier,
             "scope": config.scopes.joined(separator: " "),
         ], previousRefreshToken: nil)
+    }
+
+    /// Implicit grant: no code exchange and no refresh token. The token is stored as never expiring;
+    /// if the provider revokes it, the account shows Reconnect like any expired session.
+    private func authorizeImplicit(_ config: OAuthConfiguration, presenter: WebAuthPresenter) async throws -> TokenSet {
+        let state = Self.randomURLSafeString(byteCount: 16)
+        var components = URLComponents(url: config.authorizeURL, resolvingAgainstBaseURL: false)!
+        components.queryItems = [
+            URLQueryItem(name: "client_id", value: config.clientID),
+            URLQueryItem(name: "redirect_uri", value: config.redirectURI),
+            URLQueryItem(name: "response_type", value: "token"),
+            URLQueryItem(name: "state", value: state),
+        ] + config.extraAuthorizeParameters.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
+
+        let callback = try await presenter(components.url!, config.callbackScheme, config.prefersEphemeralSession)
+        return try Self.implicitTokens(from: callback, expectedState: state)
+    }
+
+    /// Reads `access_token`, `state` and the optional `hostname` from the redirect's fragment
+    /// (falling back to the query, where errors are usually reported).
+    static func implicitTokens(from callback: URL, expectedState: String) throws -> TokenSet {
+        let components = URLComponents(url: callback, resolvingAgainstBaseURL: false)
+        var fragment = URLComponents()
+        fragment.percentEncodedQuery = components?.percentEncodedFragment
+        let items = (fragment.queryItems ?? []) + (components?.queryItems ?? [])
+        func value(_ name: String) -> String? { items.first { $0.name == name }?.value }
+
+        if let error = value("error") {
+            throw OAuthError.providerError(value("error_description") ?? error)
+        }
+        guard value("state") == expectedState else { throw OAuthError.stateMismatch }
+        guard let token = value("access_token"), !token.isEmpty else { throw OAuthError.missingCode }
+        return TokenSet(accessToken: token, refreshToken: nil, expiresAt: .distantFuture, apiHost: value("hostname"))
     }
 
     func refresh(_ config: OAuthConfiguration, refreshToken: String) async throws -> TokenSet {

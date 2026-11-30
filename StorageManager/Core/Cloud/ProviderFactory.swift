@@ -8,6 +8,7 @@ enum ProviderFactory {
         case .googleDrive: try GoogleDriveProvider.oauthConfiguration()
         case .oneDrive: try OneDriveProvider.oauthConfiguration()
         case .dropbox: try DropboxProvider.oauthConfiguration()
+        case .pcloud: try PCloudProvider.oauthConfiguration()
         }
     }
 
@@ -18,6 +19,7 @@ enum ProviderFactory {
         case .googleDrive: return GoogleDriveProvider(account: key, http: http)
         case .oneDrive: return OneDriveProvider(account: key, http: http)
         case .dropbox: return DropboxProvider(account: key, http: http)
+        case .pcloud: return PCloudProvider(account: key, http: http, host: store.load(for: key)?.apiHost)
         }
     }
 }

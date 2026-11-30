@@ -46,6 +46,7 @@ targets:
         SMGoogleClientID: $(GOOGLE_CLIENT_ID)
         SMMicrosoftClientID: $(MICROSOFT_CLIENT_ID)
         SMDropboxAppKey: $(DROPBOX_APP_KEY)
+        SMPCloudClientID: $(PCLOUD_CLIENT_ID)
         SMCloudKitContainer: $(CLOUDKIT_CONTAINER)
         SMCloudKitEnabled: $(CLOUDKIT_ENABLED)
         CFBundleName: Offload
@@ -97,6 +98,7 @@ targets:
         SMGoogleClientID: $(GOOGLE_CLIENT_ID)
         SMMicrosoftClientID: $(MICROSOFT_CLIENT_ID)
         SMDropboxAppKey: $(DROPBOX_APP_KEY)
+        SMPCloudClientID: $(PCLOUD_CLIENT_ID)
         SMCloudKitContainer: $(CLOUDKIT_CONTAINER)
         SMCloudKitEnabled: $(CLOUDKIT_ENABLED)
         CFBundleName: Offload
@@ -135,6 +137,7 @@ targets:
         SMGoogleClientID: $(GOOGLE_CLIENT_ID)
         SMMicrosoftClientID: $(MICROSOFT_CLIENT_ID)
         SMDropboxAppKey: $(DROPBOX_APP_KEY)
+        SMPCloudClientID: $(PCLOUD_CLIENT_ID)
         SMCloudKitContainer: $(CLOUDKIT_CONTAINER)
         SMCloudKitEnabled: $(CLOUDKIT_ENABLED)
         CFBundleName: Offload

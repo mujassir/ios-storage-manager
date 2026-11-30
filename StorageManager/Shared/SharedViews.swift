@@ -49,6 +49,7 @@ extension ProviderKind {
         case .googleDrive: Color(red: 0.06, green: 0.62, blue: 0.35) // Google green #0F9D58
         case .oneDrive: Color(red: 0.0, green: 0.47, blue: 0.83)     // Microsoft blue #0078D4
         case .dropbox: Color(red: 0.0, green: 0.38, blue: 1.0)       // Dropbox blue #0061FE
+        case .pcloud: Color(red: 0.09, green: 0.75, blue: 0.82)      // pCloud teal #17BED0
         }
     }
 }
@@ -104,8 +105,9 @@ struct ErrorBanner: View {
 extension WebAuthenticationSession {
     /// Adapts SwiftUI's web authentication session to the OAuth client.
     var presenter: WebAuthPresenter {
-        { url, scheme in
-            try await authenticate(using: url, callbackURLScheme: scheme)
+        { url, scheme, ephemeral in
+            try await authenticate(using: url, callbackURLScheme: scheme,
+                                   preferredBrowserSession: ephemeral ? .ephemeral : nil)
         }
     }
 }

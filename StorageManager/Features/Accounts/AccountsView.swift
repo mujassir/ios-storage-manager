@@ -117,7 +117,7 @@ struct AccountsView: View {
                         }
                     }
                 } footer: {
-                    Text("Offload only gets access to its own folder (OneDrive, Dropbox) or files it creates (Google Drive). It can't see your other files.")
+                    Text("Offload only gets access to its own folder (OneDrive, Dropbox, pCloud) or files it creates (Google Drive). It can't see your other files.")
                 }
             }
             }

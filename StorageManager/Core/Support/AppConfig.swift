@@ -18,6 +18,7 @@ nonisolated enum AppConfig {
     static var googleClientID: String { string("SMGoogleClientID") }
     static var microsoftClientID: String { string("SMMicrosoftClientID") }
     static var dropboxAppKey: String { string("SMDropboxAppKey") }
+    static var pcloudClientID: String { string("SMPCloudClientID") }
     static var cloudKitContainer: String {
         let value = string("SMCloudKitContainer")
         return value.isEmpty ? "iCloud.\(bundleID)" : value

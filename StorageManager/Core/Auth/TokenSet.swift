@@ -4,6 +4,8 @@ nonisolated struct TokenSet: Codable, Sendable {
     var accessToken: String
     var refreshToken: String?
     var expiresAt: Date
+    /// API host for providers whose accounts live in different regions (pCloud: api.pcloud.com or eapi.pcloud.com).
+    var apiHost: String? = nil
 
     /// Treat tokens as expired a minute early so a request never starts with a token about to lapse.
     var isExpired: Bool { expiresAt.addingTimeInterval(-60) <= .now }
