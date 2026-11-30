@@ -10,8 +10,8 @@ settings:
     SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
     SWIFT_APPROACHABLE_CONCURRENCY: YES
     SWIFT_STRICT_CONCURRENCY: complete
-    MARKETING_VERSION: "0.3.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "5"
 configFiles:
   Debug: StorageManager/Config/App.xcconfig
   Release: StorageManager/Config/App.xcconfig
@@ -31,20 +31,25 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
         TARGETED_DEVICE_FAMILY: "1,2"
-        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: YES
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         CODE_SIGN_ENTITLEMENTS: StorageManager/Resources/StorageManager.entitlements
     info:
       path: StorageManager/Resources/Info.plist
       properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         SMAppBundleID: $(APP_BUNDLE_ID)
         SMAppGroupID: $(APP_GROUP_ID)
         SMKeychainAccessGroup: $(AppIdentifierPrefix)$(APP_BUNDLE_ID).shared
         SMGoogleClientID: $(GOOGLE_CLIENT_ID)
         SMMicrosoftClientID: $(MICROSOFT_CLIENT_ID)
+        SMDropboxAppKey: $(DROPBOX_APP_KEY)
         SMCloudKitContainer: $(CLOUDKIT_CONTAINER)
-        CFBundleDisplayName: Storage Manager
+        SMCloudKitEnabled: $(CLOUDKIT_ENABLED)
+        CFBundleName: Offload
+        CFBundleDisplayName: Offload
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UISupportedInterfaceOrientations~ipad:
@@ -56,9 +61,9 @@ targets:
         BGTaskSchedulerPermittedIdentifiers: [$(APP_BUNDLE_ID).move, $(APP_BUNDLE_ID).automove]
         CFBundleURLTypes:
           - CFBundleURLName: $(APP_BUNDLE_ID)
-            CFBundleURLSchemes: [storagemanager]
-        NSPhotoLibraryUsageDescription: Storage Manager scans your videos to show what uses space, moves the ones you choose to your own cloud, and restores them back to Photos.
-        NSPhotoLibraryAddUsageDescription: Storage Manager saves restored videos back to your Photos library.
+            CFBundleURLSchemes: [offload]
+        NSPhotoLibraryUsageDescription: Offload scans your videos to show what uses space, uploads the ones you choose to your own cloud, and can delete them from your iPhone after the upload is verified, if you ask it to.
+        NSPhotoLibraryAddUsageDescription: Offload saves restored videos back to your Photos library.
         ITSAppUsesNonExemptEncryption: false
     entitlements:
       path: StorageManager/Resources/StorageManager.entitlements
@@ -69,7 +74,7 @@ targets:
         com.apple.security.application-groups: [$(APP_GROUP_ID)]
         keychain-access-groups: [$(AppIdentifierPrefix)$(APP_BUNDLE_ID).shared]
 
-  # "Storage Manager" location in the Files app (read-only, downloads on demand).
+  # "Offload" location in the Files app (read-only, downloads on demand).
   StorageManagerFiles:
     type: app-extension
     platform: iOS
@@ -84,17 +89,23 @@ targets:
     info:
       path: FileProvider/Info.plist
       properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         SMAppBundleID: $(APP_BUNDLE_ID)
         SMAppGroupID: $(APP_GROUP_ID)
         SMKeychainAccessGroup: $(AppIdentifierPrefix)$(APP_BUNDLE_ID).shared
         SMGoogleClientID: $(GOOGLE_CLIENT_ID)
         SMMicrosoftClientID: $(MICROSOFT_CLIENT_ID)
+        SMDropboxAppKey: $(DROPBOX_APP_KEY)
         SMCloudKitContainer: $(CLOUDKIT_CONTAINER)
-        CFBundleDisplayName: Storage Manager
+        SMCloudKitEnabled: $(CLOUDKIT_ENABLED)
+        CFBundleName: Offload
+        CFBundleDisplayName: Offload
         NSExtension:
           NSExtensionPointIdentifier: com.apple.fileprovider-nonui
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).FileProviderExtension
           NSExtensionFileProviderSupportsEnumeration: true
+          NSExtensionFileProviderDocumentGroup: $(APP_GROUP_ID)
     entitlements:
       path: FileProvider/StorageManagerFiles.entitlements
       properties:
@@ -116,13 +127,18 @@ targets:
     info:
       path: Widgets/Info.plist
       properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         SMAppBundleID: $(APP_BUNDLE_ID)
         SMAppGroupID: $(APP_GROUP_ID)
         SMKeychainAccessGroup: $(AppIdentifierPrefix)$(APP_BUNDLE_ID).shared
         SMGoogleClientID: $(GOOGLE_CLIENT_ID)
         SMMicrosoftClientID: $(MICROSOFT_CLIENT_ID)
+        SMDropboxAppKey: $(DROPBOX_APP_KEY)
         SMCloudKitContainer: $(CLOUDKIT_CONTAINER)
-        CFBundleDisplayName: Storage Manager
+        SMCloudKitEnabled: $(CLOUDKIT_ENABLED)
+        CFBundleName: Offload
+        CFBundleDisplayName: Offload
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
