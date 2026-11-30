@@ -41,5 +41,7 @@
 	<string>$(AppIdentifierPrefix)$(APP_BUNDLE_ID).shared</string>
 	<key>SMMicrosoftClientID</key>
 	<string>$(MICROSOFT_CLIENT_ID)</string>
+	<key>SMPCloudClientID</key>
+	<string>$(PCLOUD_CLIENT_ID)</string>
 </dict>
 </plist>

@@ -156,6 +156,7 @@ struct CloudVideoDetailView: View {
         case .googleDrive: "Google Drive deletes it permanently; it won't be in the trash."
         case .oneDrive: "OneDrive keeps it in its recycle bin for a while."
         case .dropbox: "Dropbox keeps deleted files for a while, so it can be restored on dropbox.com."
+        case .pcloud: "pCloud keeps deleted files in its Trash for a while, so it can be restored on pcloud.com."
         }
         return "\(phone) \(cloud)"
     }

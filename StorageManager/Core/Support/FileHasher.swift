@@ -11,11 +11,18 @@ nonisolated enum FileHasher {
         case .md5Hex: try md5Hex(of: url)
         case .quickXorBase64: try quickXorBase64(of: url)
         case .dropboxContentHash: try dropboxContentHash(of: url)
+        case .sha1Hex: try sha1Hex(of: url)
         }
     }
 
     static func md5Hex(of url: URL) throws -> String {
         var hasher = Insecure.MD5()
+        try forEachChunk(of: url) { hasher.update(data: $0) }
+        return hasher.finalize().map { String(format: "%02x", $0) }.joined()
+    }
+
+    static func sha1Hex(of url: URL) throws -> String {
+        var hasher = Insecure.SHA1()
         try forEachChunk(of: url) { hasher.update(data: $0) }
         return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }

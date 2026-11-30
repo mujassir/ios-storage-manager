@@ -197,7 +197,7 @@ struct PrivacyView: View {
                     Text("Intelligence runs on-device").font(.headline)
                     Text("Scene labels, titles and search use Apple's on-device Vision and Apple Intelligence models. Place names are looked up with Apple Maps.")
                     Text("Limited access").font(.headline)
-                    Text("On OneDrive and Dropbox the app can only use its own app folder. On Google Drive it can only see files it created.")
+                    Text("On OneDrive, Dropbox and pCloud the app can only use its own app folder. On Google Drive it can only see files it created.")
                     Text("No tracking").font(.headline)
                     Text("Offload has no analytics, ads or third-party SDKs, and no account with Offload. Nothing is sent to the developer.")
                     Link("Read the full privacy policy", destination: AppConfig.privacyPolicyURL)

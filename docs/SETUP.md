@@ -64,6 +64,21 @@ The redirect URI (`com.googleusercontent.apps.1234-abc:/oauthredirect`) is deriv
    sign-in uses PKCE with the redirect `db-<APP_KEY>://2/token`, which Dropbox accepts without registering it.
 4. While the app is in *Development* status, up to 500 Dropbox users can connect. Apply for *Production* before launch.
 
+## 5c. pCloud
+
+1. Sign in at [pcloud.com](https://www.pcloud.com) → *Settings → My Applications* (or [docs.pcloud.com/my_apps](https://docs.pcloud.com/my_apps/)) → create an app named `Offload`.
+   - *Application type*: **Open source** (the repo is public, Apache 2.0)
+   - *Folder access*: **Private** (Offload only sees its own app folder)
+   - *Write access*: **Yes**
+   - *Redirect URI*: `offload://pcloud-auth`
+2. pCloud reviews new apps; wait until the request is approved.
+3. Copy the **Client ID** into `PCLOUD_CLIENT_ID` in `Secrets.xcconfig`. **Don't use the client secret.** pCloud has
+   no PKCE, so Offload uses the implicit grant (`response_type=token`): the token comes back in the redirect, with
+   the account's API host (`api.pcloud.com` for US accounts, `eapi.pcloud.com` for EU). Tokens don't expire and there
+   is no refresh token; a revoked token shows *Reconnect*.
+4. Sign-in runs in a private browser session, so *Add pCloud* can connect a second account.
+5. Uploads are verified with pCloud's SHA-1 (`checksumfile`), the only checksum it reports in both regions.
+
 ## 6. App Group, Keychain sharing, Files and widgets (Phase 3)
 
 The app ships with two extensions: **StorageManagerFiles** (the "Offload" location in the Files app) and

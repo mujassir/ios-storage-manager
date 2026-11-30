@@ -534,7 +534,7 @@ final class TransferEngine {
         let checksumMatches = switch checksumKind {
         case .md5Hex: remote.checksum.lowercased() == localChecksum.lowercased()
         case .quickXorBase64: remote.checksum == localChecksum
-        case .dropboxContentHash: remote.checksum.lowercased() == localChecksum.lowercased()
+        case .dropboxContentHash, .sha1Hex: remote.checksum.lowercased() == localChecksum.lowercased()
         }
         let verified = remote.sizeBytes == localSize && !remote.checksum.isEmpty && checksumMatches
 

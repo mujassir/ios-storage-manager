@@ -5,6 +5,7 @@ nonisolated enum ProviderKind: String, Codable, CaseIterable, Identifiable, Send
     case googleDrive
     case oneDrive
     case dropbox
+    case pcloud
 
     var id: String { rawValue }
 
@@ -13,6 +14,7 @@ nonisolated enum ProviderKind: String, Codable, CaseIterable, Identifiable, Send
         case .googleDrive: "Google Drive"
         case .oneDrive: "OneDrive"
         case .dropbox: "Dropbox"
+        case .pcloud: "pCloud"
         }
     }
 
@@ -22,6 +24,7 @@ nonisolated enum ProviderKind: String, Codable, CaseIterable, Identifiable, Send
         case .googleDrive: "externaldrive.fill.badge.icloud"
         case .oneDrive: "cloud.fill"
         case .dropbox: "shippingbox.fill"
+        case .pcloud: "p.circle.fill"
         }
     }
 
@@ -30,6 +33,7 @@ nonisolated enum ProviderKind: String, Codable, CaseIterable, Identifiable, Send
         case .googleDrive: "15 GB free (shared with Gmail and Google Photos)"
         case .oneDrive: "5 GB free with a Microsoft account"
         case .dropbox: "2 GB free with Dropbox Basic"
+        case .pcloud: "Up to 10 GB free with pCloud"
         }
     }
 }
@@ -42,4 +46,6 @@ nonisolated enum ChecksumKind: Sendable {
     case quickXorBase64
     /// Dropbox `content_hash`: SHA-256 of the SHA-256s of each 4 MiB block, lowercase hex.
     case dropboxContentHash
+    /// pCloud `checksumfile` `sha1`, lowercase hex (the only checksum reported in both US and EU regions).
+    case sha1Hex
 }
