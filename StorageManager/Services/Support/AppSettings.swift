@@ -37,6 +37,8 @@ final class AppSettings {
     var deleteAfterMove: Bool { didSet { defaults.set(deleteAfterMove, forKey: Keys.deleteAfterMove) } }
     var useAppleIntelligence: Bool { didSet { defaults.set(useAppleIntelligence, forKey: Keys.useAI) } }
     var appearance: AppAppearance { didSet { defaults.set(appearance.rawValue, forKey: Keys.appearance) } }
+    /// The `WhatsNew.edition` last shown (or skipped by a new install).
+    var lastSeenWhatsNewEdition: Int { didSet { defaults.set(lastSeenWhatsNewEdition, forKey: Keys.whatsNew) } }
     var requireBiometricUnlock: Bool { didSet { defaults.set(requireBiometricUnlock, forKey: Keys.biometricLock) } }
 
     private enum Keys {
@@ -45,6 +47,7 @@ final class AppSettings {
         static let useAI = "settings.useAppleIntelligence"
         static let appearance = "settings.appearance"
         static let biometricLock = "settings.requireBiometricUnlock"
+        static let whatsNew = "settings.lastSeenWhatsNewEdition"
     }
 
     init(defaults: UserDefaults = SharedContainer.defaults) {
@@ -62,5 +65,6 @@ final class AppSettings {
         useAppleIntelligence = defaults.bool(forKey: Keys.useAI)
         appearance = AppAppearance(rawValue: defaults.string(forKey: Keys.appearance) ?? "") ?? .system
         requireBiometricUnlock = defaults.bool(forKey: Keys.biometricLock)
+        lastSeenWhatsNewEdition = defaults.integer(forKey: Keys.whatsNew)
     }
 }

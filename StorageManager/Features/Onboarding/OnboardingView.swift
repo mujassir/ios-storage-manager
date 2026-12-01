@@ -71,6 +71,8 @@ struct OnboardingView: View {
     private func finish() async {
         let status = await photos.requestAuthorization()
         if status == .authorized || status == .limited {
+            // A new install has nothing to catch up on.
+            settings.lastSeenWhatsNewEdition = WhatsNew.edition
             settings.hasCompletedOnboarding = true
         } else {
             permissionDenied = true

@@ -56,6 +56,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var selectedTab: AppTab = .storage
     @State private var welcomeBackDismissed = false
+    @State private var lockWindow = LockWindowPresenter()
     @State private var iCloudStatus: ICloudStatus = .checking
 
     private var accountsNeedingReconnect: [LinkedAccount] {
@@ -82,14 +83,10 @@ struct RootView: View {
                 OnboardingView()
             }
         }
-        // Covers the app (and its app-switcher snapshot) until Face ID succeeds.
-        .overlay {
-            if appLock.isLocked || (settings.requireBiometricUnlock && scenePhase == .background) {
-                LockScreenView()
-                    .transition(.opacity)
-            }
+        // Covers the app, its sheets and its app-switcher snapshot until Face ID succeeds.
+        .onChange(of: appLock.isLocked, initial: true) { _, locked in
+            lockWindow.update(isLocked: locked, appLock: appLock, appearance: settings.appearance)
         }
-        .animation(.easeOut(duration: 0.2), value: appLock.isLocked)
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active { Task { await appLock.unlockOnActivate() } }
         }
@@ -143,6 +140,9 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await refreshInBackground() } }
         }
+        .sheet(isPresented: whatsNewBinding) {
+            WhatsNewView { settings.lastSeenWhatsNewEdition = WhatsNew.edition }
+        }
         .sheet(isPresented: welcomeBackBinding) {
             WelcomeBackView(accounts: accountsNeedingReconnect) {
                 welcomeBackDismissed = true
@@ -162,6 +162,18 @@ struct RootView: View {
         await accounts.refreshAllQuotas(linkedAccounts)
     }
 
+    /// After an update with new highlights; waits for the lock screen and the reconnect sheet.
+    private var whatsNewBinding: Binding<Bool> {
+        Binding(
+            get: {
+                settings.lastSeenWhatsNewEdition < WhatsNew.edition
+                    && !appLock.isLocked
+                    && !welcomeBackBinding.wrappedValue
+            },
+            set: { if !$0 { settings.lastSeenWhatsNewEdition = WhatsNew.edition } }
+        )
+    }
+
     /// On a new iPhone, accounts arrive from iCloud without tokens: offer to reconnect them.
     private var welcomeBackBinding: Binding<Bool> {
         Binding(
@@ -171,30 +183,3 @@ struct RootView: View {
     }
 }
 
-/// Shown over everything while the app is locked.
-struct LockScreenView: View {
-    @Environment(AppLock.self) private var appLock
-
-    var body: some View {
-        ZStack {
-            Rectangle().fill(.background).ignoresSafeArea()
-            VStack(spacing: 20) {
-                Image(systemName: "lock.fill")
-                    .font(.system(size: 44, weight: .semibold))
-                    .foregroundStyle(.tint)
-                Text("Offload is Locked")
-                    .font(.title2.bold())
-                Button {
-                    Task { await appLock.unlock() }
-                } label: {
-                    Label("Unlock with \(appLock.method.title)", systemImage: appLock.method.systemImage)
-                        .padding(.horizontal, 8)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .disabled(appLock.isAuthenticating)
-            }
-            .padding()
-        }
-    }
-}

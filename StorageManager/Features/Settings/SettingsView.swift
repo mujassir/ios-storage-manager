@@ -15,6 +15,7 @@ struct SettingsView: View {
 
     @State private var rebuildMessage: String?
     @State private var isRebuilding = false
+    @State private var showingWhatsNew = false
 
     var body: some View {
         @Bindable var settings = settings
@@ -110,6 +111,11 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Button {
+                        showingWhatsNew = true
+                    } label: {
+                        Text("What's New").foregroundStyle(.primary)
+                    }
                     NavigationLink("Privacy") { PrivacyView() }
                     Link(destination: AppConfig.termsURL) {
                         HStack {
@@ -137,6 +143,9 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Settings")
+            .sheet(isPresented: $showingWhatsNew) {
+                WhatsNewView { showingWhatsNew = false }
+            }
         }
     }
 
