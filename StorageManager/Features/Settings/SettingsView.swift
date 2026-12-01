@@ -9,6 +9,7 @@ struct SettingsView: View {
     @Environment(VideoInsightService.self) private var insights
     @Environment(AccountManager.self) private var accounts
     @Environment(AutoMoveService.self) private var autoMove
+    @Environment(AppLock.self) private var appLock
     @Environment(\.modelContext) private var context
     @Query private var linkedAccounts: [LinkedAccount]
 
@@ -54,6 +55,19 @@ struct SettingsView: View {
                     Text("Appearance")
                 } footer: {
                     Text("System follows your iPhone's Light or Dark setting.")
+                }
+
+                Section {
+                    Toggle(isOn: lockBinding) {
+                        Label("Require \(appLock.method.title)", systemImage: appLock.method.systemImage)
+                    }
+                    .disabled(!appLock.isAvailable || appLock.isAuthenticating)
+                } header: {
+                    Text("Security")
+                } footer: {
+                    Text(appLock.isAvailable
+                         ? "Ask for \(appLock.method.title) when you open Offload. Moves keep running in the background while it's locked."
+                         : "Set a passcode in the Settings app to lock Offload.")
                 }
 
                 Section {
@@ -124,6 +138,14 @@ struct SettingsView: View {
             }
             .navigationTitle("Settings")
         }
+    }
+
+    /// Flipping the toggle asks for Face ID first; the switch only moves if that succeeds.
+    private var lockBinding: Binding<Bool> {
+        Binding(
+            get: { settings.requireBiometricUnlock },
+            set: { newValue in Task { await appLock.setEnabled(newValue) } }
+        )
     }
 
     /// Marketing version plus build, e.g. "1.0 (4)".

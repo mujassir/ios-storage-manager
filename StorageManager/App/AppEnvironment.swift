@@ -18,9 +18,11 @@ final class AppEnvironment {
     let transfers: TransferEngine
     let restores: RestoreService
     let autoMove: AutoMoveService
+    let appLock: AppLock
 
     init() {
         container = Self.makeModelContainer()
+        appLock = AppLock(settings: settings)
         scanner = LibraryScanner(photos: photos)
         sceneIndex = SceneIndex(photos: photos, insights: insights)
         transfers = TransferEngine(

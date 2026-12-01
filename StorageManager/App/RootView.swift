@@ -46,6 +46,7 @@ struct RootView: View {
     @Environment(SceneIndex.self) private var sceneIndex
     @Environment(TransferEngine.self) private var transfers
     @Environment(AccountManager.self) private var accounts
+    @Environment(AppLock.self) private var appLock
     @Environment(\.modelContext) private var context
     @Environment(\.requestReview) private var requestReview
     @Query(sort: \LinkedAccount.linkedAt) private var linkedAccounts: [LinkedAccount]
@@ -80,6 +81,17 @@ struct RootView: View {
             } else {
                 OnboardingView()
             }
+        }
+        // Covers the app (and its app-switcher snapshot) until Face ID succeeds.
+        .overlay {
+            if appLock.isLocked || (settings.requireBiometricUnlock && scenePhase == .background) {
+                LockScreenView()
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: appLock.isLocked)
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .active { Task { await appLock.unlockOnActivate() } }
         }
         // Applies to the whole window, including sheets and full-screen players.
         .preferredColorScheme(settings.appearance.colorScheme)
@@ -156,5 +168,33 @@ struct RootView: View {
             get: { !welcomeBackDismissed && !accountsNeedingReconnect.isEmpty },
             set: { if !$0 { welcomeBackDismissed = true } }
         )
+    }
+}
+
+/// Shown over everything while the app is locked.
+struct LockScreenView: View {
+    @Environment(AppLock.self) private var appLock
+
+    var body: some View {
+        ZStack {
+            Rectangle().fill(.background).ignoresSafeArea()
+            VStack(spacing: 20) {
+                Image(systemName: "lock.fill")
+                    .font(.system(size: 44, weight: .semibold))
+                    .foregroundStyle(.tint)
+                Text("Offload is Locked")
+                    .font(.title2.bold())
+                Button {
+                    Task { await appLock.unlock() }
+                } label: {
+                    Label("Unlock with \(appLock.method.title)", systemImage: appLock.method.systemImage)
+                        .padding(.horizontal, 8)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .disabled(appLock.isAuthenticating)
+            }
+            .padding()
+        }
     }
 }

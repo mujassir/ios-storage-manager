@@ -28,11 +28,13 @@ struct StorageManagerApp: App {
                 .environment(environment.search)
                 .environment(environment.photos)
                 .environment(environment.autoMove)
+                .environment(environment.appLock)
         }
         .modelContainer(environment.container)
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .background:
+                environment.appLock.lockIfEnabled()
                 environment.refreshExtensions()
                 environment.transfers.remindIfWaiting()
                 // Also asks iOS to continue a waiting move later in the background.

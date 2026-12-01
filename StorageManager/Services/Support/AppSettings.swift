@@ -37,12 +37,14 @@ final class AppSettings {
     var deleteAfterMove: Bool { didSet { defaults.set(deleteAfterMove, forKey: Keys.deleteAfterMove) } }
     var useAppleIntelligence: Bool { didSet { defaults.set(useAppleIntelligence, forKey: Keys.useAI) } }
     var appearance: AppAppearance { didSet { defaults.set(appearance.rawValue, forKey: Keys.appearance) } }
+    var requireBiometricUnlock: Bool { didSet { defaults.set(requireBiometricUnlock, forKey: Keys.biometricLock) } }
 
     private enum Keys {
         static let onboarding = "settings.onboardingDone"
         static let deleteAfterMove = "settings.deleteAfterMove"
         static let useAI = "settings.useAppleIntelligence"
         static let appearance = "settings.appearance"
+        static let biometricLock = "settings.requireBiometricUnlock"
     }
 
     init(defaults: UserDefaults = SharedContainer.defaults) {
@@ -59,5 +61,6 @@ final class AppSettings {
         deleteAfterMove = defaults.bool(forKey: Keys.deleteAfterMove)
         useAppleIntelligence = defaults.bool(forKey: Keys.useAI)
         appearance = AppAppearance(rawValue: defaults.string(forKey: Keys.appearance) ?? "") ?? .system
+        requireBiometricUnlock = defaults.bool(forKey: Keys.biometricLock)
     }
 }
