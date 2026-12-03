@@ -10,9 +10,11 @@ enum WhatsNew {
         var id: String { title }
     }
 
-    static let edition = 1
+    static let edition = 2
 
     static let features: [Feature] = [
+        Feature(symbol: "cloud", title: "Offload to pCloud",
+                text: "Connect a pCloud account in Accounts and move videos there, alongside Google Drive, OneDrive and Dropbox."),
         Feature(symbol: "faceid", title: "Lock Offload with Face ID",
                 text: "Keep your videos and cloud accounts private. Turn it on in Settings › Security."),
     ]
