@@ -5,11 +5,9 @@ Build to submit: **1.0.1 (2)**. Build 1 had a custom rating alert; don't submit 
 
 ## What's New (paste into App Store Connect)
 
-This update makes Offload smoother when you use more than one cloud account, and asks for a rating only after you've really used the app.
+This update makes Offload smoother when you use more than one cloud account.
 
 • Add another Dropbox, Google Drive, or OneDrive account without getting stuck on the one already signed in
-• After you've used Offload for a while, you may be asked to rate it
-• See the app version in Settings, and send feedback from there
 • Choose Light, Dark, or System appearance in Settings
 
 ## Internal notes (not for the store listing)

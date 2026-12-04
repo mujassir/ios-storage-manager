@@ -1,6 +1,6 @@
-# App Store metadata: Offload 1.0
+# App Store metadata: Offload 1.1.0
 
-Text for App Store Connect → iOS App Version 1.0 → English (U.S.). Keep Google Drive, OneDrive and Dropbox in
+Text for App Store Connect → iOS App Version 1.1.0 → English (U.S.). Keep Google Drive, OneDrive, Dropbox and pCloud in
 the description only, never in the keywords (Guideline 2.3.7).
 
 ## Promotional Text (170 max)
@@ -9,7 +9,7 @@ Running out of iPhone storage? Move your biggest videos to the cloud you already
 
 ## Description (4,000 max)
 
-Offload frees up iPhone storage by moving your videos to cloud storage you already own: Google Drive, OneDrive or Dropbox. There's no Offload account and no Offload server. Videos go straight from your iPhone to your own cloud.
+Offload frees up iPhone storage by moving your videos to cloud storage you already own: Google Drive, OneDrive, Dropbox or pCloud. There's no Offload account and no Offload server. Videos go straight from your iPhone to your own cloud.
 
 SEE WHAT USES YOUR SPACE
 • Your iPhone's free space and how much your videos use, at a glance
@@ -34,14 +34,14 @@ AUTOMATIC, IF YOU WANT
 • See your moved videos in the Files app, and your storage at a glance with the Home Screen widget
 
 PRIVATE BY DESIGN
-• Offload only gets access to its own folder (OneDrive, Dropbox) or the files it creates (Google Drive)
+• Offload only gets access to its own folder (OneDrive, Dropbox, pCloud) or the files it creates (Google Drive)
 • Sign-in tokens stay in your iPhone's Keychain
 • Scene labels, titles and search run on your iPhone with Apple's Vision and Apple Intelligence
 • No analytics, no ads, no tracking
 
 Offload is free, with no in-app purchases.
 
-Google Drive is a trademark of Google LLC. OneDrive is a trademark of Microsoft Corporation. Dropbox is a trademark of Dropbox, Inc. Offload is not affiliated with or endorsed by them.
+Google Drive is a trademark of Google LLC. OneDrive is a trademark of Microsoft Corporation. Dropbox is a trademark of Dropbox, Inc. pCloud is a trademark of pCloud International AG. Offload is not affiliated with or endorsed by them.
 
 ## Keywords (100 max, comma-separated, no spaces)
 

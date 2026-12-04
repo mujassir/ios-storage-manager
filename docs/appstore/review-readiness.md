@@ -1,7 +1,36 @@
+# App Review readiness: Offload 1.0.2
+
+Checked on December 1, 2026 for version 1.0.2, build 1 (tracking issue mujassir/ios-storage-manager#4).
+
+**Submitted for review on December 1, 2026** (1.0.2, build 1): Waiting for Review. 1.0.1 (2) was approved first (Ready for Distribution). Automatic release, all users at once, keep existing rating, no attachment. Notes 3,975 characters; demo Dropbox sign-in carried over.
+
+## What changed since 1.0.1, and the review risk
+
+| Area | Guideline | Status |
+|---|---|---|
+| Optional Face ID lock (Settings › Security › Require Face ID) | 5.1.1 | OK. `LAContext` with `.deviceOwnerAuthentication` (passcode fallback, Touch ID / Optic ID where present); off by default; turning it on or off asks to authenticate. `NSFaceIDUsageDescription` is set and specific. Covered in notes step f) and the Permissions line. |
+| What's New screen | 2.3 | OK. Shown once after updating (skipped on fresh installs) and from Settings › What's New. |
+| Privacy label, manifest, network | 5.1.1 | Unchanged. LocalAuthentication returns pass/fail only; no new data collected. |
+| Support and privacy URLs | 1.5, 5.1.1 | OK. Both return 200 (checked today). |
+| Review notes | 2.1 | **Ready.** `docs/appstore/review-notes.md`, 3,976 of 4,000 characters. Demo Dropbox sign-in carries over. |
+| What's New text | 2.3 | **Ready.** `docs/appstore/whats-new-1.0.2.md`. |
+| Version / build | — | 1.0.2 (1) in `project.yml`; uploaded December 1, 2026. Confirm it finished processing. |
+
+## Steps (done December 1, 2026, except the TestFlight check)
+
+1. TestFlight spot-check on iPhone: Require Face ID on/off, background and reopen, cancel then Unlock, lock covers sheets and the video player; What's New appears once and shows "Version 1.0.2".
+2. Distribution → **+ Version** `1.0.2`, select build **1.0.2 (1)**, paste What's New.
+3. App Review Information: paste the notes, keep the demo Dropbox sign-in.
+4. Add for Review → Submit for Review.
+
+---
+
 # App Review readiness: Offload 1.0.1
 
 Checked on December 1, 2026 for version 1.0.1, build 2 (tracking issue mujassir/ios-storage-manager#1).
-1.0 (build 4) went live today, so a new version can be created.
+1.0 (build 4) went live today.
+
+**Submitted for review on December 1, 2026** (1.0.1, build 2): Waiting for Review. Automatic release, all users at once, no attachment.
 
 ## What changed since 1.0, and the review risk
 
@@ -13,15 +42,15 @@ Checked on December 1, 2026 for version 1.0.1, build 2 (tracking issue mujassir/
 | Appearance: System / Light / Dark | — | OK. |
 | Privacy label, manifest, permissions, background modes | 5.1.1 | Unchanged from 1.0. Review prompt counters use UserDefaults, already declared (`CA92.1`). |
 | Support and privacy URLs | 1.5, 5.1.1 | OK. Both return 200 (checked today). |
-| Review notes | 2.1 | Reuse the 1.0 notes unchanged (they are at 3,997 of 4,000 characters, and nothing a reviewer tests changed). Keep the demo Dropbox account in Sign-In Information. |
+| Review notes | 2.1 | **Done.** Screen recording section removed for this minor update (no attachment); the other five sections renumbered (3,500 characters). Demo Dropbox sign-in carried over. |
 | What's New | 2.3 | **Ready.** `docs/appstore/whats-new-1.0.1.md`. Names Dropbox, Google Drive, OneDrive (fine in What's New; keep them out of keywords). |
 
 ## Your steps in App Store Connect
 
 1. Archive and upload **1.0.1 (2)** (Xcode → Product → Archive → Distribute → App Store Connect), then confirm it finished processing in TestFlight. Don't submit build 1: it still has the custom alert. Smoke-test it on iPhone and iPad (add a second account of the same provider).
-2. Distribution → **+ Version** → `1.0.1`. Metadata, screenshots and App Privacy carry over from 1.0.
-3. Select build **1.0.1 (2)**, paste What's New.
-4. App Review Information: check the notes, demo sign-in and attachment are still there; re-attach the 1.0 screen recording if the attachment is empty (a new version doesn't always keep it).
+2. **Done.** Distribution → **+ Version** → `1.0.1`. Metadata, screenshots and App Privacy carry over from 1.0.
+3. **Done.** Build **1.0.1 (2)** selected, What's New saved.
+4. App Review Information: notes updated, demo sign-in carried over, no attachment (minor update). **Done.**
 5. Add for Review → Submit for Review.
 
 ## Repo hygiene
