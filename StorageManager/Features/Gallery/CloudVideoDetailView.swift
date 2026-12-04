@@ -230,6 +230,14 @@ struct CloudVideoDetailView: View {
                     if status == .playing { hasStartedPlaying = true }
                     isBuffering = status == .waitingToPlayAtSpecifiedRate
                 }
+                // A stream that can't load fails the item, not the player: show why, with Try Again,
+                // instead of a spinner that never ends.
+                .onReceive(itemStatus(of: player)) { status in
+                    guard status == .failed else { return }
+                    loadError = player.currentItem?.error?.localizedDescription ?? "This video couldn't be played."
+                    self.player = nil
+                    media = nil
+                }
         } else {
             ZStack {
                 CatalogThumbnail(data: video.thumbnailJPEG)
@@ -248,6 +256,11 @@ struct CloudVideoDetailView: View {
                 }
             }
         }
+    }
+
+    private func itemStatus(of player: AVPlayer) -> AnyPublisher<AVPlayerItem.Status, Never> {
+        guard let item = player.currentItem else { return Empty().eraseToAnyPublisher() }
+        return item.publisher(for: \.status).receive(on: RunLoop.main).eraseToAnyPublisher()
     }
 
     /// Before the first frame: the thumbnail, dimmed, with a spinner. Later stalls: just the spinner.

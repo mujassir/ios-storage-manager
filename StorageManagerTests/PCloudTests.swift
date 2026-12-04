@@ -59,6 +59,17 @@ struct PCloudTests {
         #expect(file == RemoteFile(id: "7", path: "Videos/2024/clip.mov", sizeBytes: 10, checksum: ""))
     }
 
+    @Test func uploadSaveUsesFolderIDAndName() {
+        // With `path`, pCloud ignores `name` and names the file after the folder ("2026-12", no extension).
+        let parameters = PCloudProvider.saveParameters(uploadID: 9, folderID: 123, filename: "IMG_0001.MOV",
+                                                       createdAt: Date(timeIntervalSince1970: 1_700_000_000))
+        #expect(parameters["folderid"] == "123")
+        #expect(parameters["name"] == "IMG_0001.MOV")
+        #expect(parameters["path"] == nil)
+        #expect(parameters["uploadid"] == "9")
+        #expect(parameters["mtime"] == "1700000000")
+    }
+
     // MARK: Errors
 
     @Test func zeroResultIsSuccess() throws {

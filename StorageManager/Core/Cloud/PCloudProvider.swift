@@ -1,5 +1,6 @@
 import Foundation
 import AVFoundation
+import os
 
 /// pCloud via its HTTP JSON API (https://docs.pcloud.com).
 ///
@@ -16,6 +17,7 @@ final class PCloudProvider: CloudProvider {
 
     private let http: AuthorizedHTTPClient
     private let base: URL
+    private static let log = Logger(subsystem: "com.mujassir.offload", category: "pCloud")
 
     static let chunkSize = 8 * 1024 * 1024 // 8 MiB per `upload_write`
     static let defaultHost = "api.pcloud.com"
@@ -67,8 +69,7 @@ final class PCloudProvider: CloudProvider {
 
     func upload(fileURL: URL, metadata: UploadMetadata, progress: @escaping (Int64) -> Void) async throws -> RemoteFile {
         let totalSize = try FileHasher.fileSize(of: fileURL)
-        let folder = Self.path(metadata.folderPath, "")
-        try await createFolders(metadata.folderPath)
+        let folderID = try await createFolders(metadata.folderPath)
 
         struct Created: Decodable { let uploadid: Int64 }
         let uploadID = try await withRetry { try await self.call(Created.self, "upload_create") }.uploadid
@@ -101,23 +102,35 @@ final class PCloudProvider: CloudProvider {
             }
         }
 
-        var parameters = ["uploadid": String(uploadID), "path": folder, "name": metadata.filename, "renameifexists": "1"]
-        if let createdAt = metadata.createdAt {
-            parameters["mtime"] = String(Int64(createdAt.timeIntervalSince1970))
-        }
+        let parameters = Self.saveParameters(uploadID: uploadID, folderID: folderID, filename: metadata.filename, createdAt: metadata.createdAt)
         let saved = try await withRetry { try await self.call(MetadataResponse.self, "upload_save", parameters) }.metadata
+        Self.log.info("Saved \(saved.name, privacy: .public) (\(saved.fileid ?? -1)) in folder \(folderID) (\(metadata.folderPath, privacy: .public))")
         progress(totalSize)
         return try await fileInfo(for: saved.remoteFile(folder: metadata.folderPath))
     }
 
-    /// pCloud has no recursive create, so each level of "Videos/2024/2024-07" is created in turn.
-    private func createFolders(_ folderPath: String) async throws {
-        var current = ""
-        for component in folderPath.split(separator: "/") where !component.isEmpty {
-            current += "/\(component)"
-            let path = current
-            _ = try await withRetry { try await self.call(Empty.self, "createfolderifnotexists", ["path": path]) }
+    /// `upload_save` takes the folder by ID plus the file's name. Given `path`, pCloud treats it as the
+    /// file's own full path and ignores `name`, which saved videos as "2026-12" with no extension.
+    static func saveParameters(uploadID: Int64, folderID: Int64, filename: String, createdAt: Date?) -> [String: String] {
+        var parameters = ["uploadid": String(uploadID), "folderid": String(folderID), "name": filename, "renameifexists": "1"]
+        if let createdAt {
+            parameters["mtime"] = String(Int64(createdAt.timeIntervalSince1970))
         }
+        return parameters
+    }
+
+    /// pCloud has no recursive create, so each level of "Videos/2024/2024-07" is created in turn,
+    /// by folder ID. Returns the last folder's ID (0, the root, for an empty path).
+    private func createFolders(_ folderPath: String) async throws -> Int64 {
+        struct Folder: Decodable { struct Metadata: Decodable { let folderid: Int64 }; let metadata: Metadata }
+        var folderID: Int64 = 0
+        for component in folderPath.split(separator: "/") where !component.isEmpty {
+            let parent = folderID
+            folderID = try await withRetry {
+                try await self.call(Folder.self, "createfolderifnotexists", ["folderid": String(parent), "name": String(component)])
+            }.metadata.folderid
+        }
+        return folderID
     }
 
     /// `checksumfile` returns the file's metadata and its SHA-1 in one call.
@@ -146,7 +159,19 @@ final class PCloudProvider: CloudProvider {
     }
 
     func playableMedia(for file: RemoteFile, filename: String) async throws -> PlayableMedia {
-        PlayableMedia(asset: AVURLAsset(url: try await fileLink(["fileid": file.id])), retainedObjects: [])
+        let url = try await fileLink(["fileid": file.id])
+        #if DEBUG
+        // Check what the content server answers for the first bytes, the way AVPlayer starts.
+        var probe = URLRequest(url: url)
+        probe.setValue("bytes=0-1", forHTTPHeaderField: "Range")
+        if let (_, response) = try? await URLSession.shared.data(for: probe), let http = response as? HTTPURLResponse {
+            Self.log.info("Stream \(file.id, privacy: .public) from \(url.host() ?? "?", privacy: .public): HTTP \(http.statusCode), \(http.value(forHTTPHeaderField: "Content-Type") ?? "no type", privacy: .public), range \(http.value(forHTTPHeaderField: "Content-Range") ?? "none", privacy: .public)")
+        }
+        #endif
+        // AVPlayer picks the format from the link's extension or Content-Type. Videos saved without an
+        // extension (the upload_save bug above) come back as application/octet-stream and never load.
+        let options: [String: Any] = url.pathExtension.isEmpty ? [AVURLAssetOverrideMIMETypeKey: "video/mp4"] : [:]
+        return PlayableMedia(asset: AVURLAsset(url: url, options: options), retainedObjects: [])
     }
 
     // MARK: Sharing
@@ -194,6 +219,7 @@ final class PCloudProvider: CloudProvider {
         struct Link: Decodable { let hosts: [String]; let path: String }
         let link = try await call(Link.self, "getfilelink", parameters)
         guard let host = link.hosts.first, let url = URL(string: "https://\(host)\(link.path)") else {
+            Self.log.error("getfilelink gave no usable link (\(link.hosts.count) hosts)")
             throw CloudProviderError.missingDownloadURL
         }
         return url
