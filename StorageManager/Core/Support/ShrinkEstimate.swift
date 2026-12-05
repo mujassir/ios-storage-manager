@@ -19,7 +19,7 @@ nonisolated enum ShrinkPreset: String, CaseIterable, Identifiable, Codable, Send
     var detail: String {
         switch self {
         case .highQuality: "HEVC at the same resolution. Looks the same on a phone or TV."
-        case .smaller: "HEVC at up to 1080p. Best for videos you mostly watch on a phone."
+        case .smaller: "HEVC at up to 1080p, at a lower bitrate. Best for videos you mostly watch on a phone."
         }
     }
 
@@ -37,6 +37,16 @@ nonisolated enum ShrinkPreset: String, CaseIterable, Identifiable, Codable, Send
         switch self {
         case .highQuality: 0.05
         case .smaller: 0.07
+        }
+    }
+
+    /// The most this preset may use, as a share of High Quality's bitrate for the same video. Smaller keeps
+    /// the resolution of a 1080p or smaller video, where its higher bits per pixel would otherwise make it
+    /// the bigger file.
+    var maxShareOfHighQualityBitrate: Double? {
+        switch self {
+        case .highQuality: nil
+        case .smaller: 0.6
         }
     }
 }
@@ -95,6 +105,11 @@ nonisolated struct ShrinkEstimate: Equatable, Sendable {
         // Frames above 30 per second cost less each: they're closer to the one before.
         let effectiveFPS = min(fps, 30) + max(fps - 30, 0) * 0.5
         var target = Double(outputWidth * outputHeight) * effectiveFPS * preset.bitsPerPixel
+        if let share = preset.maxShareOfHighQualityBitrate {
+            let original = Self.outputSize(width: width, height: height, maxLongEdge: ShrinkPreset.highQuality.maxLongEdge)
+            let highQuality = Double(original.width * original.height) * effectiveFPS * ShrinkPreset.highQuality.bitsPerPixel
+            target = min(target, highQuality * share)
+        }
         if isHDR { target *= 1.15 }
 
         let duration = max(durationSeconds, 0)

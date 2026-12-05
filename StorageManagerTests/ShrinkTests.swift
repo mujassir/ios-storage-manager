@@ -30,6 +30,18 @@ struct ShrinkEstimateTests {
         #expect(smaller.estimatedBytes < 700 * mb)
     }
 
+    /// At 1080p and below Smaller keeps the resolution; it must still make the smaller file.
+    @Test(arguments: [(1920, 1080), (1080, 1920), (1280, 720), (3840, 2160)])
+    func smallerIsAlwaysBelowHighQuality(size: (Int, Int)) {
+        let calibration = ShrinkCalibration()
+        let highQuality = ShrinkEstimate(preset: .highQuality, sizeBytes: 2 * gb, durationSeconds: 600,
+                                         width: size.0, height: size.1, calibration: calibration)
+        let smaller = ShrinkEstimate(preset: .smaller, sizeBytes: 2 * gb, durationSeconds: 600,
+                                     width: size.0, height: size.1, calibration: calibration)
+        #expect(smaller.videoBitsPerSecond < highQuality.videoBitsPerSecond)
+        #expect(smaller.estimatedBytes < highQuality.estimatedBytes)
+    }
+
     @Test func alreadyEfficientVideoIsSkipped() {
         // 1080p at about 2.3 Mbit/s: below what High Quality would use.
         let estimate = ShrinkEstimate(preset: .highQuality, sizeBytes: 80 * mb, durationSeconds: 300, width: 1920, height: 1080)

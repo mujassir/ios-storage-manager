@@ -14,7 +14,7 @@ nonisolated struct ShrinkCalibration: Codable, Equatable, Sendable {
     /// Changes whenever a preset's encoder settings do, so results from older settings are thrown away.
     static var settingsVersion: String {
         ShrinkPreset.allCases
-            .map { "\($0.rawValue):\($0.bitsPerPixel):\($0.maxLongEdge.map(String.init) ?? "-")" }
+            .map { "\($0.rawValue):\($0.bitsPerPixel):\($0.maxLongEdge.map(String.init) ?? "-"):\($0.maxShareOfHighQualityBitrate.map { "\($0)" } ?? "-")" }
             .joined(separator: ",")
     }
 
