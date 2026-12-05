@@ -1,3 +1,24 @@
+# App Review readiness: Offload 1.2.0
+
+Checked on December 5, 2026 for version 1.2.0, build 3 (tracking issue mujassir/ios-storage-manager#25).
+
+**Submitted for review on December 5, 2026** (1.2.0, build 3): Waiting for Review. 1.1.0 (2) was Ready for Distribution and nothing else was in review. Automatic release, all users at once, keep existing rating, no attachment. Notes 3,917 characters; demo Dropbox sign-in carried over.
+
+## What changed since 1.1.0, and the review risk
+
+| Area | Guideline | Status |
+|---|---|---|
+| Shrink (on-device HEVC re-encode, AVAssetReader/AVAssetWriter) | 2.5, 5.1.1 | OK. No network apart from iOS downloading an iCloud Photos original. "Delete originals after saving" is off by default; deletes go through `PHAssetChangeRequest.deleteAssets` (iOS prompt, Recently Deleted for 30 days) and only after the copy is saved. In notes step e). |
+| Overnight Shrink (`BGProcessingTask`, external power) | 2.5.4 | OK. Never deletes in the background; originals wait for the user to tap Free. In notes step f). |
+| Shortcuts actions (Shrink Videos, Estimate Shrink Saving) | ITMS-90626 | OK. No "iPhone" in intent titles, descriptions, parameters or dialogs (build 1 was rejected in processing for this). Shrink Videos only opens the app. |
+| Privacy label, manifests | 5.1.1 | Unchanged: App Privacy is Published as "Data Not Collected" (re-checked). Shrink uses existing UserDefaults (CA92.1) only. |
+| Review notes | 2.1 | **Done.** `docs/appstore/review-notes.md`, 3,917 of 4,000 characters, pasted. |
+| What's New / description | 2.3 | **Done.** `docs/appstore/whats-new-1.2.0.md` (Shrink first) and the SHRINK WITHOUT A CLOUD section in `metadata.md`, pasted. Keywords unchanged. |
+| Version / build | — | 1.2.0 (3), `release/1.2.0` at e3bae31; finished processing; attached (not 1 or 2). |
+| TestFlight device check | 2.1 | **Not done before submission.** Test build 3 on a device while it waits for review. |
+
+---
+
 # App Review readiness: Offload 1.0.2
 
 Checked on December 1, 2026 for version 1.0.2, build 1 (tracking issue mujassir/ios-storage-manager#4).

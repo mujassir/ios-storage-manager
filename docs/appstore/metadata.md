@@ -1,6 +1,6 @@
-# App Store metadata: Offload 1.1.0
+# App Store metadata: Offload 1.2.0
 
-Text for App Store Connect → iOS App Version 1.1.0 → English (U.S.). Keep Google Drive, OneDrive, Dropbox and pCloud in
+Text for App Store Connect → iOS App Version 1.2.0 → English (U.S.). Keep Google Drive, OneDrive, Dropbox and pCloud in
 the description only, never in the keywords (Guideline 2.3.7).
 
 ## Promotional Text (170 max)
@@ -22,6 +22,12 @@ MOVE VIDEOS SAFELY
 • Deleting from your iPhone is off by default. When you turn it on, iOS asks you to confirm, and deleted videos stay in Recently Deleted for 30 days
 • Uses Wi-Fi only by default. A move waits for Wi-Fi and tells you why, or you can let the videos in the list use mobile data
 • Keep adding videos while a move runs. The queue is saved, so it continues after the app restarts
+
+SHRINK WITHOUT A CLOUD
+• Make smaller copies of large videos right on your iPhone, with no cloud account needed
+• High Quality keeps the resolution; Smaller goes up to 1080p. Preview 10 seconds before you shrink
+• Keep the full-quality original in your cloud, or delete it once the copy is saved (iOS asks first)
+• Overnight Shrink works while your iPhone charges, and the Shrink Videos shortcut works with Siri
 
 YOUR CLOUD LIBRARY
 • Stream any moved video without downloading it
