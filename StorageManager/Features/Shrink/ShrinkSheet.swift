@@ -52,7 +52,7 @@ struct ShrinkSheet: View {
                         Button {
                             previewing = first
                         } label: {
-                            Label("Preview a 5-Second Clip", systemImage: "eye")
+                            Label("Preview a 10-Second Clip", systemImage: "eye")
                         }
                     }
                 } header: {

@@ -64,10 +64,10 @@ struct ShrinkCalibrationTests {
 }
 
 struct ShrinkPreviewSegmentTests {
-    @Test func takesFiveSecondsFromTheMiddle() {
+    @Test func takesTenSecondsFromTheMiddle() {
         let range = ShrinkPreviewSegment.range(durationSeconds: 60)
-        #expect(abs(range.start.seconds - 27.5) < 0.01)
-        #expect(abs(range.duration.seconds - 5) < 0.01)
+        #expect(abs(range.start.seconds - 25) < 0.01)
+        #expect(abs(range.duration.seconds - 10) < 0.01)
     }
 
     @Test func shortVideoUsesAllOfIt() {

@@ -2,9 +2,9 @@ import SwiftUI
 import AVFoundation
 import Observation
 
-/// The part of a video a preview encodes: about 5 seconds from the middle.
+/// The part of a video a preview encodes: about 10 seconds from the middle.
 nonisolated enum ShrinkPreviewSegment {
-    static let length: Double = 5
+    static let length: Double = 10
 
     static func range(durationSeconds: Double) -> CMTimeRange {
         let duration = max(durationSeconds, 0)
@@ -100,7 +100,7 @@ final class ShrinkPreviewModel {
     }
 }
 
-/// Original on top and the shrunk clip below, playing in sync and looping; pinch zooms both alike.
+/// The original and the shrunk clip together (stacked for landscape, side by side for portrait), playing in sync and looping; pinch zooms both alike.
 struct ShrinkPreviewView: View {
     @State private var model: ShrinkPreviewModel
     @State private var original = AVPlayer()
@@ -147,7 +147,7 @@ struct ShrinkPreviewView: View {
                             .font(.headline)
                             .monospacedDigit()
                     }
-                    Text("Original on top, \(model.preset.title) below. Pinch to zoom in on both; double-tap to reset.")
+                    Text("\(stacksVertically ? "Original on top, \(model.preset.title) below" : "Original on the left, \(model.preset.title) on the right"). Pinch to zoom in on both; double-tap to reset.")
                         .multilineTextAlignment(.center)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -179,7 +179,7 @@ struct ShrinkPreviewView: View {
         case .downloading(let fraction):
             progress(fraction > 0 ? "Downloading from iCloud" : "Preparing", fraction: fraction)
         case .encoding(let fraction):
-            progress("Shrinking a 5-second clip", fraction: fraction)
+            progress("Shrinking a 10-second clip", fraction: fraction)
         case .failed(let message):
             Text(message).foregroundStyle(.white).multilineTextAlignment(.center).padding()
         case .ready:
@@ -187,9 +187,13 @@ struct ShrinkPreviewView: View {
         }
     }
 
-    /// The two clips stacked, the same size, zoomed together.
+    /// Landscape videos stack top and bottom; portrait ones sit side by side, so each stays as big as it can.
+    private var stacksVertically: Bool { displayAspectRatio >= 1 }
+
+    /// The two clips, the same size, zoomed together.
     private var comparison: some View {
-        VStack(spacing: 8) {
+        let layout = stacksVertically ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        return layout {
             pane(original, label: "Original")
             pane(shrunk, label: model.preset.title)
         }
@@ -199,8 +203,10 @@ struct ShrinkPreviewView: View {
                 .onChanged { value in
                     if zoomAtGestureStart == zoom && value.magnification != 1 {
                         // The gesture spans both panes: zoom the same spot in each.
-                        let y = value.startAnchor.y
-                        zoomAnchor = UnitPoint(x: value.startAnchor.x, y: y < 0.5 ? y * 2 : (y - 0.5) * 2)
+                        let x = value.startAnchor.x, y = value.startAnchor.y
+                        zoomAnchor = stacksVertically
+                            ? UnitPoint(x: x, y: y < 0.5 ? y * 2 : (y - 0.5) * 2)
+                            : UnitPoint(x: x < 0.5 ? x * 2 : (x - 0.5) * 2, y: y)
                     }
                     zoom = min(max(zoomAtGestureStart * value.magnification, 1), 5)
                 }
