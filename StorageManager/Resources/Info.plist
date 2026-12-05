@@ -5,6 +5,7 @@
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>$(APP_BUNDLE_ID).move</string>
+		<string>$(APP_BUNDLE_ID).shrink</string>
 		<string>$(APP_BUNDLE_ID).automove</string>
 	</array>
 	<key>CFBundleDevelopmentRegion</key>

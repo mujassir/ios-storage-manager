@@ -73,7 +73,9 @@ final class PhotoLibraryService {
             longitude: asset.location?.coordinate.longitude,
             isScreenRecording: asset.mediaSubtypes.contains(.videoScreenRecording),
             isFavorite: asset.isFavorite,
-            isLocallyAvailable: local
+            isLocallyAvailable: local,
+            isHighFrameRate: asset.mediaSubtypes.contains(.videoHighFrameRate),
+            isCinematic: asset.mediaSubtypes.contains(.videoCinematic)
         )
     }
 
@@ -105,6 +107,29 @@ final class PhotoLibraryService {
         options.progressHandler = { @Sendable fraction in progress(fraction) }
         try await PHAssetResourceManager.default().writeData(for: resource, toFile: destination, options: options)
         return destination
+    }
+
+    // MARK: Shrink label
+
+    /// The preset in the video's Shrink label (written into every shrunk copy's file), or nil if it has none.
+    /// Only reads videos stored on the iPhone (just the file's header, no download); nil for iCloud-only ones,
+    /// which the encoder checks after downloading.
+    func shrinkLabel(for identifier: String) async -> ShrinkPreset? {
+        guard let asset = asset(for: identifier) else { return nil }
+        let options = PHVideoRequestOptions()
+        options.isNetworkAccessAllowed = false
+        options.version = .original
+        options.deliveryMode = .highQualityFormat
+        let once = OnceFlag()
+        let box: HandOff<AVAsset?> = await withCheckedContinuation { continuation in
+            imageManager.requestAVAsset(forVideo: asset, options: options) { @Sendable avAsset, _, _ in
+                guard once.claim() else { return }
+                continuation.resume(returning: HandOff(value: avAsset))
+            }
+        }
+        guard let urlAsset = box.value as? AVURLAsset,
+              let metadata = try? await urlAsset.load(.metadata) else { return nil }
+        return await VideoReencoder.shrinkLabel(in: metadata)
     }
 
     // MARK: Playback
@@ -187,6 +212,49 @@ final class PhotoLibraryService {
             identifierBox.value = request.placeholderForCreatedAsset?.localIdentifier
         }
         return identifierBox.value
+    }
+
+    /// Saves a shrunk copy as a new video next to the original, with the original's date, place, favorite and
+    /// hidden state, and in the same albums (those the app may add to; shared albums can't be changed).
+    /// The file is moved into Photos. Returns the new asset's local identifier.
+    func saveShrunkCopy(fileURL: URL, of video: VideoAsset) async throws -> String {
+        let status = authorizationStatus
+        guard status == .authorized || status == .limited else { throw PhotoLibraryError.notAuthorized }
+        guard let original = asset(for: video.id) else { throw PhotoLibraryError.assetNotFound }
+        var albums: [PHAssetCollection] = []
+        PHAssetCollection.fetchAssetCollectionsContaining(original, with: .album, options: nil)
+            .enumerateObjects { collection, _, _ in
+                if collection.canPerform(.addContent) { albums.append(collection) }
+            }
+        let albumsBox = UncheckedSendableBox(albums)
+        let creationDate = original.creationDate ?? video.creationDate
+        let coordinate = original.location?.coordinate
+        let latitude = coordinate?.latitude ?? video.latitude
+        let longitude = coordinate?.longitude ?? video.longitude
+        let isFavorite = original.isFavorite
+        let isHidden = original.isHidden
+        let filename = video.filename
+        let identifierBox = IdentifierBox()
+        try await PHPhotoLibrary.shared().performChanges { @Sendable in
+            let request = PHAssetCreationRequest.forAsset()
+            request.creationDate = creationDate
+            if let latitude, let longitude {
+                request.location = CLLocation(latitude: latitude, longitude: longitude)
+            }
+            request.isFavorite = isFavorite
+            request.isHidden = isHidden
+            let options = PHAssetResourceCreationOptions()
+            options.originalFilename = filename
+            options.shouldMoveFile = true
+            request.addResource(with: .video, fileURL: fileURL, options: options)
+            guard let placeholder = request.placeholderForCreatedAsset else { return }
+            identifierBox.value = placeholder.localIdentifier
+            for album in albumsBox.value {
+                PHAssetCollectionChangeRequest(for: album)?.addAssets([placeholder] as NSArray)
+            }
+        }
+        guard let identifier = identifierBox.value else { throw PhotoLibraryError.noVideoResource }
+        return identifier
     }
 }
 

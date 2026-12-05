@@ -1,0 +1,367 @@
+import Foundation
+import UIKit
+import Observation
+
+/// Why shrinking is waiting before it carries on.
+nonisolated enum ShrinkPauseReason: Equatable, Sendable {
+    case hot, lowBattery, lowPowerMode
+
+    var message: String {
+        switch self {
+        case .hot: "Paused while your iPhone cools down."
+        case .lowBattery: "Paused: battery below 20%. Plug in to continue."
+        case .lowPowerMode: "Paused while Low Power Mode is on."
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .hot: "thermometer.high"
+        case .lowBattery: "battery.25"
+        case .lowPowerMode: "battery.50"
+        }
+    }
+
+    /// The rules, as plain values so they can be tested.
+    static func reason(thermal: ProcessInfo.ThermalState, batteryLevel: Float, isCharging: Bool,
+                       lowPowerMode: Bool, pauseOnLowPower: Bool) -> ShrinkPauseReason? {
+        if thermal == .serious || thermal == .critical { return .hot }
+        // batteryLevel is -1 when unknown (Simulator).
+        if !isCharging && batteryLevel >= 0 && batteryLevel < 0.2 { return .lowBattery }
+        if lowPowerMode && pauseOnLowPower { return .lowPowerMode }
+        return nil
+    }
+}
+
+/// Re-encodes large videos on the iPhone to smaller HEVC copies and keeps them in Photos, with no cloud account.
+///
+/// For each video: export the original (downloads from iCloud if needed) → re-encode → check the copy
+/// (picture, length, smaller) → save it to Photos next to the original. When the batch ends, the originals
+/// of verified copies are deleted in one batch, which iOS asks the user to confirm; they stay in Recently
+/// Deleted for 30 days. Same safety rule as Move: nothing is deleted unless its replacement checked out.
+@Observable
+final class VideoShrinkService {
+    enum JobState: Equatable {
+        case waiting
+        case downloading(Double)
+        case encoding(Double)
+        case saving
+        /// Saved as a smaller copy; the value is the bytes it saves once the original is deleted.
+        case shrunk(Int64)
+        case skipped(String)
+        case failed(String)
+        case cancelled
+
+        var isFinished: Bool {
+            switch self {
+            case .shrunk, .skipped, .failed, .cancelled: true
+            default: false
+            }
+        }
+
+        var label: String {
+            switch self {
+            case .waiting: "Waiting"
+            case .downloading(let p): p > 0 ? "Downloading from iCloud \(Int(p * 100))%" : "Preparing"
+            case .encoding(let p): "Shrinking \(Int(p * 100))%"
+            case .saving: "Saving to Photos"
+            case .shrunk(let saved): "Saves \(ByteFormatting.string(saved))"
+            case .skipped(let reason), .failed(let reason): reason
+            case .cancelled: "Cancelled"
+            }
+        }
+    }
+
+    struct Job: Identifiable {
+        let video: VideoAsset
+        let preset: ShrinkPreset
+        var state: JobState = .waiting
+        var progress: Double = 0
+        var newAssetID: String?
+        var id: String { video.id }
+    }
+
+    struct Summary: Equatable {
+        var shrunkCount = 0
+        var skippedCount = 0
+        var failedCount = 0
+        /// Bytes the copies save compared with their originals.
+        var savedBytes: Int64 = 0
+        var deletedOriginals = false
+        var deletionDeclined = false
+        /// The originals were kept on purpose (the user turned off deleting them).
+        var keptOriginals = false
+    }
+
+    private(set) var jobs: [Job] = []
+    private(set) var isRunning = false
+    private(set) var isWaitingToDelete = false
+    private(set) var summary: Summary?
+    private(set) var pauseReason: ShrinkPauseReason?
+    @ObservationIgnored private let photos: PhotoLibraryService
+    @ObservationIgnored private let labels: ShrinkLabels
+    @ObservationIgnored private let settings: AppSettings
+    @ObservationIgnored private let background: ContinuedProcessingCoordinator
+    @ObservationIgnored private let encoder = VideoReencoder()
+    @ObservationIgnored private let pauseState = PauseState()
+    @ObservationIgnored private var runTask: Task<Void, Never>?
+    @ObservationIgnored private var currentJob: (id: String, task: Task<Void, Error>)?
+    @ObservationIgnored private var deleteOriginals = true
+
+    init(photos: PhotoLibraryService, labels: ShrinkLabels, settings: AppSettings, background: ContinuedProcessingCoordinator) {
+        self.photos = photos
+        self.labels = labels
+        self.settings = settings
+        self.background = background
+    }
+
+    var hasActivity: Bool { isRunning || summary != nil }
+    var finishedCount: Int { jobs.filter(\.state.isFinished).count }
+    var fractionCompleted: Double {
+        guard !jobs.isEmpty else { return 0 }
+        return jobs.reduce(0) { $0 + ($1.state.isFinished ? 1 : $1.progress) } / Double(jobs.count)
+    }
+    /// Bytes saved so far by copies already in Photos.
+    var savedBytesSoFar: Int64 {
+        jobs.reduce(0) { total, job in
+            if case .shrunk(let saved) = job.state { total + saved } else { total }
+        }
+    }
+    /// Videos waiting or being shrunk (hidden from selection on the Videos screen).
+    var activeIDs: Set<String> { Set(jobs.filter { !$0.state.isFinished }.map(\.id)) }
+
+    // MARK: Control
+
+    /// Starts shrinking, or adds the videos to the batch already running (with its delete choice).
+    func start(_ videos: [VideoAsset], preset: ShrinkPreset, deleteOriginals: Bool) {
+        if isRunning {
+            let queued = Set(jobs.map(\.id))
+            jobs += videos.filter { !queued.contains($0.id) }.map { Job(video: $0, preset: preset) }
+            return
+        }
+        guard !videos.isEmpty else { return }
+        jobs = videos.map { Job(video: $0, preset: preset) }
+        summary = nil
+        isRunning = true
+        self.deleteOriginals = deleteOriginals
+        runTask = Task { [weak self] in await self?.run() }
+    }
+
+    /// Cancels one video: stops it if it's being shrunk, or takes it out of the queue.
+    func cancel(jobID: String) {
+        if let currentJob, currentJob.id == jobID {
+            currentJob.task.cancel()
+        } else if let index = jobs.firstIndex(where: { $0.id == jobID }), !jobs[index].state.isFinished {
+            jobs[index].state = .cancelled
+        }
+    }
+
+    /// Cancels everything not finished. Copies already saved stay in Photos, and their originals are still
+    /// offered for deletion.
+    func cancelAll() {
+        for index in jobs.indices where !jobs[index].state.isFinished && jobs[index].id != currentJob?.id {
+            jobs[index].state = .cancelled
+        }
+        currentJob?.task.cancel()
+    }
+
+    /// Clears a finished batch from the screen.
+    func dismiss() {
+        guard !isRunning else { return }
+        jobs = []
+        summary = nil
+    }
+
+    // MARK: Batch
+
+    private func run() async {
+        let monitor = Task { [weak self] in await self?.monitorConditions() }
+        defer { monitor.cancel() }
+        background.begin(title: "Shrinking \(jobs.count) video\(jobs.count == 1 ? "" : "s")", subtitle: "Starting…") { [weak self] in
+            self?.cancelAll()
+        }
+
+        let workDirectory = FileManager.default.temporaryDirectory.appending(path: "Shrink/\(UUID().uuidString)")
+        var result = Summary()
+        var originalsToDelete: [String] = []
+
+        var index = 0
+        repeat {
+            while index < jobs.count {
+                defer { index += 1 }
+                if jobs[index].state.isFinished { continue }
+                let video = jobs[index].video
+                if let reason = ShrinkEligibility.reason(for: video) {
+                    jobs[index].state = .skipped(reason)
+                    continue
+                }
+                await runJob(at: index, workDirectory: workDirectory)
+                if case .shrunk = jobs[index].state { originalsToDelete.append(video.id) }
+                reportProgress()
+            }
+
+            // One confirmation for the whole batch; deleting needs the app on screen.
+            if deleteOriginals && !originalsToDelete.isEmpty {
+                isWaitingToDelete = true
+                background.update(fractionCompleted: 1, subtitle: "Open Offload to finish")
+                while UIApplication.shared.applicationState != .active {
+                    try? await Task.sleep(for: .seconds(1))
+                }
+                do {
+                    try await photos.deleteVideos(withIdentifiers: originalsToDelete)
+                    result.deletedOriginals = true
+                } catch {
+                    result.deletionDeclined = true
+                }
+                originalsToDelete = []
+                isWaitingToDelete = false
+            }
+        } while index < jobs.count
+        try? FileManager.default.removeItem(at: workDirectory)
+
+        result.shrunkCount = jobs.filter { if case .shrunk = $0.state { true } else { false } }.count
+        result.skippedCount = jobs.filter { if case .skipped = $0.state { true } else { false } }.count
+        result.failedCount = jobs.filter { if case .failed = $0.state { true } else { false } }.count
+        result.savedBytes = savedBytesSoFar
+        result.keptOriginals = !deleteOriginals && result.shrunkCount > 0
+        summary = result
+        pauseReason = nil
+        isRunning = false
+        background.finish(success: result.failedCount == 0)
+    }
+
+    // MARK: One video
+
+    /// Shrinks one video in its own task, so it can be cancelled without stopping the rest. If the encoder
+    /// fails while Offload is in the background (iOS can take the hardware encoder away from a suspended
+    /// app), it tries that video once more when Offload is open again.
+    private func runJob(at index: Int, workDirectory: URL) async {
+        var attempts = 0
+        while true {
+            attempts += 1
+            let jobTask = Task { try await self.shrink(at: index, workDirectory: workDirectory) }
+            currentJob = (jobs[index].id, jobTask)
+            let failure: Error?
+            do {
+                try await jobTask.value
+                failure = nil
+            } catch {
+                failure = error
+            }
+            currentJob = nil
+            guard let failure else { return }
+            if failure is CancellationError || jobTask.isCancelled {
+                jobs[index].state = .cancelled
+                return
+            }
+            if let error = failure as? ShrinkError, error.isSkip {
+                jobs[index].state = .skipped(error.localizedDescription)
+                return
+            }
+            guard attempts < 2 && UIApplication.shared.applicationState != .active else {
+                jobs[index].state = .failed(failure.localizedDescription)
+                return
+            }
+            // Cancelling it meanwhile (from the progress screen) marks it cancelled and ends the wait.
+            jobs[index].state = .waiting
+            jobs[index].progress = 0
+            while UIApplication.shared.applicationState != .active && jobs[index].state == .waiting {
+                try? await Task.sleep(for: .seconds(1))
+            }
+            guard jobs[index].state == .waiting else { return }
+        }
+    }
+
+    private func shrink(at index: Int, workDirectory: URL) async throws {
+        let video = jobs[index].video
+        let preset = jobs[index].preset
+        await waitWhilePaused()
+        try Task.checkCancellation()
+
+        // 1. The original's bytes (downloaded from iCloud when the phone only has a preview).
+        jobs[index].state = .downloading(0)
+        let directory = workDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let source = try await photos.exportOriginal(video, to: directory) { [weak self] fraction in
+            Task { @MainActor in self?.update(index, state: .downloading(fraction), progress: fraction * 0.1) }
+        }
+        try Task.checkCancellation()
+
+        // 2. Re-encode and check the copy.
+        jobs[index].state = .encoding(0)
+        let destination = directory.appending(path: "shrunk-\(UUID().uuidString).mov")
+        let pause = pauseState
+        let output = try await encoder.reencode(
+            source: source, to: destination, preset: preset,
+            shouldPause: { pause.isPaused }
+        ) { [weak self] fraction in
+            self?.update(index, state: .encoding(fraction), progress: 0.1 + fraction * 0.85)
+        }
+        try Task.checkCancellation()
+        let originalBytes = (try? FileHasher.fileSize(of: source)) ?? video.sizeBytes
+
+        // 3. Save next to the original. From here on it can't be cancelled halfway.
+        jobs[index].state = .saving
+        let newID = try await photos.saveShrunkCopy(fileURL: output.url, of: video)
+        jobs[index].newAssetID = newID
+        labels.record(copyID: newID, preset: preset)
+        jobs[index].progress = 1
+        jobs[index].state = .shrunk(max(0, originalBytes - output.bytes))
+    }
+
+    private func update(_ index: Int, state: JobState, progress: Double) {
+        guard jobs.indices.contains(index), !jobs[index].state.isFinished else { return }
+        jobs[index].state = state
+        jobs[index].progress = progress
+        reportProgress()
+    }
+
+    private func reportProgress() {
+        let subtitle = pauseReason?.message
+            ?? "\(finishedCount) of \(jobs.count) · saved \(ByteFormatting.string(savedBytesSoFar))"
+        background.update(fractionCompleted: fractionCompleted, subtitle: subtitle)
+    }
+
+    // MARK: Conditions
+
+    /// Between videos, waits until the phone is cool and has battery.
+    private func waitWhilePaused() async {
+        while pauseReason != nil && !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(2))
+        }
+    }
+
+    /// Checks heat and battery every few seconds while shrinking. The encoder reads the result from its own queues.
+    private func monitorConditions() async {
+        UIDevice.current.isBatteryMonitoringEnabled = true
+        defer { UIDevice.current.isBatteryMonitoringEnabled = false }
+        while !Task.isCancelled {
+            let device = UIDevice.current
+            let reason = ShrinkPauseReason.reason(
+                thermal: ProcessInfo.processInfo.thermalState,
+                batteryLevel: device.batteryLevel,
+                isCharging: device.batteryState == .charging || device.batteryState == .full,
+                lowPowerMode: ProcessInfo.processInfo.isLowPowerModeEnabled,
+                pauseOnLowPower: settings.pauseOnLowPower
+            )
+            if reason != pauseReason {
+                pauseReason = reason
+                pauseState.isPaused = reason != nil
+                reportProgress()
+            }
+            try? await Task.sleep(for: .seconds(3))
+        }
+        pauseState.isPaused = false
+    }
+}
+
+/// The current pause decision, readable from the encoder's queues.
+nonisolated final class PauseState: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value = false
+
+    var isPaused: Bool {
+        get { lock.withLock { value } }
+        set { lock.withLock { value = newValue } }
+    }
+}

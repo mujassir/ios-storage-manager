@@ -1,7 +1,7 @@
 import Foundation
 import BackgroundTasks
 
-/// Keeps a move running after the user leaves the app, using iOS 26's `BGContinuedProcessingTask`.
+/// Keeps a move (or a shrink) running after the user leaves the app, using iOS 26's `BGContinuedProcessingTask`.
 /// The system shows its own progress UI (Live Activity style) and lets the user cancel from there.
 /// If the system declines the request, moves still work while the app is open.
 final class ContinuedProcessingCoordinator {
@@ -9,9 +9,12 @@ final class ContinuedProcessingCoordinator {
     private var isActive = false
     private var title = ""
     private var onExpire: (() -> Void)?
+    private let identifier: String
 
-    init() {
-        _ = BGTaskScheduler.shared.register(forTaskWithIdentifier: AppConfig.moveTaskIdentifier, using: .main) { @Sendable [weak self] task in
+    /// One coordinator per identifier; each must be listed in `BGTaskSchedulerPermittedIdentifiers`.
+    init(identifier: String = AppConfig.moveTaskIdentifier) {
+        self.identifier = identifier
+        _ = BGTaskScheduler.shared.register(forTaskWithIdentifier: identifier, using: .main) { @Sendable [weak self] task in
             let box = UncheckedSendableBox(task)
             MainActor.assumeIsolated { self?.attach(box.value) }
         }
@@ -21,7 +24,7 @@ final class ContinuedProcessingCoordinator {
         self.title = title
         self.onExpire = onExpire
         isActive = true
-        let request = BGContinuedProcessingTaskRequest(identifier: AppConfig.moveTaskIdentifier, title: title, subtitle: subtitle)
+        let request = BGContinuedProcessingTaskRequest(identifier: identifier, title: title, subtitle: subtitle)
         request.strategy = .fail
         do {
             try BGTaskScheduler.shared.submit(request)

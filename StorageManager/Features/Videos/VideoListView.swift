@@ -7,12 +7,16 @@ struct VideoListView: View {
     @Environment(LibraryScanner.self) private var scanner
     @Environment(SceneIndex.self) private var sceneIndex
     @Environment(TransferEngine.self) private var transfers
+    @Environment(VideoShrinkService.self) private var shrinker
+    @Environment(ShrinkLabels.self) private var shrinkLabels
     @AppStorage("videos.filter") private var filter: VideoFilter = .all
     @Query private var movedVideos: [MovedVideo]
 
     @State private var selection = Set<String>()
     @State private var showMoveSheet = false
     @State private var showProgress = false
+    @State private var showShrinkSheet = false
+    @State private var showShrinkProgress = false
     @State private var playing: VideoAsset?
     @State private var searchText = ""
 
@@ -20,6 +24,8 @@ struct VideoListView: View {
     private var hiddenIDs: Set<String> {
         var ids = Set(movedVideos.filter { $0.isVerified && !$0.originalAssetIdentifier.isEmpty }.map(\.originalAssetIdentifier))
         for job in transfers.jobs where !job.state.isFinished { ids.insert(job.id) }
+        // Videos being shrunk can't be moved or picked again until they're done.
+        ids.formUnion(shrinker.activeIDs)
         return ids
     }
     private var availableVideos: [VideoAsset] {
@@ -27,7 +33,8 @@ struct VideoListView: View {
         return scanner.videos.filter { !hidden.contains($0.id) }
     }
     private var visibleVideos: [VideoAsset] {
-        availableVideos.filter { filter.matches($0) && matchesSearch($0) }
+        let shrunkIDs = shrinkLabels.shrunkIDs
+        return availableVideos.filter { filter.matches($0, shrunkIDs: shrunkIDs) && matchesSearch($0) }
     }
 
     /// Every word must appear in the video's date ("November 2026", "Nov 12"), file name, kind,
@@ -73,6 +80,17 @@ struct VideoListView: View {
                             description: Text(scanner.isScanning ? "Looking through your library." : searchText.isEmpty ? "Nothing matches this filter." : "No videos match “\(searchText)”.")
                         )
                     }
+                    if filter == .shrunk && shrinkLabels.remainingCount > 0 {
+                        Label("Still checking \(shrinkLabels.remainingCount) video\(shrinkLabels.remainingCount == 1 ? "" : "s"). More may appear.",
+                              systemImage: "magnifyingglass")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    if filter == .shrunk {
+                        Text("Copies made by Shrink. Videos only in iCloud are listed once they're on this iPhone.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
                     if !searchText.isEmpty && sceneIndex.remainingCount > 0 {
                         Label("Still looking through \(sceneIndex.remainingCount) video\(sceneIndex.remainingCount == 1 ? "" : "s"). More results may appear.",
                               systemImage: "sparkle.magnifyingglass")
@@ -80,14 +98,20 @@ struct VideoListView: View {
                             .foregroundStyle(.secondary)
                     }
                     ForEach(visibleVideos) { video in
-                        VideoRow(video: video, isSelected: selection.contains(video.id)) { playing = video }
+                        VideoRow(video: video, isSelected: selection.contains(video.id),
+                                 shrunkWith: shrinkLabels.preset(for: video.id)) { playing = video }
                             .contentShape(.rect)
                             .onTapGesture { toggle(video) }
                             .hoverEffect(.highlight)
+                            // Reads the file's Shrink label as the row appears (videos on the iPhone only).
+                            .task(id: video.id) { await shrinkLabels.check(video) }
                             .contextMenu {
                                 Button("Play", systemImage: "play.fill") { playing = video }
                                 Button(selection.contains(video.id) ? "Deselect" : "Select",
                                        systemImage: selection.contains(video.id) ? "circle" : "checkmark.circle") { toggle(video) }
+                                if let preset = shrinkLabels.preset(for: video.id) {
+                                    Text("Shrunk with \(preset.title)")
+                                }
                             }
                     }
                 } header: {
@@ -100,16 +124,40 @@ struct VideoListView: View {
             .task { if scanner.lastScan == nil { await scanner.scan() } }
             .safeAreaInset(edge: .bottom) {
                 if !selection.isEmpty {
-                    Button {
-                        showMoveSheet = true
-                    } label: {
-                        Label("Move \(selection.count) · \(ByteFormatting.string(selectedBytes))", systemImage: "icloud.and.arrow.up")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 6)
+                    HStack(spacing: 10) {
+                        Button {
+                            showMoveSheet = true
+                        } label: {
+                            Label("Move \(selection.count) · \(ByteFormatting.string(selectedBytes))", systemImage: "icloud.and.arrow.up")
+                                .font(.headline)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 6)
+                        }
+                        .buttonStyle(.glassProminent)
+                        .keyboardShortcut("m", modifiers: .command)
+                        // Shrink works without a cloud account: smaller HEVC copies stay in Photos.
+                        Button {
+                            showShrinkSheet = true
+                        } label: {
+                            Label("Shrink", systemImage: "arrow.down.right.and.arrow.up.left")
+                                .font(.headline)
+                                .padding(.vertical, 6)
+                        }
+                        .buttonStyle(.glass)
+                        .keyboardShortcut("r", modifiers: .command)
                     }
-                    .buttonStyle(.glassProminent)
-                    .keyboardShortcut("m", modifiers: .command)
+                    .padding()
+                } else if shrinker.hasActivity {
+                    Button {
+                        showShrinkProgress = true
+                    } label: {
+                        Label(shrinker.isRunning
+                              ? "Shrinking \(min(shrinker.finishedCount + 1, shrinker.jobs.count)) of \(shrinker.jobs.count)"
+                              : "Shrink finished", systemImage: "arrow.down.right.and.arrow.up.left")
+                            .font(.subheadline.weight(.semibold))
+                            .padding(.vertical, 4)
+                    }
+                    .buttonStyle(.glass)
                     .padding()
                 }
             }
@@ -121,6 +169,15 @@ struct VideoListView: View {
             }
             .sheet(isPresented: $showProgress) {
                 TransferProgressView()
+            }
+            .sheet(isPresented: $showShrinkSheet) {
+                ShrinkSheet(videos: selectedVideos) {
+                    selection.removeAll()
+                    showShrinkProgress = true
+                }
+            }
+            .sheet(isPresented: $showShrinkProgress) {
+                ShrinkProgressView()
             }
             .fullScreenCover(item: $playing) { video in
                 LocalVideoPlayerView(video: video)
@@ -172,15 +229,25 @@ struct VideoListView: View {
         if selection.contains(video.id) { selection.remove(video.id) } else { selection.insert(video.id) }
     }
 
+    /// The Shrunk chip appears once there's a shrunk copy (or it's the chosen filter, e.g. from a link).
+    private var chipFilters: [VideoFilter] {
+        VideoFilter.allCases.filter { $0 != .shrunk || filter == .shrunk || count(matching: .shrunk) > 0 }
+    }
+
+    private func count(matching option: VideoFilter) -> Int {
+        let shrunkIDs = shrinkLabels.shrunkIDs
+        return availableVideos.filter { option.matches($0, shrunkIDs: shrunkIDs) }.count
+    }
+
     private var filterChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             GlassEffectContainer {
                 HStack(spacing: 8) {
-                    ForEach(VideoFilter.allCases) { option in
+                    ForEach(chipFilters) { option in
                         Button {
                             filter = option
                         } label: {
-                            Text("\(option.title) (\(availableVideos.filter(option.matches).count))")
+                            Text("\(option.title) (\(count(matching: option)))")
                                 .font(.subheadline.weight(filter == option ? .semibold : .regular))
                                 .padding(.horizontal, 14)
                                 .padding(.vertical, 8)
@@ -199,6 +266,8 @@ struct VideoListView: View {
 private struct VideoRow: View {
     let video: VideoAsset
     let isSelected: Bool
+    /// Set when this video is a copy made by Shrink: shows a dot on the thumbnail.
+    var shrunkWith: ShrinkPreset?
     let onPlay: () -> Void
 
     var body: some View {
@@ -214,6 +283,11 @@ private struct VideoRow: View {
                             .foregroundStyle(.white)
                             .padding(7)
                             .background(.black.opacity(0.45), in: .circle)
+                    }
+                    .overlay(alignment: .topTrailing) {
+                        if shrunkWith != nil {
+                            ShrunkDot().padding(4)
+                        }
                     }
             }
             .buttonStyle(.plain)
@@ -243,6 +317,19 @@ private struct VideoRow: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityValue(shrunkWith.map { "Shrunk with \($0.title)" } ?? "")
         .accessibilityAction(named: "Play", onPlay)
+    }
+}
+
+/// The dot on a thumbnail that marks a copy made by Shrink.
+struct ShrunkDot: View {
+    var body: some View {
+        Circle()
+            .fill(Color.accentColor)
+            .frame(width: 10, height: 10)
+            .overlay { Circle().stroke(.white, lineWidth: 1.5) }
+            .shadow(color: .black.opacity(0.25), radius: 1)
+            .accessibilityHidden(true)
     }
 }
