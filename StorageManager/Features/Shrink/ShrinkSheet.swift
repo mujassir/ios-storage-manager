@@ -11,7 +11,7 @@ struct ShrinkSheet: View {
     @AppStorage("shrink.preset") private var preset: ShrinkPreset = .highQuality
     @State private var deleteOriginals = true
 
-    private var plan: ShrinkPlan { ShrinkPlan(videos: videos, preset: preset) }
+    private var plan: ShrinkPlan { ShrinkPlan(videos: videos, preset: preset, history: shrinker.history) }
     private var included: [VideoAsset] { videos.filter { plan.isIncluded($0.id) } }
     private var iCloudOnlyCount: Int { included.filter { !$0.isLocallyAvailable }.count }
 
@@ -91,7 +91,7 @@ struct ShrinkSheet: View {
             } else {
                 Text("Nothing to shrink")
                     .font(.title3.weight(.semibold))
-                Text("These videos are already efficient, or can't be shrunk yet.")
+                Text("These videos are already shrunk or efficient, or can't be shrunk yet.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -131,7 +131,7 @@ struct ShrinkSheet: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(video.creationDate?.formatted(date: .abbreviated, time: .shortened) ?? video.filename)
                     .lineLimit(1)
-                if let skipped = ShrinkEligibility.shortReason(for: video, estimate: estimate) {
+                if let skipped = plan.shortReasons[video.id] {
                     Text(skipped)
                         .font(.caption)
                         .foregroundStyle(.secondary)

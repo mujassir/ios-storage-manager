@@ -45,6 +45,7 @@ struct RootView: View {
     @Environment(LibraryScanner.self) private var scanner
     @Environment(SceneIndex.self) private var sceneIndex
     @Environment(TransferEngine.self) private var transfers
+    @Environment(VideoShrinkService.self) private var shrinker
     @Environment(AccountManager.self) private var accounts
     @Environment(AppLock.self) private var appLock
     @Environment(\.modelContext) private var context
@@ -133,6 +134,8 @@ struct RootView: View {
             transfers.resumeSavedQueue(from: scanner.videos, context: context)
             // Learn what's in new videos so the Videos tab can search them ("beach", "water").
             sceneIndex.update(for: scanner.videos)
+            // Shrunk copies the user deleted in Photos are forgotten, so their originals can be shrunk again.
+            shrinker.pruneHistory(keeping: Set(scanner.videos.map(\.id)))
         }
         .onChange(of: transfers.isRunning) { refreshExtensions() }
         .onChange(of: accounts.connectionRevision) { refreshExtensions() }

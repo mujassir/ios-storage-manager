@@ -138,23 +138,31 @@ nonisolated struct ShrinkEstimate: Equatable, Sendable {
 /// Totals for a selection of videos.
 nonisolated struct ShrinkPlan: Sendable {
     let estimates: [String: ShrinkEstimate]
-    /// IDs of videos that would save too little, in the order given.
+    /// IDs of videos that won't be shrunk, in the order given.
     let skippedIDs: [String]
+    /// Why each skipped video is skipped, for its row.
+    let shortReasons: [String: String]
 
-    init(videos: [VideoAsset], preset: ShrinkPreset) {
+    init(videos: [VideoAsset], preset: ShrinkPreset, history: ShrinkHistory = ShrinkHistory()) {
         var estimates: [String: ShrinkEstimate] = [:]
         var skipped: [String] = []
+        var reasons: [String: String] = [:]
         for video in videos {
             let estimate = ShrinkEstimate(preset: preset, sizeBytes: video.sizeBytes, durationSeconds: video.durationSeconds,
                                           width: video.pixelWidth, height: video.pixelHeight)
             estimates[video.id] = estimate
-            if !estimate.isWorthwhile || ShrinkEligibility.reason(for: video) != nil { skipped.append(video.id) }
+            let reason = ShrinkEligibility.shortReason(for: video, preset: preset, history: history, estimate: estimate)
+            if let reason {
+                skipped.append(video.id)
+                reasons[video.id] = reason
+            }
         }
         self.estimates = estimates
         self.skippedIDs = skipped
+        self.shortReasons = reasons
     }
 
-    func isIncluded(_ id: String) -> Bool { estimates[id] != nil && !skippedIDs.contains(id) }
+    func isIncluded(_ id: String) -> Bool { estimates[id] != nil && shortReasons[id] == nil }
 
     var originalBytes: Int64 { estimates.filter { isIncluded($0.key) }.values.reduce(0) { $0 + $1.originalBytes } }
     var estimatedBytes: Int64 { estimates.filter { isIncluded($0.key) }.values.reduce(0) { $0 + $1.estimatedBytes } }
@@ -163,19 +171,22 @@ nonisolated struct ShrinkPlan: Sendable {
 
 /// Videos Shrink leaves alone, and why.
 nonisolated enum ShrinkEligibility {
-    static func reason(for video: VideoAsset) -> String? {
+    /// Reasons that don't depend on the size: the kind of video, or an earlier shrink.
+    static func reason(for video: VideoAsset, preset: ShrinkPreset, history: ShrinkHistory = ShrinkHistory()) -> String? {
         if video.isHighFrameRate { return "Slow-motion videos aren't shrunk yet: the copy would lose the slow-motion effect." }
         if video.isCinematic { return "Cinematic videos aren't shrunk: the copy would lose the focus changes." }
         if video.durationSeconds <= 0 || video.pixelWidth <= 0 || video.pixelHeight <= 0 { return "This video can't be read." }
-        return nil
+        return history.repeatReason(for: video.id, preset: preset)?.message
     }
 
-    /// The short version for a list row.
-    static func shortReason(for video: VideoAsset, estimate: ShrinkEstimate?) -> String? {
+    /// The short version for a list row, including "already small" from the estimate.
+    static func shortReason(for video: VideoAsset, preset: ShrinkPreset, history: ShrinkHistory = ShrinkHistory(),
+                            estimate: ShrinkEstimate?) -> String? {
         if video.isHighFrameRate { return "Slow-motion, skipped" }
         if video.isCinematic { return "Cinematic, skipped" }
+        if video.durationSeconds <= 0 || video.pixelWidth <= 0 || video.pixelHeight <= 0 { return "Can't be read" }
+        if let repeated = history.repeatReason(for: video.id, preset: preset) { return repeated.shortMessage }
         if let estimate, !estimate.isWorthwhile { return "Already small, skipped" }
-        if video.durationSeconds <= 0 { return "Can't be read" }
         return nil
     }
 }

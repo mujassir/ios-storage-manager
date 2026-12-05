@@ -105,10 +105,59 @@ struct ShrinkEstimateTests {
     }
 
     @Test func eligibilityReasons() {
-        #expect(ShrinkEligibility.reason(for: video(sizeBytes: gb, seconds: 60)) == nil)
-        #expect(ShrinkEligibility.reason(for: video(sizeBytes: gb, seconds: 60, slowMotion: true)) != nil)
-        #expect(ShrinkEligibility.reason(for: video(sizeBytes: gb, seconds: 60, cinematic: true)) != nil)
-        #expect(ShrinkEligibility.reason(for: video(sizeBytes: gb, seconds: 0)) != nil)
+        #expect(ShrinkEligibility.reason(for: video(sizeBytes: gb, seconds: 60), preset: .highQuality) == nil)
+        #expect(ShrinkEligibility.reason(for: video(sizeBytes: gb, seconds: 60, slowMotion: true), preset: .highQuality) != nil)
+        #expect(ShrinkEligibility.reason(for: video(sizeBytes: gb, seconds: 60, cinematic: true), preset: .highQuality) != nil)
+        #expect(ShrinkEligibility.reason(for: video(sizeBytes: gb, seconds: 0), preset: .highQuality) != nil)
+    }
+
+    /// A Smaller copy whose encoder overshot its target by 10% would pass the bitrate rule for High Quality;
+    /// the history still skips it.
+    @Test func shrunkCopyIsSkippedEvenWhenTheEncoderOvershot() {
+        let copy = video(sizeBytes: 446 * mb, seconds: 740, width: 1920, height: 1080, id: "copy")
+        #expect(ShrinkPlan(videos: [copy], preset: .highQuality).isIncluded("copy"))
+        var history = ShrinkHistory()
+        history.record(copyID: "copy", originalID: "original", preset: .smaller)
+        let plan = ShrinkPlan(videos: [copy], preset: .highQuality, history: history)
+        #expect(!plan.isIncluded("copy"))
+        #expect(plan.shortReasons["copy"] == "Already shrunk, skipped")
+        #expect(plan.savedBytes == 0)
+    }
+
+    @Test func keptOriginalIsNotShrunkTwice() {
+        let original = video(sizeBytes: 2_100 * mb, seconds: 740, id: "original")
+        var history = ShrinkHistory()
+        history.record(copyID: "copy", originalID: "original", preset: .highQuality)
+        for preset in ShrinkPreset.allCases {
+            #expect(!ShrinkPlan(videos: [original], preset: preset, history: history).isIncluded("original"))
+        }
+        // Once the copy is deleted from Photos, the original can be shrunk again.
+        history.prune(keeping: ["original"])
+        #expect(ShrinkPlan(videos: [original], preset: .highQuality, history: history).isIncluded("original"))
+    }
+}
+
+struct ShrinkHistoryTests {
+    @Test func highQualityCopyMayGoDownToSmaller() {
+        var history = ShrinkHistory()
+        history.record(copyID: "hq", originalID: "a", preset: .highQuality)
+        history.record(copyID: "small", originalID: "b", preset: .smaller)
+        #expect(history.repeatReason(for: "hq", preset: .highQuality) == .alreadyShrunk(.highQuality))
+        #expect(history.repeatReason(for: "hq", preset: .smaller) == nil)
+        #expect(history.repeatReason(for: "small", preset: .smaller) == .alreadyShrunk(.smaller))
+        #expect(history.repeatReason(for: "small", preset: .highQuality) == .alreadyShrunk(.smaller))
+        #expect(history.repeatReason(for: "a", preset: .smaller) == .hasCopy)
+        #expect(history.repeatReason(for: "unrelated", preset: .smaller) == nil)
+    }
+
+    @Test func savesAndLoads() throws {
+        let defaults = try #require(UserDefaults(suiteName: "ShrinkHistoryTests"))
+        defaults.removePersistentDomain(forName: "ShrinkHistoryTests")
+        var history = ShrinkHistory()
+        history.record(copyID: "copy", originalID: "original", preset: .smaller, date: Date(timeIntervalSince1970: 0))
+        ShrinkHistoryStore.save(history, to: defaults)
+        #expect(ShrinkHistoryStore.load(from: defaults) == history)
+        defaults.removePersistentDomain(forName: "ShrinkHistoryTests")
     }
 }
 

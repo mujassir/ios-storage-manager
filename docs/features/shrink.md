@@ -41,8 +41,14 @@ half (60 fps ≈ 1.5× the rate); HDR adds 15%. Audio is copied as is (the estim
 
 ### Skipped videos
 
+- **Already shrunk** (`ShrinkHistory`, this device's defaults): a copy made by Shrink is skipped, except a High
+  Quality copy may still be shrunk with Smaller (the drop to 1080p hides the second encode). An original that was
+  kept next to its copy is skipped too ("A smaller copy is already in Photos"), so it never gets a second copy.
+  When the user deletes a copy in Photos, the next scan forgets it and its original can be shrunk again. Copies
+  show a small shrink icon on the Videos tab and match a search for "shrunk".
 - **Already efficient**: the source's rate is under 1/0.7 × the preset's target, or the saving is under 25% or under
-  20 MB. Shrunk copies are therefore never shrunk again with the same preset.
+  20 MB. This also catches copies shrunk on another device (local identifiers aren't shared), with one gap: a
+  Smaller copy whose encoder overshot by ~10% would pass it for High Quality, which only the history catches.
 - **Slow-motion** (`.videoHighFrameRate`): Photos slows it down from its own edit data, which a new asset wouldn't
   have, so the copy would play at normal speed.
 - **Cinematic** (`.videoCinematic`): the depth/focus track can't be carried over.
@@ -82,6 +88,8 @@ Deleted for 30 days. If the user declines, both are kept and the summary says ho
 - [ ] 4K 60 fps SDR, 1080p 30 fps, a 720p or older H.264 video (biggest savings)
 - [ ] Portrait video: orientation correct in Photos and when shared
 - [ ] Slow-motion and Cinematic are listed as skipped
+- [ ] Shrink a copy again: skipped; High Quality copy with Smaller: shrinks; kept original: skipped; delete the
+      copy in Photos, rescan: the original can be shrunk again
 - [ ] Long video (20+ min): memory stays flat, pauses when hot, resumes when cool
 - [ ] Spatial audio (APAC) and multiple audio tracks survive passthrough
 - [ ] Favorite, hidden, user album, location and date carried over; shared album not changed
@@ -93,7 +101,6 @@ Deleted for 30 days. If the user declines, both are kept and the summary says ho
 
 ## Later
 
-- Remember the choice per video so a "Smaller" pass doesn't offer videos already shrunk with "High Quality"
-  (today the already-efficient rule handles most of this).
+- Sync the history (e.g. by the copy's creation date and duration) so another device also knows its copies.
 - Save the queue so a shrink continues after the app is closed, like Move's saved queue.
 - A Storage tab card: "Shrink 12 large videos, save about 9 GB".

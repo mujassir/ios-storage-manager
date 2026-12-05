@@ -135,7 +135,7 @@ private struct ShrinkSummaryView: View {
                 Text("\(summary.shrunkCount) video\(summary.shrunkCount == 1 ? "" : "s") shrunk").font(.title2.bold())
             }
             if summary.skippedCount > 0 {
-                Text("\(summary.skippedCount) skipped because a smaller copy wouldn't save much, or they can't be shrunk yet.")
+                Text("\(summary.skippedCount) skipped: already shrunk, already efficient, or they can't be shrunk yet.")
                     .font(.subheadline).foregroundStyle(.secondary)
             }
             if summary.failedCount > 0 {
