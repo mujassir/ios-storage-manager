@@ -100,13 +100,11 @@ final class ShrinkPreviewModel {
     }
 }
 
-/// Original and shrunk clip, one over the other with a divider to drag, playing in sync and looping.
+/// Original on top and the shrunk clip below, playing in sync and looping; pinch zooms both alike.
 struct ShrinkPreviewView: View {
     @State private var model: ShrinkPreviewModel
     @State private var original = AVPlayer()
     @State private var shrunk = AVPlayer()
-    /// Share of the width showing the original, from the left.
-    @State private var divider: CGFloat = 0.5
     @State private var zoom: CGFloat = 1
     @State private var zoomAtGestureStart: CGFloat = 1
     @State private var zoomAnchor: UnitPoint = .center
@@ -129,20 +127,18 @@ struct ShrinkPreviewView: View {
                 .pickerStyle(.segmented)
                 .padding(.horizontal)
 
-                ZStack {
-                    Color.black
-                    switch model.phase {
-                    case .ready:
+                Group {
+                    if model.phase == .ready {
                         comparison
-                    case .downloading(let fraction):
-                        progress(fraction > 0 ? "Downloading from iCloud" : "Preparing", fraction: fraction)
-                    case .encoding(let fraction):
-                        progress("Shrinking a 5-second clip", fraction: fraction)
-                    case .failed(let message):
-                        Text(message).foregroundStyle(.white).multilineTextAlignment(.center).padding()
+                    } else {
+                        ZStack {
+                            Color.black
+                            status
+                        }
+                        .clipShape(.rect(cornerRadius: 12))
                     }
                 }
-                .clipShape(.rect(cornerRadius: 12))
+                .frame(maxHeight: .infinity)
                 .padding(.horizontal)
 
                 VStack(spacing: 4) {
@@ -151,7 +147,8 @@ struct ShrinkPreviewView: View {
                             .font(.headline)
                             .monospacedDigit()
                     }
-                    Text("Drag the divider to compare. Pinch to zoom in on detail.")
+                    Text("Original on top, \(model.preset.title) below. Pinch to zoom in on both; double-tap to reset.")
+                        .multilineTextAlignment(.center)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -176,71 +173,55 @@ struct ShrinkPreviewView: View {
         }
     }
 
-    private var comparison: some View {
-        GeometryReader { geometry in
-            let width = geometry.size.width
-            ZStack {
-                Group {
-                    PlayerLayerView(player: original)
-                    PlayerLayerView(player: shrunk)
-                        .mask(alignment: .trailing) {
-                            Rectangle().frame(width: width * (1 - divider))
-                        }
-                }
-                .scaleEffect(zoom, anchor: zoomAnchor)
-
-                // The divider and its labels stay put while zooming.
-                Rectangle()
-                    .fill(.white)
-                    .frame(width: 2)
-                    .shadow(radius: 2)
-                    .position(x: width * divider, y: geometry.size.height / 2)
-                    .frame(height: geometry.size.height)
-                Image(systemName: "arrow.left.and.right.circle.fill")
-                    .font(.title)
-                    .foregroundStyle(.white, .black.opacity(0.5))
-                    .position(x: width * divider, y: geometry.size.height / 2)
-                    .accessibilityHidden(true)
-                VStack {
-                    HStack {
-                        tag("Original")
-                        Spacer()
-                        tag(model.preset.title)
-                    }
-                    Spacer()
-                }
-                .padding(8)
-            }
-            .contentShape(.rect)
-            .clipped()
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { value in divider = min(max(value.location.x / max(width, 1), 0), 1) }
-            )
-            .simultaneousGesture(
-                MagnifyGesture()
-                    .onChanged { value in
-                        if zoomAtGestureStart == zoom && value.magnification != 1 { zoomAnchor = value.startAnchor }
-                        zoom = min(max(zoomAtGestureStart * value.magnification, 1), 5)
-                    }
-                    .onEnded { _ in zoomAtGestureStart = zoom }
-            )
-            .onTapGesture(count: 2) {
-                withAnimation { zoom = 1 }
-                zoomAtGestureStart = 1
-            }
-            .accessibilityElement()
-            .accessibilityLabel("Original on the left, \(model.preset.title) on the right")
-            .accessibilityValue("\(Int(divider * 100)) percent original")
-            .accessibilityAdjustableAction { direction in
-                switch direction {
-                case .increment: divider = min(divider + 0.1, 1)
-                case .decrement: divider = max(divider - 0.1, 0)
-                @unknown default: break
-                }
-            }
+    /// Progress or an error, while there's nothing to play yet.
+    @ViewBuilder private var status: some View {
+        switch model.phase {
+        case .downloading(let fraction):
+            progress(fraction > 0 ? "Downloading from iCloud" : "Preparing", fraction: fraction)
+        case .encoding(let fraction):
+            progress("Shrinking a 5-second clip", fraction: fraction)
+        case .failed(let message):
+            Text(message).foregroundStyle(.white).multilineTextAlignment(.center).padding()
+        case .ready:
+            EmptyView()
         }
-        .aspectRatio(displayAspectRatio, contentMode: .fit)
+    }
+
+    /// The two clips stacked, the same size, zoomed together.
+    private var comparison: some View {
+        VStack(spacing: 8) {
+            pane(original, label: "Original")
+            pane(shrunk, label: model.preset.title)
+        }
+        .contentShape(.rect)
+        .gesture(
+            MagnifyGesture()
+                .onChanged { value in
+                    if zoomAtGestureStart == zoom && value.magnification != 1 {
+                        // The gesture spans both panes: zoom the same spot in each.
+                        let y = value.startAnchor.y
+                        zoomAnchor = UnitPoint(x: value.startAnchor.x, y: y < 0.5 ? y * 2 : (y - 0.5) * 2)
+                    }
+                    zoom = min(max(zoomAtGestureStart * value.magnification, 1), 5)
+                }
+                .onEnded { _ in zoomAtGestureStart = zoom }
+        )
+        .onTapGesture(count: 2) {
+            withAnimation { zoom = 1 }
+            zoomAtGestureStart = 1
+        }
+    }
+
+    private func pane(_ player: AVPlayer, label: String) -> some View {
+        PlayerLayerView(player: player)
+            .scaleEffect(zoom, anchor: zoomAnchor)
+            .aspectRatio(displayAspectRatio, contentMode: .fit)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(.black)
+            .clipShape(.rect(cornerRadius: 12))
+            .overlay(alignment: .topLeading) { tag(label).padding(8) }
+            .accessibilityElement()
+            .accessibilityLabel(label == "Original" ? "Original video" : "Preview with \(label)")
     }
 
     private var displayAspectRatio: CGFloat {
@@ -295,16 +276,31 @@ struct ShrinkPreviewView: View {
         playTogether()
     }
 
-    /// Starts both clips from the beginning at the same moment.
+    /// Starts both clips from the beginning together. Waits until both are ready: starting a player
+    /// before its item is ready (or with `setRate(_:time:atHostTime:)`) throws and crashes the app.
     private func playTogether() {
         let segment = model.segment
         Task {
+            guard await isReady(original), await isReady(shrunk) else { return }
+            original.pause()
+            shrunk.pause()
             await original.seek(to: segment.start, toleranceBefore: .zero, toleranceAfter: .zero)
             await shrunk.seek(to: .zero, toleranceBefore: .zero, toleranceAfter: .zero)
-            let start = CMTimeAdd(CMClockGetTime(CMClockGetHostTimeClock()), CMTime(seconds: 0.15, preferredTimescale: 600))
-            original.setRate(1, time: segment.start, atHostTime: start)
-            shrunk.setRate(1, time: .invalid, atHostTime: start)
+            // Both are paused on the exact frame, so starting them back to back keeps them together.
+            // (No preroll: after a clip has played to its end it may never report back.)
+            original.play()
+            shrunk.play()
         }
+    }
+
+    /// Waits up to 10 seconds for the player's item to be ready to play.
+    private func isReady(_ player: AVPlayer) async -> Bool {
+        for _ in 0..<200 {
+            guard let item = player.currentItem, item.status != .failed else { return false }
+            if item.status == .readyToPlay { return true }
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        return false
     }
 }
 
