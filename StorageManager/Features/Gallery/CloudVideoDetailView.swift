@@ -14,6 +14,8 @@ struct CloudVideoDetailView: View {
     @Environment(RestoreService.self) private var restores
     @Query private var linkedAccounts: [LinkedAccount]
 
+    /// The smaller copy made when this video was moved is still in Photos.
+    @State private var hasShrunkCopy = false
     @State private var media: PlayableMedia?
     @State private var player: AVPlayer?
     @State private var hasStartedPlaying = false
@@ -61,6 +63,10 @@ struct CloudVideoDetailView: View {
             Section("Stored in") {
                 LabeledContent(video.provider.displayName, value: account?.email ?? "Disconnected account")
                 Text(video.remotePath).font(.footnote).foregroundStyle(.secondary).textSelection(.enabled)
+                if hasShrunkCopy {
+                    Label("Full quality in \(video.provider.displayName), smaller copy on iPhone", systemImage: "arrow.down.right.and.arrow.up.left")
+                        .font(.footnote)
+                }
             }
 
             Section {
@@ -78,7 +84,9 @@ struct CloudVideoDetailView: View {
                 Section {
                     restoreButton
                 } footer: {
-                    Text("Restoring saves the original file back to Photos at its original date and place.")
+                    Text(hasShrunkCopy
+                         ? "Restoring saves the original file back to Photos at its original date and place, and replaces the smaller copy (iOS asks to confirm deleting it)."
+                         : "Restoring saves the original file back to Photos at its original date and place.")
                 }
             }
 
@@ -105,6 +113,8 @@ struct CloudVideoDetailView: View {
         .task(id: video.originalAssetIdentifier) {
             let id = video.originalAssetIdentifier
             isInPhotos = !id.isEmpty && photos.asset(for: id) != nil
+            let copyID = video.shrunkCopyIdentifier
+            hasShrunkCopy = !copyID.isEmpty && photos.asset(for: copyID) != nil
         }
         .onDisappear { player?.pause() }
         .alert("Delete This Video?", isPresented: $showDeleteConfirmation) {

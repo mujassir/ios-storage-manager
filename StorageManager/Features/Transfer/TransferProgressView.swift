@@ -135,13 +135,20 @@ private struct SummaryView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if summary.freedBytes > 0 {
+            if summary.copiesKept > 0 {
+                Text("Moved \(summary.copiesKept) original\(summary.copiesKept == 1 ? "" : "s")\(summary.destinationName.map { " to \($0)" } ?? ""), kept smaller copies\(summary.freedBytes > 0 ? ", saved \(ByteFormatting.string(summary.freedBytes))" : "")")
+                    .font(.title2.bold())
+            } else if summary.freedBytes > 0 {
                 Text("You freed \(ByteFormatting.string(summary.freedBytes)) 🎉").font(.title2.bold())
             } else {
                 Text("\(summary.movedCount) video\(summary.movedCount == 1 ? "" : "s") moved").font(.title2.bold())
             }
             if summary.keptCount > 0 {
                 Text("\(summary.keptCount) uploaded but kept on your iPhone because the cloud copy couldn't be verified.")
+                    .font(.subheadline).foregroundStyle(.orange)
+            }
+            if summary.copiesNotMade > 0 {
+                Text("\(summary.copiesNotMade) uploaded, but no smaller copy could be made, so the original\(summary.copiesNotMade == 1 ? " was" : "s were") kept on your iPhone.")
                     .font(.subheadline).foregroundStyle(.orange)
             }
             if summary.failedCount > 0 {

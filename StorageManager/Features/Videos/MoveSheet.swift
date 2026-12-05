@@ -17,6 +17,8 @@ struct MoveSheet: View {
     /// The account the user tapped. Until they tap one, the account with the most free space is used.
     @State private var pickedKey: AccountKey?
     @State private var deleteAfterMove = false
+    @AppStorage("move.keepSmallerCopy") private var keepSmallerCopy = false
+    @AppStorage("shrink.preset") private var shrinkPreset: ShrinkPreset = .highQuality
 
     private var connected: [LinkedAccount] { linkedAccounts.filter { accounts.isConnected($0) } }
     private var totalBytes: Int64 { videos.reduce(0) { $0 + $1.sizeBytes } }
@@ -76,9 +78,20 @@ struct MoveSheet: View {
                     }
 
                     Section {
-                        Toggle("Delete from iPhone after upload", isOn: $deleteAfterMove)
+                        Toggle("Keep a smaller copy on iPhone", isOn: $keepSmallerCopy)
+                        if keepSmallerCopy {
+                            Picker("Copy quality", selection: $shrinkPreset) {
+                                ForEach(ShrinkPreset.allCases) { preset in
+                                    Text(preset.title).tag(preset)
+                                }
+                            }
+                        } else {
+                            Toggle("Delete from iPhone after upload", isOn: $deleteAfterMove)
+                        }
                     } footer: {
-                        Text(deleteAfterMove
+                        Text(keepSmallerCopy
+                             ? "The full-quality original goes to your cloud and a smaller HEVC copy stays in Photos in its place. Each original is deleted only after its upload is verified and its copy is saved; iOS asks you to confirm once."
+                             : deleteAfterMove
                              ? "Each video is checked against the cloud copy before it's deleted. iOS will ask you to confirm once, and keeps deleted videos in Recently Deleted for 30 days."
                              : "Videos will be copied to the cloud and kept on your iPhone.")
                     }
@@ -108,7 +121,8 @@ struct MoveSheet: View {
                     Button("Move", role: .confirm) {
                         guard let selectedAccount else { return }
                         transfers.start(videos, destination: .account(selectedAccount.accountKey),
-                                        deleteAfterMove: deleteAfterMove, context: context)
+                                        deleteAfterMove: deleteAfterMove,
+                                        keepingCopy: keepSmallerCopy ? shrinkPreset : nil, context: context)
                         dismiss()
                         onStart()
                     }

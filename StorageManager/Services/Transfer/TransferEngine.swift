@@ -30,6 +30,8 @@ final class TransferEngine {
         /// The upload is held back or retrying because of the connection; the reason says why.
         case waitingForNetwork(NetworkWaitReason)
         case verifying
+        /// Making the smaller copy that stays on the iPhone ("Keep a smaller copy").
+        case shrinking(Double)
         case moved
         /// Uploaded, but the cloud copy couldn't be verified, so the original stays on the phone.
         case keptOnPhone(String)
@@ -55,6 +57,7 @@ final class TransferEngine {
             case .uploading(let p): "Uploading \(Int(p * 100))%"
             case .waitingForNetwork(let reason): reason.message
             case .verifying: "Verifying"
+            case .shrinking(let p): "Making a smaller copy \(Int(p * 100))%"
             case .moved: "Moved"
             case .keptOnPhone: "Uploaded · kept on phone"
             case .failed(let message): message
@@ -67,6 +70,10 @@ final class TransferEngine {
         let video: VideoAsset
         var destination: Destination = .automatic
         var deleteAfterMove = false
+        /// Keep a smaller copy on the iPhone in the original's place, made with this preset.
+        var shrinkPreset: ShrinkPreset?
+        /// The smaller copy's size, once it's saved.
+        var copyBytes: Int64?
         var state: JobState = .waiting
         var account: AccountKey?
         var uploadedBytes: Int64 = 0
@@ -82,6 +89,12 @@ final class TransferEngine {
         var freedBytes: Int64 = 0
         var deletedFromPhone = false
         var deletionDeclined = false
+        /// Originals that have a smaller copy on the iPhone now.
+        var copiesKept = 0
+        /// Uploaded, but no smaller copy could be made, so the original stayed.
+        var copiesNotMade = 0
+        /// The cloud everything went to, when it was one.
+        var destinationName: String?
     }
 
     private(set) var jobs: [Job] = []
@@ -97,6 +110,8 @@ final class TransferEngine {
     @ObservationIgnored private let background: ContinuedProcessingCoordinator
     @ObservationIgnored private let network: NetworkMonitor
     @ObservationIgnored private let reviewPrompt: ReviewPromptTracker
+    @ObservationIgnored private let labels: ShrinkLabels
+    @ObservationIgnored private let encoder = VideoReencoder()
     @ObservationIgnored private var runTask: Task<Void, Never>?
     @ObservationIgnored private var reportsBackgroundProgress = true
     /// Moves the user started are saved so they continue after the app is closed or restarted.
@@ -111,7 +126,7 @@ final class TransferEngine {
 
     init(photos: PhotoLibraryService, accounts: AccountManager, insights: VideoInsightService,
          settings: AppSettings, background: ContinuedProcessingCoordinator, network: NetworkMonitor,
-         reviewPrompt: ReviewPromptTracker) {
+         reviewPrompt: ReviewPromptTracker, labels: ShrinkLabels) {
         self.photos = photos
         self.accounts = accounts
         self.insights = insights
@@ -119,6 +134,7 @@ final class TransferEngine {
         self.background = background
         self.network = network
         self.reviewPrompt = reviewPrompt
+        self.labels = labels
     }
 
     /// The network problem holding back the current upload, if any (for banners on the progress screens).
@@ -137,17 +153,21 @@ final class TransferEngine {
 
     /// Starts a move, or adds the videos to the end of the one already running.
     /// Videos already in the current list are skipped.
-    func start(_ videos: [VideoAsset], destination: Destination, deleteAfterMove: Bool, context: ModelContext) {
+    /// - Parameter keepingCopy: also make a smaller copy with this preset that stays on the iPhone; the
+    ///   original is then deleted once it's verified in the cloud and the copy is saved.
+    func start(_ videos: [VideoAsset], destination: Destination, deleteAfterMove: Bool,
+               keepingCopy: ShrinkPreset? = nil, context: ModelContext) {
         if isRunning {
             let queued = Set(jobs.map(\.id))
             jobs += videos.filter { !queued.contains($0.id) }
-                .map { Job(video: $0, destination: destination, deleteAfterMove: deleteAfterMove) }
+                .map { Job(video: $0, destination: destination, deleteAfterMove: deleteAfterMove || keepingCopy != nil,
+                           shrinkPreset: keepingCopy) }
             saveQueue()
             reportBackgroundProgress()
             return
         }
         guard !videos.isEmpty else { return }
-        prepare(videos, destination: destination, deleteAfterMove: deleteAfterMove)
+        prepare(videos, destination: destination, deleteAfterMove: deleteAfterMove, keepingCopy: keepingCopy)
         savesQueue = true
         saveQueue()
         runTask = Task { [weak self] in
@@ -173,8 +193,9 @@ final class TransferEngine {
         return summary
     }
 
-    private func prepare(_ videos: [VideoAsset], destination: Destination, deleteAfterMove: Bool) {
-        jobs = videos.map { Job(video: $0, destination: destination, deleteAfterMove: deleteAfterMove) }
+    private func prepare(_ videos: [VideoAsset], destination: Destination, deleteAfterMove: Bool, keepingCopy: ShrinkPreset? = nil) {
+        jobs = videos.map { Job(video: $0, destination: destination, deleteAfterMove: deleteAfterMove || keepingCopy != nil,
+                                shrinkPreset: keepingCopy) }
         summary = nil
         isRunning = true
     }
@@ -228,6 +249,7 @@ final class TransferEngine {
         let account: AccountKey?
         let deleteAfterMove: Bool
         var usesMobileData: Bool? = nil
+        var shrinkPreset: ShrinkPreset? = nil
     }
 
     private static let queueKey = "transfers.queue"
@@ -237,7 +259,7 @@ final class TransferEngine {
         guard savesQueue else { return }
         let pending = jobs.filter { !$0.state.isFinished || (isBackgroundResume && $0.state == .cancelled) }.map {
             SavedJob(assetID: $0.id, account: $0.destination.preferredAccount, deleteAfterMove: $0.deleteAfterMove,
-                     usesMobileData: $0.usesMobileData)
+                     usesMobileData: $0.usesMobileData, shrinkPreset: $0.shrinkPreset)
         }
         if pending.isEmpty {
             UserDefaults.standard.removeObject(forKey: Self.queueKey)
@@ -255,7 +277,8 @@ final class TransferEngine {
         UserDefaults.standard.removeObject(forKey: Self.queueKey)
         // Keep the saved order; videos with the same account and delete choice go in together.
         for job in restored {
-            start([job.video], destination: job.destination, deleteAfterMove: job.deleteAfterMove, context: context)
+            start([job.video], destination: job.destination, deleteAfterMove: job.deleteAfterMove,
+                  keepingCopy: job.shrinkPreset, context: context)
             if job.usesMobileData, let index = jobs.firstIndex(where: { $0.id == job.id }) {
                 jobs[index].usesMobileData = true
             }
@@ -278,7 +301,7 @@ final class TransferEngine {
             let usesMobileData = job.usesMobileData ?? false
             if usesMobileData { NetworkPolicy.allowMobileData(for: [video.id]) }
             return Job(video: video, destination: job.account.map { .account($0) } ?? .automatic,
-                       deleteAfterMove: job.deleteAfterMove, usesMobileData: usesMobileData)
+                       deleteAfterMove: job.deleteAfterMove, shrinkPreset: job.shrinkPreset, usesMobileData: usesMobileData)
         }
     }
 
@@ -374,6 +397,7 @@ final class TransferEngine {
         var movedEntries: [MovedVideo] = []
         var entriesToDelete: [MovedVideo] = []
         var touchedAccounts: Set<AccountKey> = []
+        var copiesNotMade = 0
         var result = Summary()
 
         // Videos can be added while this runs (`start` appends to `jobs`), so loop until none are left,
@@ -392,6 +416,19 @@ final class TransferEngine {
             let video = jobs[index].video
             if let existing = alreadyInCloud[video.id] {
                 jobs[index].account = existing.accountKey
+                if jobs[index].shrinkPreset != nil && existing.shrunkCopyIdentifier.isEmpty {
+                    // Already safe in the cloud: only the smaller copy is left to make.
+                    do {
+                        try await keepCopyOfCloudVideo(video, entry: existing, at: index, workDirectory: workDirectory, context: context)
+                    } catch is CancellationError {
+                        jobs[index].state = .cancelled
+                        continue
+                    } catch {
+                        jobs[index].state = .keptOnPhone(error.localizedDescription)
+                        copiesNotMade += 1
+                        continue
+                    }
+                }
                 movedEntries.append(existing)
                 if jobs[index].deleteAfterMove { entriesToDelete.append(existing) }
                 jobs[index].state = .moved
@@ -425,6 +462,12 @@ final class TransferEngine {
                 if jobs[index].deleteAfterMove { entriesToDelete.append(entry) }
                 jobs[index].state = .moved
                 reviewPrompt.recordSuccessfulUpload()
+            } catch let error as CopyNotMade {
+                touchedAccounts.insert(key)
+                if let entry = finishedEntry { movedEntries.append(entry) }
+                jobs[index].state = .keptOnPhone(error.localizedDescription)
+                copiesNotMade += 1
+                reviewPrompt.recordSuccessfulUpload()
             } catch let error as VerificationFailed {
                 touchedAccounts.insert(key)
                 jobs[index].state = .keptOnPhone(error.localizedDescription)
@@ -453,7 +496,10 @@ final class TransferEngine {
                 for entry in entriesToDelete { entry.deletedFromDevice = true }
                 result.deletedFromPhone = true
                 let localIDs = Set(jobs.filter { $0.video.isLocallyAvailable }.map(\.video.id))
-                result.freedBytes += entriesToDelete.filter { localIDs.contains($0.originalAssetIdentifier) }.reduce(0) { $0 + $1.sizeBytes }
+                // A smaller copy took the original's place: only the difference is freed.
+                let copyBytes = Dictionary(jobs.compactMap { job in job.copyBytes.map { (job.id, $0) } }, uniquingKeysWith: { first, _ in first })
+                result.freedBytes += entriesToDelete.filter { localIDs.contains($0.originalAssetIdentifier) }
+                    .reduce(0) { $0 + max(0, $1.sizeBytes - (copyBytes[$1.originalAssetIdentifier] ?? 0)) }
             } catch {
                 result.deletionDeclined = true
             }
@@ -465,7 +511,11 @@ final class TransferEngine {
         try? FileManager.default.removeItem(at: workDirectory)
 
         result.movedCount = movedEntries.count
-        result.keptCount = jobs.filter(\.state.isKeptOnPhone).count
+        result.keptCount = jobs.filter(\.state.isKeptOnPhone).count - copiesNotMade
+        result.copiesNotMade = copiesNotMade
+        result.copiesKept = jobs.filter { $0.copyBytes != nil && $0.state == .moved }.count
+        let destinations = Set(jobs.compactMap { $0.state == .moved ? $0.account?.provider : nil })
+        if destinations.count == 1 { result.destinationName = destinations.first?.displayName }
         result.failedCount = jobs.filter(\.state.isFailed).count
 
         for key in touchedAccounts {
@@ -563,7 +613,58 @@ final class TransferEngine {
         try context.save()
 
         guard verified else { throw VerificationFailed(remoteSize: remote.sizeBytes, localSize: localSize) }
+
+        // 6. Keep a smaller copy on the iPhone, from the same exported file. If it can't be made, the
+        //    original stays: the video shouldn't disappear from Photos.
+        if let preset = jobs[index].shrinkPreset {
+            do {
+                try await keepCopy(of: video, from: fileURL, preset: preset, entry: entry, at: index,
+                                   workDirectory: videoDirectory, context: context)
+            } catch {
+                // The upload counts: hand the entry back to the batch, which keeps the original.
+                finishedEntry = entry
+                throw CopyNotMade(reason: error is CancellationError ? "Cancelled before it was made" : error.localizedDescription)
+            }
+        }
         return entry
+    }
+
+    // MARK: Smaller copy
+
+    /// Re-encodes the exported original, checks the copy, saves it to Photos and links it to the catalog entry.
+    private func keepCopy(of video: VideoAsset, from fileURL: URL, preset: ShrinkPreset, entry: MovedVideo,
+                          at index: Int, workDirectory: URL, context: ModelContext) async throws {
+        if let reason = ShrinkEligibility.reason(for: video) { throw CopyReason(message: reason) }
+        jobs[index].state = .shrinking(0)
+        let destination = workDirectory.appending(path: "copy-\(UUID().uuidString).mov")
+        let output = try await encoder.reencode(
+            source: fileURL, to: destination, preset: preset,
+            shouldPause: { ProcessInfo.processInfo.thermalState == .serious || ProcessInfo.processInfo.thermalState == .critical }
+        ) { [weak self] fraction in
+            self?.setState(.shrinking(fraction), at: index)
+        }
+        try Task.checkCancellation()
+        ShrinkCalibration.recordResult(output.estimate, actualBytes: output.bytes, defaults: SharedContainer.defaults)
+        let copyID = try await photos.saveShrunkCopy(fileURL: output.url, of: video)
+        labels.record(copyID: copyID, preset: preset)
+        jobs[index].copyBytes = output.bytes
+        entry.shrunkCopyIdentifier = copyID
+        try? context.save()
+    }
+
+    /// For a video already verified in the cloud: export it again and make the copy.
+    private func keepCopyOfCloudVideo(_ video: VideoAsset, entry: MovedVideo, at index: Int, workDirectory: URL,
+                                      context: ModelContext) async throws {
+        guard let preset = jobs[index].shrinkPreset else { return }
+        jobs[index].state = .preparing(0)
+        let directory = workDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let fileURL = try await photos.exportOriginal(video, to: directory) { [weak self] fraction in
+            Task { @MainActor in self?.setState(.preparing(fraction), at: index) }
+        }
+        try Task.checkCancellation()
+        try await keepCopy(of: video, from: fileURL, preset: preset, entry: entry, at: index,
+                           workDirectory: directory, context: context)
     }
 
     // MARK: Network
@@ -736,6 +837,17 @@ final class TransferEngine {
         let subtitle = "\(finishedCount) of \(jobs.count) · \(ByteFormatting.string(completedBytes)) of \(ByteFormatting.string(totalBytes))"
         background.update(fractionCompleted: fractionCompleted, subtitle: subtitle)
     }
+}
+
+/// Uploaded and verified, but the smaller copy couldn't be made, so the original stays on the iPhone.
+struct CopyNotMade: LocalizedError {
+    let reason: String
+    var errorDescription: String? { "Uploaded. No smaller copy (\(reason.trimmingCharacters(in: CharacterSet(charactersIn: ".")))), so the original was kept." }
+}
+
+private struct CopyReason: LocalizedError {
+    let message: String
+    var errorDescription: String? { message }
 }
 
 struct VerificationFailed: LocalizedError {

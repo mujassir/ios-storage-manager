@@ -29,12 +29,12 @@ final class AppEnvironment {
         appLock = AppLock(settings: settings)
         scanner = LibraryScanner(photos: photos)
         sceneIndex = SceneIndex(photos: photos, insights: insights)
+        shrinkLabels = ShrinkLabels(photos: photos)
         transfers = TransferEngine(
             photos: photos, accounts: accounts, insights: insights, settings: settings,
-            background: background, network: network, reviewPrompt: reviewPrompt
+            background: background, network: network, reviewPrompt: reviewPrompt, labels: shrinkLabels
         )
         restores = RestoreService(photos: photos, accounts: accounts)
-        shrinkLabels = ShrinkLabels(photos: photos)
         shrinker = VideoShrinkService(photos: photos, labels: shrinkLabels, settings: settings, background: shrinkBackground)
         autoMove = AutoMoveService(photos: photos, transfers: transfers, container: container)
         autoShrink = AutoShrinkService(photos: photos, shrinker: shrinker, labels: shrinkLabels)

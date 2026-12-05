@@ -43,6 +43,15 @@ final class RestoreService {
                     creationDate: video.createdAt, latitude: video.latitude, longitude: video.longitude
                 )
 
+                // The original is back: the smaller copy kept in its place isn't needed. If the user
+                // declines the delete, both stay.
+                let copyID = video.shrunkCopyIdentifier
+                if !copyID.isEmpty, photos.asset(for: copyID) != nil {
+                    if (try? await photos.deleteVideos(withIdentifiers: [copyID])) != nil { video.shrunkCopyIdentifier = "" }
+                } else {
+                    video.shrunkCopyIdentifier = ""
+                }
+
                 if deleteCloudCopy {
                     try await provider.delete(video.remoteFile)
                     removedByAccount[video.accountKey, default: []].insert(id)

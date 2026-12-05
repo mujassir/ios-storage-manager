@@ -179,7 +179,8 @@ struct DashboardView: View {
             .task { if scanner.lastScan == nil { await refresh() } }
             .sheet(isPresented: $showProgress) { TransferProgressView() }
             .sheet(item: $shrinkSelection) { selection in
-                ShrinkSheet(videos: selection.videos, initialPreset: selection.preset) { showShrinkProgress = true }
+                ShrinkSheet(videos: selection.videos, initialPreset: selection.preset,
+                            onStartMove: { showProgress = true }) { showShrinkProgress = true }
             }
             .sheet(isPresented: $showShrinkProgress) { ShrinkProgressView() }
             .alert("Nothing to shrink", isPresented: $nothingToShrink) {

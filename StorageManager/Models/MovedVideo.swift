@@ -32,6 +32,9 @@ final class MovedVideo {
     /// Provider-native checksum used to verify the upload (Drive: MD5 hex, OneDrive: QuickXorHash base64).
     var checksum: String = ""
     var movedAt: Date = Date.now
+    /// The smaller copy kept on this iPhone in the original's place ("Keep a smaller copy"), if any.
+    /// A `PHAsset.localIdentifier`, so only meaningful on this device.
+    var shrunkCopyIdentifier: String = ""
     /// Whether the original was removed from the phone after a verified upload.
     var deletedFromDevice: Bool = false
     /// The cloud reported the same size and checksum as the original.

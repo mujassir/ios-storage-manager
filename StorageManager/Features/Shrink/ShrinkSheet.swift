@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 /// Confirms a shrink: how hard to compress, what it should save, and whether to delete the originals.
 /// Works with no cloud account.
@@ -6,12 +7,19 @@ struct ShrinkSheet: View {
     let videos: [VideoAsset]
     /// Chosen by a link or Shortcuts action; otherwise the last preset used.
     var initialPreset: ShrinkPreset? = nil
+    /// Offered with a connected cloud: upload the originals too. Called instead of `onStart` then.
+    var onStartMove: (() -> Void)? = nil
     let onStart: () -> Void
 
     @Environment(\.dismiss) private var dismiss
     @Environment(VideoShrinkService.self) private var shrinker
     @Environment(ShrinkLabels.self) private var labels
     @Environment(PhotoLibraryService.self) private var photos
+    @Environment(AccountManager.self) private var accounts
+    @Environment(TransferEngine.self) private var transfers
+    @Environment(\.modelContext) private var context
+    @Query(sort: \LinkedAccount.linkedAt) private var linkedAccounts: [LinkedAccount]
+    @State private var uploadOriginals = false
     @State private var previewing: VideoAsset?
     @AppStorage("shrink.preset") private var preset: ShrinkPreset = .highQuality
     @State private var deleteOriginals = true
@@ -55,12 +63,24 @@ struct ShrinkSheet: View {
                     }
                 }
 
+                if onStartMove != nil, let cloud = cloudName {
+                    Section {
+                        Toggle("Also upload the originals to \(cloud)", isOn: $uploadOriginals)
+                    } footer: {
+                        Text(uploadOriginals
+                             ? "Each full-quality original is uploaded and verified first, then shrunk; the smaller copy stays in Photos and the original is deleted from your iPhone. Nothing is lost."
+                             : "Keep the full-quality originals safe in your cloud while the smaller copies stay on your iPhone.")
+                    }
+                }
+
+                if !uploadOriginals {
                 Section {
                     Toggle("Delete originals after saving", isOn: $deleteOriginals)
                 } footer: {
                     Text(deleteOriginals
                          ? "Each smaller copy is checked before its original is deleted. iOS will ask you to confirm once, and keeps the originals in Recently Deleted for 30 days."
                          : "The smaller copies are added next to the originals. No space is freed until you delete the originals yourself.")
+                }
                 }
 
                 Section {
@@ -94,9 +114,16 @@ struct ShrinkSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Shrink", role: .confirm) {
-                        shrinker.start(included, preset: preset, deleteOriginals: deleteOriginals)
-                        dismiss()
-                        onStart()
+                        if uploadOriginals, let onStartMove {
+                            transfers.start(included, destination: .automatic, deleteAfterMove: true,
+                                            keepingCopy: preset, context: context)
+                            dismiss()
+                            onStartMove()
+                        } else {
+                            shrinker.start(included, preset: preset, deleteOriginals: deleteOriginals)
+                            dismiss()
+                            onStart()
+                        }
                     }
                     .disabled(included.isEmpty || isCheckingLabels)
                 }
@@ -112,6 +139,13 @@ struct ShrinkSheet: View {
                 isCheckingLabels = false
             }
         }
+    }
+
+    /// "Google Drive", or "your cloud" with several accounts (the one with the most space is used).
+    private var cloudName: String? {
+        let connected = linkedAccounts.filter { accounts.isConnected($0) }
+        guard let first = connected.first else { return nil }
+        return Set(connected.map(\.provider)).count == 1 ? first.provider.displayName : "your cloud"
     }
 
     private func estimateHeader(_ plan: ShrinkPlan) -> some View {

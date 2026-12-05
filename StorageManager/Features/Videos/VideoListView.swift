@@ -171,7 +171,10 @@ struct VideoListView: View {
                 TransferProgressView()
             }
             .sheet(isPresented: $showShrinkSheet) {
-                ShrinkSheet(videos: selectedVideos) {
+                ShrinkSheet(videos: selectedVideos, onStartMove: {
+                    selection.removeAll()
+                    showProgress = true
+                }) {
                     selection.removeAll()
                     showShrinkProgress = true
                 }
