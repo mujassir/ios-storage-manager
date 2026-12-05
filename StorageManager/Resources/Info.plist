@@ -7,6 +7,7 @@
 		<string>$(APP_BUNDLE_ID).move</string>
 		<string>$(APP_BUNDLE_ID).shrink</string>
 		<string>$(APP_BUNDLE_ID).automove</string>
+		<string>$(APP_BUNDLE_ID).autoshrink</string>
 	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>

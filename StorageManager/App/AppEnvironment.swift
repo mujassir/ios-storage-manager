@@ -21,6 +21,7 @@ final class AppEnvironment {
     let shrinker: VideoShrinkService
     let shrinkLabels: ShrinkLabels
     let autoMove: AutoMoveService
+    let autoShrink: AutoShrinkService
     let appLock: AppLock
 
     init() {
@@ -36,6 +37,7 @@ final class AppEnvironment {
         shrinkLabels = ShrinkLabels(photos: photos)
         shrinker = VideoShrinkService(photos: photos, labels: shrinkLabels, settings: settings, background: shrinkBackground)
         autoMove = AutoMoveService(photos: photos, transfers: transfers, container: container)
+        autoShrink = AutoShrinkService(photos: photos, shrinker: shrinker, labels: shrinkLabels)
     }
 
     /// Writes the shared snapshot for the Files extension and widgets.

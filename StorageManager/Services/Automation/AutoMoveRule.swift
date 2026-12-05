@@ -1,6 +1,6 @@
 import Foundation
 
-/// A Pro rule such as "screen recordings older than 30 days" or "videos over 1 GB".
+/// A rule such as "screen recordings older than 30 days" or "videos over 1 GB".
 nonisolated struct AutoMoveRule: Codable, Sendable, Identifiable, Equatable {
     enum Destination: Codable, Sendable, Hashable {
         case automatic

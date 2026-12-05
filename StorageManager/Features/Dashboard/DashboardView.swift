@@ -9,6 +9,7 @@ struct DashboardView: View {
     @Environment(AccountManager.self) private var accounts
     @Environment(TransferEngine.self) private var transfers
     @Environment(AutoMoveService.self) private var autoMove
+    @Environment(AutoShrinkService.self) private var autoShrink
     @Environment(AppSettings.self) private var settings
     @Environment(\.modelContext) private var context
     @Query private var linkedAccounts: [LinkedAccount]
@@ -17,6 +18,8 @@ struct DashboardView: View {
     @State private var isFreeing = false
     @State private var freedMessage: String?
     @State private var showProgress = false
+    @State private var isFreeingShrunk = false
+    @State private var shrunkFreedMessage: String?
 
     /// Verified in the cloud but still on this phone (auto-move, or deletion wasn't confirmed).
     private var pendingCleanup: [MovedVideo] {
@@ -29,6 +32,11 @@ struct DashboardView: View {
         var hidden = Set(movedVideos.filter { $0.isVerified && !$0.originalAssetIdentifier.isEmpty }.map(\.originalAssetIdentifier))
         for job in transfers.jobs where !job.state.isFinished { hidden.insert(job.id) }
         return scanner.videos.filter { !hidden.contains($0.id) }
+    }
+
+    /// Copies Overnight Shrink saved whose originals are still on this iPhone.
+    private var overnightShrinks: [OvernightShrink] {
+        autoShrink.waitingOriginals(in: scanner.videos)
     }
 
     private var autoMovePlan: [AutoMoveRule.Destination: [VideoAsset]] {
@@ -50,6 +58,9 @@ struct DashboardView: View {
                     }
                     if !pendingCleanup.isEmpty || freedMessage != nil {
                         cleanupCard
+                    }
+                    if !overnightShrinks.isEmpty || shrunkFreedMessage != nil {
+                        overnightShrinkCard
                     }
                     if !autoMovePlan.isEmpty {
                         autoMoveCard
@@ -113,6 +124,47 @@ struct DashboardView: View {
                 showProgress = true
             }
             .buttonStyle(.glass)
+        }
+    }
+
+    private var overnightShrinkCard: some View {
+        let items = overnightShrinks
+        let bytes = items.reduce(0) { $0 + $1.savedBytes }
+        return Card {
+            Label("Shrunk overnight", systemImage: "moon.stars").font(.headline).foregroundStyle(.green)
+            if let shrunkFreedMessage, items.isEmpty {
+                Text(shrunkFreedMessage)
+                Text("To free the space now, empty Photos › Recently Deleted.").font(.footnote).foregroundStyle(.secondary)
+            } else {
+                Text("\(items.count) video\(items.count == 1 ? " was" : "s were") shrunk overnight. The smaller copies are in Photos; delete the originals to free the space.")
+                    .foregroundStyle(.secondary)
+                Button {
+                    Task { await freeShrunkOriginals() }
+                } label: {
+                    HStack {
+                        Text("Free \(ByteFormatting.string(bytes))")
+                        if isFreeingShrunk { ProgressView() }
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.glassProminent)
+                .disabled(isFreeingShrunk)
+                Button("Keep Both", role: .cancel) { autoShrink.keepOriginals() }
+                    .font(.footnote)
+                    .disabled(isFreeingShrunk)
+            }
+        }
+    }
+
+    private func freeShrunkOriginals() async {
+        isFreeingShrunk = true
+        defer { isFreeingShrunk = false }
+        do {
+            let bytes = try await autoShrink.freeOriginals(in: scanner.videos)
+            shrunkFreedMessage = "Deleted the originals of your shrunk videos, \(ByteFormatting.string(bytes))."
+            await scanner.scan()
+        } catch {
+            // The user declined the iOS confirmation; nothing changed.
         }
     }
 

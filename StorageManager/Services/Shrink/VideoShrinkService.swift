@@ -107,6 +107,8 @@ final class VideoShrinkService {
     @ObservationIgnored private var runTask: Task<Void, Never>?
     @ObservationIgnored private var currentJob: (id: String, task: Task<Void, Error>)?
     @ObservationIgnored private var deleteOriginals = true
+    /// Running from Overnight Shrink's background task: no one to confirm deletes or reopen the app.
+    @ObservationIgnored private var isUnattended = false
 
     init(photos: PhotoLibraryService, labels: ShrinkLabels, settings: AppSettings, background: ContinuedProcessingCoordinator) {
         self.photos = photos
@@ -147,6 +149,40 @@ final class VideoShrinkService {
         runTask = Task { [weak self] in await self?.run() }
     }
 
+    /// A copy saved by an unattended run, with its original still in Photos.
+    struct SavedCopy: Equatable {
+        let originalID: String
+        let copyID: String
+        let savedBytes: Int64
+    }
+
+    /// Shrinks videos from a background task (Overnight Shrink) and waits until done. Originals are kept,
+    /// because iOS needs the user to confirm deleting them. Cancelling the calling task stops the batch;
+    /// copies already saved stay. Returns nothing if a shrink is already running.
+    func runUnattended(_ videos: [VideoAsset], preset: ShrinkPreset) async -> [SavedCopy] {
+        guard !isRunning, !videos.isEmpty else { return [] }
+        jobs = videos.map { Job(video: $0, preset: preset) }
+        summary = nil
+        isRunning = true
+        deleteOriginals = false
+        isUnattended = true
+        let task = Task { [weak self] in await self?.run(); return }
+        runTask = task
+        await withTaskCancellationHandler {
+            await task.value
+        } onCancel: {
+            Task { @MainActor [weak self] in self?.cancelAll() }
+        }
+        isUnattended = false
+        let saved: [SavedCopy] = jobs.compactMap { job in
+            guard case .shrunk(let bytes) = job.state, let copyID = job.newAssetID else { return nil }
+            return SavedCopy(originalID: job.video.id, copyID: copyID, savedBytes: bytes)
+        }
+        // The Storage tab shows the result; no progress screen to come back to.
+        dismiss()
+        return saved
+    }
+
     /// Cancels one video: stops it if it's being shrunk, or takes it out of the queue.
     func cancel(jobID: String) {
         if let currentJob, currentJob.id == jobID {
@@ -177,8 +213,10 @@ final class VideoShrinkService {
     private func run() async {
         let monitor = Task { [weak self] in await self?.monitorConditions() }
         defer { monitor.cancel() }
-        background.begin(title: "Shrinking \(jobs.count) video\(jobs.count == 1 ? "" : "s")", subtitle: "Starting…") { [weak self] in
-            self?.cancelAll()
+        if !isUnattended {
+            background.begin(title: "Shrinking \(jobs.count) video\(jobs.count == 1 ? "" : "s")", subtitle: "Starting…") { [weak self] in
+                self?.cancelAll()
+            }
         }
 
         let workDirectory = FileManager.default.temporaryDirectory.appending(path: "Shrink/\(UUID().uuidString)")
@@ -227,7 +265,7 @@ final class VideoShrinkService {
         summary = result
         pauseReason = nil
         isRunning = false
-        background.finish(success: result.failedCount == 0)
+        if !isUnattended { background.finish(success: result.failedCount == 0) }
     }
 
     // MARK: One video
@@ -258,7 +296,7 @@ final class VideoShrinkService {
                 jobs[index].state = .skipped(error.localizedDescription)
                 return
             }
-            guard attempts < 2 && UIApplication.shared.applicationState != .active else {
+            guard attempts < 2 && !isUnattended && UIApplication.shared.applicationState != .active else {
                 jobs[index].state = .failed(failure.localizedDescription)
                 return
             }
@@ -317,6 +355,7 @@ final class VideoShrinkService {
     }
 
     private func reportProgress() {
+        guard !isUnattended else { return }
         let subtitle = pauseReason?.message
             ?? "\(finishedCount) of \(jobs.count) · saved \(ByteFormatting.string(savedBytesSoFar))"
         background.update(fractionCompleted: fractionCompleted, subtitle: subtitle)

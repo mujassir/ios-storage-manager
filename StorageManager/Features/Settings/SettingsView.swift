@@ -9,6 +9,7 @@ struct SettingsView: View {
     @Environment(VideoInsightService.self) private var insights
     @Environment(AccountManager.self) private var accounts
     @Environment(AutoMoveService.self) private var autoMove
+    @Environment(AutoShrinkService.self) private var autoShrink
     @Environment(AppLock.self) private var appLock
     @Environment(\.modelContext) private var context
     @Query private var linkedAccounts: [LinkedAccount]
@@ -27,10 +28,15 @@ struct SettingsView: View {
                     } label: {
                         LabeledContent("Auto-Move Rules", value: autoMove.hasEnabledRules ? "On" : "Off")
                     }
+                    NavigationLink {
+                        AutoShrinkSettingsView()
+                    } label: {
+                        LabeledContent("Overnight Shrink", value: autoShrink.rule.isEnabled ? "On" : "Off")
+                    }
                 } header: {
                     Text("Automation")
                 } footer: {
-                    Text("Rules move matching videos overnight while your iPhone is charging.")
+                    Text("Move matching videos to your cloud, or shrink them on your iPhone, overnight while it's charging.")
                 }
 
                 Section {

@@ -30,6 +30,7 @@ struct StorageManagerApp: App {
                 .environment(environment.search)
                 .environment(environment.photos)
                 .environment(environment.autoMove)
+                .environment(environment.autoShrink)
                 .environment(environment.appLock)
         }
         .modelContainer(environment.container)
@@ -41,6 +42,7 @@ struct StorageManagerApp: App {
                 environment.transfers.remindIfWaiting()
                 // Also asks iOS to continue a waiting move later in the background.
                 environment.autoMove.schedule()
+                environment.autoShrink.schedule()
             case .active:
                 environment.transfers.clearReminder()
                 environment.reviewPrompt.recordAppOpen()

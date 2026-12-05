@@ -4,7 +4,7 @@ import BackgroundTasks
 import UserNotifications
 import Observation
 
-/// Runs auto-move rules (Pro).
+/// Runs auto-move rules.
 ///
 /// - In the background: a `BGProcessingTask` that only runs while charging and online uploads matching
 ///   videos. Originals are *not* deleted there, because iOS needs the user to confirm deletions.
