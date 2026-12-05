@@ -129,6 +129,24 @@ struct ShrinkEstimateTests {
     }
 }
 
+struct ShrunkFilterTests {
+    private func video(id: String) -> VideoAsset {
+        VideoAsset(id: id, filename: "IMG.MOV", sizeBytes: 1, durationSeconds: 1, pixelWidth: 1920, pixelHeight: 1080,
+                   creationDate: nil, latitude: nil, longitude: nil, isScreenRecording: false, isFavorite: false,
+                   isLocallyAvailable: true)
+    }
+
+    @Test func matchesKnownShrunkCopiesOnly() {
+        #expect(VideoFilter.shrunk.matches(video(id: "copy"), shrunkIDs: ["copy"]))
+        #expect(!VideoFilter.shrunk.matches(video(id: "other"), shrunkIDs: ["copy"]))
+        // Without labels (widgets, dashboard) it matches nothing.
+        #expect(!VideoFilter.shrunk.matches(video(id: "copy")))
+        // Other filters ignore the labels.
+        #expect(VideoFilter.all.matches(video(id: "other"), shrunkIDs: []))
+        #expect(VideoFilter(rawValue: "shrunk") == .shrunk)
+    }
+}
+
 struct ShrinkMarkerTests {
     @Test func repeatRules() {
         #expect(ShrinkMarker.repeatReason(copyPreset: nil, requested: .highQuality) == nil)

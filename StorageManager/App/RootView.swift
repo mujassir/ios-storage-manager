@@ -45,6 +45,7 @@ struct RootView: View {
     @Environment(LibraryScanner.self) private var scanner
     @Environment(SceneIndex.self) private var sceneIndex
     @Environment(TransferEngine.self) private var transfers
+    @Environment(ShrinkLabels.self) private var shrinkLabels
     @Environment(AccountManager.self) private var accounts
     @Environment(AppLock.self) private var appLock
     @Environment(\.modelContext) private var context
@@ -133,6 +134,8 @@ struct RootView: View {
             transfers.resumeSavedQueue(from: scanner.videos, context: context)
             // Learn what's in new videos so the Videos tab can search them ("beach", "water").
             sceneIndex.update(for: scanner.videos)
+            // Read Shrink labels in the background for the Shrunk filter.
+            shrinkLabels.checkAll(scanner.videos)
         }
         .onChange(of: transfers.isRunning) { refreshExtensions() }
         .onChange(of: accounts.connectionRevision) { refreshExtensions() }

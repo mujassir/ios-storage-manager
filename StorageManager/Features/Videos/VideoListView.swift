@@ -33,7 +33,8 @@ struct VideoListView: View {
         return scanner.videos.filter { !hidden.contains($0.id) }
     }
     private var visibleVideos: [VideoAsset] {
-        availableVideos.filter { filter.matches($0) && matchesSearch($0) }
+        let shrunkIDs = shrinkLabels.shrunkIDs
+        return availableVideos.filter { filter.matches($0, shrunkIDs: shrunkIDs) && matchesSearch($0) }
     }
 
     /// Every word must appear in the video's date ("November 2026", "Nov 12"), file name, kind,
@@ -78,6 +79,17 @@ struct VideoListView: View {
                             systemImage: "video.slash",
                             description: Text(scanner.isScanning ? "Looking through your library." : searchText.isEmpty ? "Nothing matches this filter." : "No videos match “\(searchText)”.")
                         )
+                    }
+                    if filter == .shrunk && shrinkLabels.remainingCount > 0 {
+                        Label("Still checking \(shrinkLabels.remainingCount) video\(shrinkLabels.remainingCount == 1 ? "" : "s"). More may appear.",
+                              systemImage: "magnifyingglass")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    if filter == .shrunk {
+                        Text("Copies made by Shrink. Videos only in iCloud are listed once they're on this iPhone.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
                     }
                     if !searchText.isEmpty && sceneIndex.remainingCount > 0 {
                         Label("Still looking through \(sceneIndex.remainingCount) video\(sceneIndex.remainingCount == 1 ? "" : "s"). More results may appear.",
@@ -217,15 +229,25 @@ struct VideoListView: View {
         if selection.contains(video.id) { selection.remove(video.id) } else { selection.insert(video.id) }
     }
 
+    /// The Shrunk chip appears once there's a shrunk copy (or it's the chosen filter, e.g. from a link).
+    private var chipFilters: [VideoFilter] {
+        VideoFilter.allCases.filter { $0 != .shrunk || filter == .shrunk || count(matching: .shrunk) > 0 }
+    }
+
+    private func count(matching option: VideoFilter) -> Int {
+        let shrunkIDs = shrinkLabels.shrunkIDs
+        return availableVideos.filter { option.matches($0, shrunkIDs: shrunkIDs) }.count
+    }
+
     private var filterChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             GlassEffectContainer {
                 HStack(spacing: 8) {
-                    ForEach(VideoFilter.allCases) { option in
+                    ForEach(chipFilters) { option in
                         Button {
                             filter = option
                         } label: {
-                            Text("\(option.title) (\(availableVideos.filter(option.matches).count))")
+                            Text("\(option.title) (\(count(matching: option)))")
                                 .font(.subheadline.weight(filter == option ? .semibold : .regular))
                                 .padding(.horizontal, 14)
                                 .padding(.vertical, 8)
