@@ -104,7 +104,7 @@ struct ShrinkSheet: View {
                 }
             }
             .navigationTitle("Shrink Videos")
-            .fullScreenCover(item: $previewing) { video in
+            .navigationDestination(item: $previewing) { video in
                 ShrinkPreviewView(video: video, preset: preset, photos: photos)
             }
             .navigationBarTitleDisplayMode(.inline)

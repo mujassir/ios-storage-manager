@@ -117,7 +117,6 @@ struct ShrinkPreviewView: View {
     @State private var zoomAtGestureStart: CGFloat = 1
     @State private var zoomAnchor: UnitPoint = .center
     @State private var loopObserver: NSObjectProtocol?
-    @Environment(\.dismiss) private var dismiss
 
     init(video: VideoAsset, preset: ShrinkPreset, photos: PhotoLibraryService) {
         _model = State(initialValue: ShrinkPreviewModel(video: video, preset: preset, photos: photos))
@@ -125,51 +124,44 @@ struct ShrinkPreviewView: View {
 
     var body: some View {
         @Bindable var model = model
-        NavigationStack {
-            VStack(spacing: 16) {
-                Picker("Quality", selection: $model.preset) {
-                    ForEach(ShrinkPreset.allCases) { preset in
-                        Text(preset.title).tag(preset)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal)
-
-                Group {
-                    if model.phase == .ready {
-                        comparison
-                    } else {
-                        ZStack {
-                            Color.black
-                            status
-                        }
-                        .clipShape(.rect(cornerRadius: 12))
-                    }
-                }
-                .frame(maxHeight: .infinity)
-                .padding(.horizontal)
-
-                VStack(spacing: 4) {
-                    if model.phase == .ready {
-                        Text("Whole video: \(ByteFormatting.string(model.video.sizeBytes)) → about \(ByteFormatting.string(model.projectedBytes))")
-                            .font(.headline)
-                            .monospacedDigit()
-                    }
-                    Text("\(stacksVertically ? "Original on top, \(model.preset.title) below" : "Original on the left, \(model.preset.title) on the right"). Pinch to zoom in on both; double-tap to reset.")
-                        .multilineTextAlignment(.center)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                .padding(.bottom)
-            }
-            .navigationTitle("Preview")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done", role: .confirm) { dismiss() }
+        VStack(spacing: 16) {
+            Picker("Quality", selection: $model.preset) {
+                ForEach(ShrinkPreset.allCases) { preset in
+                    Text(preset.title).tag(preset)
                 }
             }
+            .pickerStyle(.segmented)
+            .padding(.horizontal)
+
+            Group {
+                if model.phase == .ready {
+                    comparison
+                } else {
+                    ZStack {
+                        Color.black
+                        status
+                    }
+                    .clipShape(.rect(cornerRadius: 12))
+                }
+            }
+            .frame(maxHeight: .infinity)
+            .padding(.horizontal)
+
+            VStack(spacing: 4) {
+                if model.phase == .ready {
+                    Text("Whole video: \(ByteFormatting.string(model.video.sizeBytes)) → about \(ByteFormatting.string(model.projectedBytes))")
+                        .font(.headline)
+                        .monospacedDigit()
+                }
+                Text("\(stacksVertically ? "Original on top, \(model.preset.title) below" : "Original on the left, \(model.preset.title) on the right"). Pinch to zoom in on both; double-tap to reset.")
+                    .multilineTextAlignment(.center)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.bottom)
         }
+        .navigationTitle("Preview")
+        .navigationBarTitleDisplayMode(.inline)
         .onAppear { model.encode() }
         .onChange(of: model.preset) { model.encode() }
         .onChange(of: model.previewURL) { _, url in load(url) }
