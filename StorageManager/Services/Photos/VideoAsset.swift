@@ -18,6 +18,10 @@ nonisolated struct VideoAsset: Identifiable, Hashable, Sendable {
     /// False when iCloud Photos "Optimize Storage" keeps only a preview on the phone.
     /// Moving such a video frees almost no space.
     let isLocallyAvailable: Bool
+    /// Slow-motion: Photos plays it slowed down from its own edit data, which a re-encoded copy would lose.
+    var isHighFrameRate = false
+    /// Cinematic mode: the depth and focus track can't be carried over to a re-encoded copy.
+    var isCinematic = false
 
     var location: CLLocation? {
         guard let latitude, let longitude else { return nil }

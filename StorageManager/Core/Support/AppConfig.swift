@@ -27,6 +27,7 @@ nonisolated enum AppConfig {
     /// CloudKit traps instead of throwing. Set `CLOUDKIT_ENABLED = NO` in Secrets.xcconfig for those.
     static var cloudKitEnabled: Bool { string("SMCloudKitEnabled").uppercased() != "NO" }
     static var moveTaskIdentifier: String { "\(bundleID).move" }
+    static var shrinkTaskIdentifier: String { "\(bundleID).shrink" }
     static var autoMoveTaskIdentifier: String { "\(bundleID).automove" }
     static let fileProviderDomainID = "library"
     static let websiteURL = URL(string: "https://mujassir.com/offload/")!

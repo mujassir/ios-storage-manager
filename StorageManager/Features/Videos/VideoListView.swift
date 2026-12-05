@@ -7,12 +7,15 @@ struct VideoListView: View {
     @Environment(LibraryScanner.self) private var scanner
     @Environment(SceneIndex.self) private var sceneIndex
     @Environment(TransferEngine.self) private var transfers
+    @Environment(VideoShrinkService.self) private var shrinker
     @AppStorage("videos.filter") private var filter: VideoFilter = .all
     @Query private var movedVideos: [MovedVideo]
 
     @State private var selection = Set<String>()
     @State private var showMoveSheet = false
     @State private var showProgress = false
+    @State private var showShrinkSheet = false
+    @State private var showShrinkProgress = false
     @State private var playing: VideoAsset?
     @State private var searchText = ""
 
@@ -20,6 +23,8 @@ struct VideoListView: View {
     private var hiddenIDs: Set<String> {
         var ids = Set(movedVideos.filter { $0.isVerified && !$0.originalAssetIdentifier.isEmpty }.map(\.originalAssetIdentifier))
         for job in transfers.jobs where !job.state.isFinished { ids.insert(job.id) }
+        // Videos being shrunk can't be moved or picked again until they're done.
+        ids.formUnion(shrinker.activeIDs)
         return ids
     }
     private var availableVideos: [VideoAsset] {
@@ -100,16 +105,40 @@ struct VideoListView: View {
             .task { if scanner.lastScan == nil { await scanner.scan() } }
             .safeAreaInset(edge: .bottom) {
                 if !selection.isEmpty {
-                    Button {
-                        showMoveSheet = true
-                    } label: {
-                        Label("Move \(selection.count) · \(ByteFormatting.string(selectedBytes))", systemImage: "icloud.and.arrow.up")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 6)
+                    HStack(spacing: 10) {
+                        Button {
+                            showMoveSheet = true
+                        } label: {
+                            Label("Move \(selection.count) · \(ByteFormatting.string(selectedBytes))", systemImage: "icloud.and.arrow.up")
+                                .font(.headline)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 6)
+                        }
+                        .buttonStyle(.glassProminent)
+                        .keyboardShortcut("m", modifiers: .command)
+                        // Shrink works without a cloud account: smaller HEVC copies stay in Photos.
+                        Button {
+                            showShrinkSheet = true
+                        } label: {
+                            Label("Shrink", systemImage: "arrow.down.right.and.arrow.up.left")
+                                .font(.headline)
+                                .padding(.vertical, 6)
+                        }
+                        .buttonStyle(.glass)
+                        .keyboardShortcut("r", modifiers: .command)
                     }
-                    .buttonStyle(.glassProminent)
-                    .keyboardShortcut("m", modifiers: .command)
+                    .padding()
+                } else if shrinker.hasActivity {
+                    Button {
+                        showShrinkProgress = true
+                    } label: {
+                        Label(shrinker.isRunning
+                              ? "Shrinking \(min(shrinker.finishedCount + 1, shrinker.jobs.count)) of \(shrinker.jobs.count)"
+                              : "Shrink finished", systemImage: "arrow.down.right.and.arrow.up.left")
+                            .font(.subheadline.weight(.semibold))
+                            .padding(.vertical, 4)
+                    }
+                    .buttonStyle(.glass)
                     .padding()
                 }
             }
@@ -121,6 +150,15 @@ struct VideoListView: View {
             }
             .sheet(isPresented: $showProgress) {
                 TransferProgressView()
+            }
+            .sheet(isPresented: $showShrinkSheet) {
+                ShrinkSheet(videos: selectedVideos) {
+                    selection.removeAll()
+                    showShrinkProgress = true
+                }
+            }
+            .sheet(isPresented: $showShrinkProgress) {
+                ShrinkProgressView()
             }
             .fullScreenCover(item: $playing) { video in
                 LocalVideoPlayerView(video: video)

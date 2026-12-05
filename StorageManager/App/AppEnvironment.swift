@@ -11,12 +11,14 @@ final class AppEnvironment {
     let insights = VideoInsightService()
     let search = LibrarySearchInterpreter()
     let background = ContinuedProcessingCoordinator()
+    let shrinkBackground = ContinuedProcessingCoordinator(identifier: AppConfig.shrinkTaskIdentifier)
     let bridge = ExtensionBridge()
     let network = NetworkMonitor()
     let scanner: LibraryScanner
     let sceneIndex: SceneIndex
     let transfers: TransferEngine
     let restores: RestoreService
+    let shrinker: VideoShrinkService
     let autoMove: AutoMoveService
     let appLock: AppLock
 
@@ -30,6 +32,7 @@ final class AppEnvironment {
             background: background, network: network, reviewPrompt: reviewPrompt
         )
         restores = RestoreService(photos: photos, accounts: accounts)
+        shrinker = VideoShrinkService(photos: photos, settings: settings, background: shrinkBackground)
         autoMove = AutoMoveService(photos: photos, transfers: transfers, container: container)
     }
 
