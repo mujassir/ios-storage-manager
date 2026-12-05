@@ -1,5 +1,6 @@
 import Testing
 import Foundation
+import CoreMedia
 @testable import StorageManager
 
 struct ShrinkCalibrationTests {
@@ -59,5 +60,19 @@ struct ShrinkCalibrationTests {
         calibration.record(preset: .smaller, outputWidth: 1920, outputHeight: 1080, estimatedBytes: 0, actualBytes: 10)
         calibration.record(preset: .smaller, outputWidth: 1920, outputHeight: 1080, estimatedBytes: 10, actualBytes: 0)
         #expect(calibration.isEmpty)
+    }
+}
+
+struct ShrinkPreviewSegmentTests {
+    @Test func takesFiveSecondsFromTheMiddle() {
+        let range = ShrinkPreviewSegment.range(durationSeconds: 60)
+        #expect(abs(range.start.seconds - 27.5) < 0.01)
+        #expect(abs(range.duration.seconds - 5) < 0.01)
+    }
+
+    @Test func shortVideoUsesAllOfIt() {
+        let range = ShrinkPreviewSegment.range(durationSeconds: 3)
+        #expect(range.start.seconds == 0)
+        #expect(abs(range.duration.seconds - 3) < 0.01)
     }
 }

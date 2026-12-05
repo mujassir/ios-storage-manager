@@ -11,6 +11,8 @@ struct ShrinkSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(VideoShrinkService.self) private var shrinker
     @Environment(ShrinkLabels.self) private var labels
+    @Environment(PhotoLibraryService.self) private var photos
+    @State private var previewing: VideoAsset?
     @AppStorage("shrink.preset") private var preset: ShrinkPreset = .highQuality
     @State private var deleteOriginals = true
     /// Shrink labels read from the selected videos' files: video ID → the preset that made the copy.
@@ -38,8 +40,19 @@ struct ShrinkSheet: View {
                         }
                         .accessibilityAddTraits(option == preset ? .isSelected : [])
                     }
+                    if let first = included.max(by: { (plan.estimates[$0.id]?.savedBytes ?? 0) < (plan.estimates[$1.id]?.savedBytes ?? 0) }) {
+                        Button {
+                            previewing = first
+                        } label: {
+                            Label("Preview a 5-Second Clip", systemImage: "eye")
+                        }
+                    }
                 } header: {
                     Text("Quality")
+                } footer: {
+                    if included.count > 1 {
+                        Text("Previews the video that saves the most. Touch and hold a video below to preview it instead.")
+                    }
                 }
 
                 Section {
@@ -53,6 +66,9 @@ struct ShrinkSheet: View {
                 Section {
                     ForEach(videos) { video in
                         videoRow(video, estimate: plan.estimates[video.id])
+                            .contextMenu {
+                                Button("Preview", systemImage: "eye") { previewing = video }
+                            }
                     }
                 } header: {
                     Text("\(videos.count) video\(videos.count == 1 ? "" : "s")")
@@ -68,6 +84,9 @@ struct ShrinkSheet: View {
                 }
             }
             .navigationTitle("Shrink Videos")
+            .fullScreenCover(item: $previewing) { video in
+                ShrinkPreviewView(video: video, preset: preset, photos: photos)
+            }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

@@ -50,9 +50,11 @@ final class VideoReencoder {
     }
 
     /// - Parameters:
+    ///   - segment: only this part, for a preview. The copy isn't checked against the original then, and
+    ///     a video that isn't worth shrinking is still encoded.
     ///   - shouldPause: polled while encoding; while it returns true the encoder waits (too hot, battery low).
     ///   - progress: 0...1, called on the main actor.
-    func reencode(source: URL, to destination: URL, preset: ShrinkPreset,
+    func reencode(source: URL, to destination: URL, preset: ShrinkPreset, segment: CMTimeRange? = nil,
                   shouldPause: @escaping @Sendable () -> Bool,
                   progress: @escaping @MainActor @Sendable (Double) -> Void) async throws -> Output {
         let asset = AVURLAsset(url: source)
@@ -64,7 +66,7 @@ final class VideoReencoder {
         let metadata = try await asset.load(.metadata)
         // A copy Shrink made earlier (on any device) carries its label.
         let copyPreset = await Self.shrinkLabel(in: metadata)
-        if let repeated = ShrinkMarker.repeatReason(copyPreset: copyPreset, requested: preset) {
+        if segment == nil, let repeated = ShrinkMarker.repeatReason(copyPreset: copyPreset, requested: preset) {
             throw ShrinkError.alreadyShrunk(repeated)
         }
         let durationSeconds = duration.seconds.isFinite ? duration.seconds : 0
@@ -76,7 +78,7 @@ final class VideoReencoder {
             width: Int(naturalSize.width.rounded()), height: Int(naturalSize.height.rounded()),
             frameRate: Double(frameRate), sourceVideoBitsPerSecond: dataRate > 0 ? Double(dataRate) : nil, isHDR: isHDR
         )
-        guard estimate.isWorthwhile else { throw ShrinkError.alreadyEfficient }
+        guard estimate.isWorthwhile || segment != nil else { throw ShrinkError.alreadyEfficient }
 
         try? FileManager.default.removeItem(at: destination)
         let reader: AVAssetReader
@@ -134,12 +136,14 @@ final class VideoReencoder {
             pumps.append(TrackPump(output: output, input: input, label: "audio\(index)"))
         }
 
+        if let segment { reader.timeRange = segment }
         guard reader.startReading() else { throw ShrinkError.readFailed(reader.error?.localizedDescription ?? "") }
         guard writer.startWriting() else {
             reader.cancelReading()
             throw ShrinkError.writeFailed(writer.error?.localizedDescription ?? "")
         }
-        writer.startSession(atSourceTime: .zero)
+        let startTime = segment?.start ?? .zero
+        writer.startSession(atSourceTime: startTime)
 
         let stop = StopFlag()
         let allPumps = pumps
@@ -148,9 +152,10 @@ final class VideoReencoder {
             stop.set()
             for pump in allPumps { pump.end() }
         }
-        let totalSeconds = max(durationSeconds, 0.001)
+        let totalSeconds = max(segment.map { $0.duration.seconds } ?? durationSeconds, 0.001)
+        let startSeconds = startTime.seconds
         let report: @Sendable (Double) -> Void = { seconds in
-            Task { @MainActor in progress(min(max(seconds / totalSeconds, 0), 1)) }
+            Task { @MainActor in progress(min(max((seconds - startSeconds) / totalSeconds, 0), 1)) }
         }
         await withTaskCancellationHandler {
             await withTaskGroup(of: Void.self) { group in
@@ -191,6 +196,10 @@ final class VideoReencoder {
         }
         progress(1)
 
+        if segment != nil {
+            let bytes = (try? FileHasher.fileSize(of: destination)) ?? 0
+            return Output(url: destination, bytes: bytes, durationSeconds: totalSeconds, estimate: estimate)
+        }
         let output = try await Self.verify(destination, sourceDuration: durationSeconds, sourceBytes: sourceBytes)
         return Output(url: destination, bytes: output.bytes, durationSeconds: output.duration, estimate: estimate)
     }
