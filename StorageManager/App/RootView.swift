@@ -10,6 +10,8 @@ enum AppTab: Hashable {
 enum DeepLink: Equatable {
     case storage, cleanup, library, clouds, settings
     case videos(VideoFilter?)
+    /// Opens the Shrink sheet with suggested videos selected.
+    case shrink(ShrinkCriteria)
 
     init?(url: URL) {
         guard url.scheme == AppConfig.urlScheme else { return nil }
@@ -22,13 +24,15 @@ enum DeepLink: Equatable {
         case "clouds": self = .clouds
         case "settings": self = .settings
         case "videos": self = .videos(filter)
+        case "shrink":
+            self = .shrink(ShrinkCriteria(queryItems: URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []))
         default: return nil
         }
     }
 
     var tab: AppTab {
         switch self {
-        case .storage, .cleanup: .storage
+        case .storage, .cleanup, .shrink: .storage
         case .library: .library
         case .clouds: .clouds
         case .settings: .settings
@@ -59,6 +63,7 @@ struct RootView: View {
     @State private var welcomeBackDismissed = false
     @State private var lockWindow = LockWindowPresenter()
     @State private var iCloudStatus: ICloudStatus = .checking
+    @State private var shrinkRouter = ShrinkRouter()
 
     private var accountsNeedingReconnect: [LinkedAccount] {
         linkedAccounts.filter { !accounts.isConnected($0) }
@@ -120,9 +125,14 @@ struct RootView: View {
         // Tab bar on iPhone, sidebar on iPad and Mac.
         .tabViewStyle(.sidebarAdaptable)
         .tabBarMinimizeBehavior(.onScrollDown)
+        .environment(shrinkRouter)
+        .onChange(of: shrinkRouter.pending) { _, pending in
+            if pending != nil { selectedTab = .storage }
+        }
         .onOpenURL { url in
             guard let link = DeepLink(url: url) else { return }
             if case .videos(let filter?) = link { videoFilter = filter }
+            if case .shrink(let criteria) = link { shrinkRouter.open(criteria) }
             selectedTab = link.tab
         }
         // Keep the Files app and widgets in step with the library.

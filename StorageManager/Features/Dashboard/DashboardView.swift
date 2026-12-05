@@ -10,6 +10,9 @@ struct DashboardView: View {
     @Environment(TransferEngine.self) private var transfers
     @Environment(AutoMoveService.self) private var autoMove
     @Environment(AutoShrinkService.self) private var autoShrink
+    @Environment(VideoShrinkService.self) private var shrinker
+    @Environment(ShrinkLabels.self) private var shrinkLabels
+    @Environment(ShrinkRouter.self) private var shrinkRouter
     @Environment(AppSettings.self) private var settings
     @Environment(\.modelContext) private var context
     @Query private var linkedAccounts: [LinkedAccount]
@@ -20,6 +23,10 @@ struct DashboardView: View {
     @State private var showProgress = false
     @State private var isFreeingShrunk = false
     @State private var shrunkFreedMessage: String?
+    /// Videos the Shrink sheet opens with (from the card, a link or Shortcuts).
+    @State private var shrinkSelection: ShrinkSelection?
+    @State private var showShrinkProgress = false
+    @State private var nothingToShrink = false
 
     /// Verified in the cloud but still on this phone (auto-move, or deletion wasn't confirmed).
     private var pendingCleanup: [MovedVideo] {
@@ -32,6 +39,70 @@ struct DashboardView: View {
         var hidden = Set(movedVideos.filter { $0.isVerified && !$0.originalAssetIdentifier.isEmpty }.map(\.originalAssetIdentifier))
         for job in transfers.jobs where !job.state.isFinished { hidden.insert(job.id) }
         return scanner.videos.filter { !hidden.contains($0.id) }
+    }
+
+    /// Videos the Shrink card suggests (on this iPhone, not shrunk copies, worth it), largest saving first.
+    private var shrinkSuggestion: ShrinkSuggestion {
+        suggestion(for: .card)
+    }
+
+    private func suggestion(for criteria: ShrinkCriteria) -> ShrinkSuggestion {
+        let excluded = shrinker.activeIDs.union(autoShrink.waiting.map(\.originalID))
+        return ShrinkSuggestion(videos: scanner.videos, criteria: criteria, copyPresets: shrinkLabels.presets, excluding: excluded)
+    }
+
+    /// Opens the Shrink sheet for a link or Shortcuts request, once the library and labels are read.
+    private func openShrink(_ criteria: ShrinkCriteria) async {
+        if scanner.lastScan == nil { await scanner.scan() }
+        if shrinker.isRunning {
+            showShrinkProgress = true
+            return
+        }
+        // Read the labels of the likely picks first, so copies aren't suggested again.
+        for video in suggestion(for: ShrinkCriteria(preset: criteria.preset, minimumSizeMB: criteria.minimumSizeMB,
+                                                    olderThanDays: criteria.olderThanDays)).videos {
+            await shrinkLabels.check(video)
+        }
+        let picks = suggestion(for: criteria)
+        if picks.videos.isEmpty {
+            nothingToShrink = true
+        } else {
+            shrinkSelection = ShrinkSelection(videos: picks.videos, preset: criteria.preset)
+        }
+    }
+
+    private var shrinkSuggestionCard: some View {
+        let suggestion = shrinkSuggestion
+        return Card {
+            Label("Shrink", systemImage: "arrow.down.right.and.arrow.up.left").font(.headline)
+            Text(suggestion.title)
+            Text("Smaller HEVC copies stay in Photos, made on this iPhone. No cloud account needed.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            Button {
+                shrinkSelection = ShrinkSelection(videos: suggestion.videos, preset: ShrinkCriteria.card.preset)
+            } label: {
+                Text("Review \(suggestion.videos.count) Video\(suggestion.videos.count == 1 ? "" : "s")").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.glass)
+        }
+    }
+
+    private var activeShrinkCard: some View {
+        Button {
+            showShrinkProgress = true
+        } label: {
+            Card {
+                Label(shrinker.pauseReason?.message ?? "Shrinking \(min(shrinker.finishedCount + 1, shrinker.jobs.count)) of \(shrinker.jobs.count)",
+                      systemImage: shrinker.pauseReason?.systemImage ?? "arrow.down.right.and.arrow.up.left")
+                    .font(.headline)
+                ProgressView(value: shrinker.fractionCompleted)
+                Text("Saved \(ByteFormatting.string(shrinker.savedBytesSoFar)) so far")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .buttonStyle(.plain)
     }
 
     /// Copies Overnight Shrink saved whose originals are still on this iPhone.
@@ -59,6 +130,11 @@ struct DashboardView: View {
                     if !pendingCleanup.isEmpty || freedMessage != nil {
                         cleanupCard
                     }
+                    if shrinker.isRunning {
+                        activeShrinkCard
+                    } else if shrinkSuggestion.isWorthACard {
+                        shrinkSuggestionCard
+                    }
                     if !overnightShrinks.isEmpty || shrunkFreedMessage != nil {
                         overnightShrinkCard
                     }
@@ -76,6 +152,20 @@ struct DashboardView: View {
             .refreshable { await refresh() }
             .task { if scanner.lastScan == nil { await refresh() } }
             .sheet(isPresented: $showProgress) { TransferProgressView() }
+            .sheet(item: $shrinkSelection) { selection in
+                ShrinkSheet(videos: selection.videos, initialPreset: selection.preset) { showShrinkProgress = true }
+            }
+            .sheet(isPresented: $showShrinkProgress) { ShrinkProgressView() }
+            .alert("Nothing to shrink", isPresented: $nothingToShrink) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("No videos on this iPhone would get much smaller. Shrunk copies, slow-motion, Cinematic and iCloud-only videos are left out.")
+            }
+            .onChange(of: shrinkRouter.pending, initial: true) { _, criteria in
+                guard let criteria else { return }
+                shrinkRouter.pending = nil
+                Task { await openShrink(criteria) }
+            }
         }
     }
 
@@ -350,4 +440,11 @@ struct Card<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(.background.secondary, in: .rect(cornerRadius: 20))
     }
+}
+
+/// Videos to open the Shrink sheet with.
+struct ShrinkSelection: Identifiable {
+    let id = UUID()
+    let videos: [VideoAsset]
+    let preset: ShrinkPreset
 }

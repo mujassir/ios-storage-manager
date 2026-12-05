@@ -13,6 +13,7 @@ struct AccountsView: View {
     @State private var errorMessage: String?
     @State private var accountToDisconnect: LinkedAccount?
     @State private var removeError: String?
+    @Environment(ShrinkRouter.self) private var shrinkRouter
     @State private var showsAddOptions = false
 
     /// With no account yet there's nothing else on this screen, so the options are always shown.
@@ -52,6 +53,27 @@ struct AccountsView: View {
                         Text("Your Cloud Accounts")
                     } footer: {
                         Text("\(ByteFormatting.string(totalFree)) free in total. Sign-in tokens stay on this iPhone only; they are never synced or sent to us.")
+                    }
+                }
+
+                if linkedAccounts.isEmpty {
+                    Section {
+                        Button {
+                            shrinkRouter.open()
+                        } label: {
+                            Label {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("No cloud? Shrink instead")
+                                        .font(.body.weight(.medium))
+                                        .foregroundStyle(Color.primary)
+                                    Text("Make smaller copies of large videos on this iPhone and keep them in Photos.")
+                                        .font(.caption)
+                                        .foregroundStyle(Color.secondary)
+                                }
+                            } icon: {
+                                Image(systemName: "arrow.down.right.and.arrow.up.left")
+                            }
+                        }
                     }
                 }
 

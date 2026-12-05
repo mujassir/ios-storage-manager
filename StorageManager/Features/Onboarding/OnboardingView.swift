@@ -20,6 +20,8 @@ struct OnboardingView: View {
              text: "Videos go straight from your iPhone to your own cloud accounts. They never pass through our servers, and we can't see them."),
         Page(symbol: "play.rectangle.on.rectangle.fill", title: "Still yours to watch",
              text: "Browse moved videos in a familiar timeline, stream them anytime, and restore any video back to Photos with its original date."),
+        Page(symbol: "arrow.down.right.and.arrow.up.left", title: "No cloud? Shrink instead",
+             text: "Make smaller copies of large videos right on your iPhone and keep them in Photos. Date, place and albums stay the same."),
     ]
 
     var body: some View {

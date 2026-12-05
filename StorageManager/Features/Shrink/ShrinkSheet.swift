@@ -4,6 +4,8 @@ import SwiftUI
 /// Works with no cloud account.
 struct ShrinkSheet: View {
     let videos: [VideoAsset]
+    /// Chosen by a link or Shortcuts action; otherwise the last preset used.
+    var initialPreset: ShrinkPreset? = nil
     let onStart: () -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -82,6 +84,7 @@ struct ShrinkSheet: View {
             }
             // Finds copies made by an earlier shrink (on any device) from the label in their files.
             .task {
+                if let initialPreset { preset = initialPreset }
                 var found: [String: ShrinkPreset] = [:]
                 for video in videos {
                     if let copyPreset = await labels.check(video) { found[video.id] = copyPreset }
