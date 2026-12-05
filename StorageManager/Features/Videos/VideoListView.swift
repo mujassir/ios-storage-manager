@@ -10,6 +10,7 @@ struct VideoListView: View {
     @Environment(VideoShrinkService.self) private var shrinker
     @Environment(ShrinkLabels.self) private var shrinkLabels
     @AppStorage("videos.filter") private var filter: VideoFilter = .all
+    @AppStorage("videos.sort") private var sort: VideoSort = .largest
     @Query private var movedVideos: [MovedVideo]
 
     @State private var selection = Set<String>()
@@ -34,7 +35,7 @@ struct VideoListView: View {
     }
     private var visibleVideos: [VideoAsset] {
         let shrunkIDs = shrinkLabels.shrunkIDs
-        return availableVideos.filter { filter.matches($0, shrunkIDs: shrunkIDs) && matchesSearch($0) }
+        return sort.sorted(availableVideos.filter { filter.matches($0, shrunkIDs: shrunkIDs) && matchesSearch($0) })
     }
 
     /// Every word must appear in the video's date ("November 2026", "Nov 12"), file name, kind,
@@ -119,6 +120,20 @@ struct VideoListView: View {
                 }
             }
             .navigationTitle("Phone Videos")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Picker("Sort", selection: $sort) {
+                            ForEach(VideoSort.allCases) { option in
+                                Label(option.title, systemImage: option.systemImage).tag(option)
+                            }
+                        }
+                    } label: {
+                        Label("Sort", systemImage: "arrow.up.arrow.down")
+                    }
+                    .accessibilityValue(sort.title)
+                }
+            }
             .searchable(text: $searchText, prompt: "Search “beach”, “dog” or a date")
             .refreshable { await scanner.scan() }
             .task { if scanner.lastScan == nil { await scanner.scan() } }

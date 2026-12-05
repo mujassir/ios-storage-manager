@@ -35,6 +35,52 @@ nonisolated struct VideoAsset: Identifiable, Hashable, Sendable {
 }
 
 /// Quick filters on the Videos screen.
+/// The order of the Videos list.
+nonisolated enum VideoSort: String, CaseIterable, Identifiable, Sendable {
+    case largest, smallest, newest, oldest, longest
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .largest: "Largest First"
+        case .smallest: "Smallest First"
+        case .newest: "Newest First"
+        case .oldest: "Oldest First"
+        case .longest: "Longest First"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .largest: "arrow.down.circle"
+        case .smallest: "arrow.up.circle"
+        case .newest: "calendar.badge.clock"
+        case .oldest: "calendar"
+        case .longest: "timer"
+        }
+    }
+
+    /// Sorted, with size as the tie-breaker (and videos without a date last when sorting by date).
+    func sorted(_ videos: [VideoAsset]) -> [VideoAsset] {
+        videos.sorted { a, b in
+            switch self {
+            case .largest: return a.sizeBytes > b.sizeBytes
+            case .smallest: return a.sizeBytes < b.sizeBytes
+            case .longest:
+                return a.durationSeconds != b.durationSeconds ? a.durationSeconds > b.durationSeconds : a.sizeBytes > b.sizeBytes
+            case .newest, .oldest:
+                switch (a.creationDate, b.creationDate) {
+                case let (x?, y?) where x != y: return self == .newest ? x > y : x < y
+                case (nil, _?): return false
+                case (_?, nil): return true
+                default: return a.sizeBytes > b.sizeBytes
+                }
+            }
+        }
+    }
+}
+
 nonisolated enum VideoFilter: String, CaseIterable, Identifiable, Sendable {
     case all, large, old, screenRecordings, onPhoneOnly
     /// Copies made by Shrink (from the label in their files; see `ShrinkLabels`).
