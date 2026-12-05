@@ -79,7 +79,11 @@ struct LibraryView: View {
                     }
                 } header: {
                     if !videos.isEmpty {
-                        Text("In the Cloud · \(filtered.count) video\(filtered.count == 1 ? "" : "s") · \(ByteFormatting.string(filtered.reduce(0) { $0 + $1.sizeBytes }))")
+                        HStack(spacing: 12) {
+                            Text("In the Cloud · \(filtered.count) video\(filtered.count == 1 ? "" : "s") · \(ByteFormatting.string(filtered.reduce(0) { $0 + $1.sizeBytes }))")
+                            Spacer()
+                            cloudFilterMenu
+                        }
                     }
                 }
             }
@@ -119,18 +123,25 @@ struct LibraryView: View {
                 Button("Move Progress", systemImage: "arrow.up.circle") { showProgress = true }
             }
         }
-        ToolbarItem(placement: .topBarTrailing) {
-            Menu {
-                Picker("Cloud", selection: $providerFilter) {
-                    Text("All Clouds").tag(ProviderKind?.none)
-                    ForEach(ProviderKind.allCases) { kind in
-                        Label(kind.displayName, systemImage: kind.symbolName).tag(ProviderKind?.some(kind))
-                    }
+    }
+
+    /// Shows one cloud's videos or all of them; sits at the end of the list's header row.
+    private var cloudFilterMenu: some View {
+        Menu {
+            Picker("Cloud", selection: $providerFilter) {
+                Text("All Clouds").tag(ProviderKind?.none)
+                ForEach(ProviderKind.allCases) { kind in
+                    Label(kind.displayName, systemImage: kind.symbolName).tag(ProviderKind?.some(kind))
                 }
-            } label: {
-                Image(systemName: providerFilter == nil ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
             }
+        } label: {
+            Image(systemName: providerFilter == nil ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+                .font(.body.weight(.medium))
+                .frame(minWidth: 32, minHeight: 32)
+                .contentShape(.rect)
         }
+        .accessibilityLabel("Cloud")
+        .accessibilityValue(providerFilter?.displayName ?? "All Clouds")
     }
 
     private var aiCriteriaSummary: some View {
