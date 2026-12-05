@@ -10,13 +10,15 @@ enum WhatsNew {
         var id: String { title }
     }
 
-    static let edition = 2
+    static let edition = 3
 
     static let features: [Feature] = [
-        Feature(symbol: "cloud", title: "Offload to pCloud",
-                text: "Connect a pCloud account in Accounts and move videos there, alongside Google Drive, OneDrive and Dropbox."),
-        Feature(symbol: "faceid", title: "Lock Offload with Face ID",
-                text: "Keep your videos and cloud accounts private. Turn it on in Settings › Security."),
+        Feature(symbol: "arrow.down.right.and.arrow.up.left", title: "Shrink large videos",
+                text: "Make smaller copies of big videos right on your iPhone, no cloud account needed. Preview the quality first, and keep the full-quality original in your cloud if you like."),
+        Feature(symbol: "moon.stars", title: "Shrink overnight",
+                text: "Turn on Overnight Shrink in Settings and Offload shrinks matching videos while your iPhone charges. Free the space with one tap in the morning."),
+        Feature(symbol: "square.on.square", title: "Shortcuts and tidy-ups",
+                text: "Ask Siri to shrink your large videos, and find originals kept next to their smaller copies on the Storage tab."),
     ]
 }
 
