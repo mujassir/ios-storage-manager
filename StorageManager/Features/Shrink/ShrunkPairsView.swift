@@ -43,7 +43,7 @@ struct ShrunkPairsView: View {
             } header: {
                 Text("Original and its smaller copies")
             } footer: {
-                Text("Each original has the same date, length and place as a smaller copy Offload made. When there's more than one copy, the High Quality one is kept; touch and hold to keep another. Deleted videos stay in Recently Deleted for 30 days.")
+                Text("Each original has the same date, length and place as a smaller copy Offload made. When there's more than one copy, the High Quality one is kept; tap another copy to keep it instead. Deleted videos stay in Recently Deleted for 30 days.")
             }
         }
         .navigationTitle("Originals with Copies")
@@ -53,7 +53,7 @@ struct ShrunkPairsView: View {
                     Task { await deleteOriginals(selectedPairs) }
                 } label: {
                     HStack {
-                        Text("Delete \(selectedPairs.count) Original\(selectedPairs.count == 1 ? "" : "s") (Free \(ByteFormatting.string(selectedBytes)))")
+                        Text(deleteButtonTitle)
                         if isDeleting { ProgressView() }
                     }
                     .frame(maxWidth: .infinity)
@@ -73,6 +73,15 @@ struct ShrunkPairsView: View {
         }
     }
 
+    /// "Delete 2 Originals (Free 1.2 GB)", or "Delete 1 Original + 1 Copy (Free 108 MB)" when extra copies go too.
+    private var deleteButtonTitle: String {
+        let originals = selectedPairs.count
+        let extras = selectedPairs.reduce(0) { $0 + $1.extraCopies(keeping: keptID(for: $1)).count }
+        var title = "Delete \(originals) Original\(originals == 1 ? "" : "s")"
+        if extras > 0 { title += " + \(extras) Cop\(extras == 1 ? "y" : "ies")" }
+        return title + " (Free \(ByteFormatting.string(selectedBytes)))"
+    }
+
     private var copiesDialogTitle: String {
         (copiesToDelete?.copies.count ?? 1) == 1 ? "Delete the smaller copy?" : "Delete the smaller copies?"
     }
@@ -81,42 +90,51 @@ struct ShrunkPairsView: View {
         Binding(get: { copiesToDelete != nil }, set: { if !$0 { copiesToDelete = nil } })
     }
 
+    /// The original, then every copy made from it, each with its size and whether it's kept or deleted.
+    /// Tapping the original's line selects the row; tapping a copy (when there's more than one) keeps it.
     private func row(_ pair: ShrunkPair) -> some View {
         let keptID = keptID(for: pair)
-        let keptCopy = pair.copies.first { $0.id == keptID } ?? pair.defaultKept
-        let extras = pair.extraCopies(keeping: keptID)
-        return Button {
-            if selected.contains(pair.id) { selected.remove(pair.id) } else { selected.insert(pair.id) }
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: selected.contains(pair.id) ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundStyle(selected.contains(pair.id) ? Color.accentColor : Color.secondary)
-                AssetThumbnail(identifier: pair.original.id, side: 44)
-                Image(systemName: "arrow.right").font(.caption).foregroundStyle(.secondary)
-                AssetThumbnail(identifier: keptCopy.id, side: 44)
-                    .overlay(alignment: .topTrailing) { ShrunkDot().padding(3) }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(pair.original.creationDate?.formatted(date: .abbreviated, time: .shortened) ?? pair.original.filename)
-                        .foregroundStyle(Color.primary)
-                        .lineLimit(1)
-                    Text("\(ByteFormatting.string(pair.original.sizeBytes)) → \(ByteFormatting.string(keptCopy.video.sizeBytes)) · keeps \(keptCopy.preset.title)")
+        let isSelected = selected.contains(pair.id)
+        return VStack(alignment: .leading, spacing: 10) {
+            Button {
+                if isSelected { selected.remove(pair.id) } else { selected.insert(pair.id) }
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                        .font(.title3)
+                        .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
+                    AssetThumbnail(identifier: pair.original.id, side: 44)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(pair.original.creationDate?.formatted(date: .abbreviated, time: .shortened) ?? pair.original.filename)
+                            .foregroundStyle(Color.primary)
+                            .lineLimit(1)
+                        HStack(spacing: 6) {
+                            Text("Original · \(ByteFormatting.string(pair.original.sizeBytes))")
+                                .monospacedDigit()
+                            fate(kept: !isSelected)
+                        }
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                    if !extras.isEmpty {
-                        Text("Also deletes the \(extras.map { "\($0.preset.title) copy (\(ByteFormatting.string($0.video.sizeBytes)))" }.formatted(.list(type: .and)))")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
                     }
-                    Text("Free \(ByteFormatting.string(pair.savedBytes(keeping: keptID)))")
-                        .font(.caption)
-                        .foregroundStyle(.green)
+                    Spacer(minLength: 0)
                 }
-                Spacer(minLength: 0)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+
+            ForEach(pair.copies) { copy in
+                copyLine(copy, in: pair, isKept: !isSelected || copy.id == keptID)
+            }
+
+            if isSelected {
+                Text("Free \(ByteFormatting.string(pair.savedBytes(keeping: keptID)))")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.green)
+                    .padding(.leading, 36)
             }
         }
-        .accessibilityAddTraits(selected.contains(pair.id) ? .isSelected : [])
+        .padding(.vertical, 4)
         .contextMenu {
             if pair.copies.count > 1 {
                 Picker("Copy to Keep", selection: Binding(get: { keptID }, set: { kept[pair.id] = $0 })) {
@@ -128,6 +146,51 @@ struct ShrunkPairsView: View {
             Button(pair.copies.count == 1 ? "Delete the Copy Instead" : "Delete the Copies Instead",
                    systemImage: "trash", role: .destructive) { copiesToDelete = pair }
         }
+    }
+
+    /// One copy under its original: thumbnail, quality and size. With several copies, tapping one keeps it.
+    private func copyLine(_ copy: ShrunkPair.Copy, in pair: ShrunkPair, isKept: Bool) -> some View {
+        Button {
+            kept[pair.id] = copy.id
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "arrow.turn.down.right")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(width: 24)
+                AssetThumbnail(identifier: copy.id, side: 36)
+                    .overlay(alignment: .topTrailing) { ShrunkDot().padding(2) }
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("\(copy.preset.title) copy")
+                        .font(.subheadline)
+                        .foregroundStyle(Color.primary)
+                        .lineLimit(1)
+                    Text(ByteFormatting.string(copy.video.sizeBytes))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+                Spacer(minLength: 8)
+                fate(kept: isKept)
+                    .font(.caption)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .disabled(pair.copies.count < 2 || !selected.contains(pair.id))
+        .accessibilityLabel("\(copy.preset.title) copy, \(ByteFormatting.string(copy.video.sizeBytes))")
+        .accessibilityValue(isKept ? "Kept" : "Deleted")
+        .accessibilityHint(pair.copies.count > 1 ? "Keeps this copy and deletes the others" : "")
+    }
+
+    /// "Keep" or "Delete", for the original and each copy.
+    private func fate(kept: Bool) -> some View {
+        Text(kept ? "Keep" : "Delete")
+            .fontWeight(.semibold)
+            .foregroundStyle(kept ? Color.green : Color.red)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 1)
+            .background((kept ? Color.green : Color.red).opacity(0.12), in: .capsule)
     }
 
     private func deleteOriginals(_ chosen: [ShrunkPair]) async {

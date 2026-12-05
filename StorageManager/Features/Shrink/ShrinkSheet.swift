@@ -22,7 +22,8 @@ struct ShrinkSheet: View {
     @State private var uploadOriginals = false
     @State private var previewing: VideoAsset?
     @AppStorage("shrink.preset") private var preset: ShrinkPreset = .highQuality
-    @State private var deleteOriginals = true
+    /// Off until the user turns it on; then remembered for next time.
+    @AppStorage("shrink.deleteOriginals") private var deleteOriginals = false
     /// Shrink labels read from the selected videos' files: video ID → the preset that made the copy.
     @State private var copyPresets: [String: ShrinkPreset] = [:]
     @State private var isCheckingLabels = true
