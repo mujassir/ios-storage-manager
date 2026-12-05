@@ -80,7 +80,7 @@ struct LibraryView: View {
                 } header: {
                     if !videos.isEmpty {
                         HStack(spacing: 12) {
-                            Text("In the Cloud · \(filtered.count) video\(filtered.count == 1 ? "" : "s") · \(ByteFormatting.string(filtered.reduce(0) { $0 + $1.sizeBytes }))")
+                            Text("\(filtered.count) video\(filtered.count == 1 ? "" : "s") · \(ByteFormatting.string(filtered.reduce(0) { $0 + $1.sizeBytes }))")
                             Spacer()
                             cloudFilterMenu
                         }
