@@ -120,20 +120,6 @@ struct VideoListView: View {
                 }
             }
             .navigationTitle("Phone Videos")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Picker("Sort", selection: $sort) {
-                            ForEach(VideoSort.allCases) { option in
-                                Label(option.title, systemImage: option.systemImage).tag(option)
-                            }
-                        }
-                    } label: {
-                        Label("Sort", systemImage: "arrow.up.arrow.down")
-                    }
-                    .accessibilityValue(sort.title)
-                }
-            }
             .searchable(text: $searchText, prompt: "Search “beach”, “dog” or a date")
             .refreshable { await scanner.scan() }
             .task { if scanner.lastScan == nil { await scanner.scan() } }
@@ -211,32 +197,50 @@ struct VideoListView: View {
         visibleVideos.contains { selection.contains($0.id) }
     }
 
-    /// "37 videos · 4.43 GB" with a checkbox that selects or deselects every video in the current filter.
+    /// "37 videos · 4.43 GB" with a checkbox that selects or deselects every video in the current filter,
+    /// and the sort menu at the end.
     private var selectAllHeader: some View {
-        Button {
-            if allVisibleSelected {
-                selection.subtract(visibleVideos.map(\.id))
-            } else {
-                selection.formUnion(visibleVideos.map(\.id))
+        HStack(spacing: 12) {
+            Button {
+                if allVisibleSelected {
+                    selection.subtract(visibleVideos.map(\.id))
+                } else {
+                    selection.formUnion(visibleVideos.map(\.id))
+                }
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: allVisibleSelected ? "checkmark.circle.fill"
+                          : someVisibleSelected ? "minus.circle.fill" : "circle")
+                        .font(.title3)
+                        .foregroundStyle(someVisibleSelected ? Color.accentColor : Color.secondary)
+                    Text("\(visibleVideos.count) videos · \(ByteFormatting.string(visibleVideos.reduce(0) { $0 + $1.sizeBytes }))")
+                        .foregroundStyle(Color.secondary)
+                    Spacer()
+                }
+                .contentShape(.rect)
             }
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: allVisibleSelected ? "checkmark.circle.fill"
-                      : someVisibleSelected ? "minus.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundStyle(someVisibleSelected ? Color.accentColor : Color.secondary)
-                Text("\(visibleVideos.count) videos · \(ByteFormatting.string(visibleVideos.reduce(0) { $0 + $1.sizeBytes }))")
-                    .foregroundStyle(Color.secondary)
-                Spacer()
+            .buttonStyle(.plain)
+            .disabled(visibleVideos.isEmpty)
+            .keyboardShortcut("a", modifiers: .command)
+            .accessibilityLabel(allVisibleSelected ? "Deselect all" : "Select all")
+            .accessibilityValue("\(visibleVideos.count) videos")
+
+            Menu {
+                Picker("Sort", selection: $sort) {
+                    ForEach(VideoSort.allCases) { option in
+                        Label(option.title, systemImage: option.systemImage).tag(option)
+                    }
+                }
+            } label: {
+                Image(systemName: "arrow.up.arrow.down")
+                    .font(.body.weight(.medium))
+                    .frame(minWidth: 32, minHeight: 32)
+                    .contentShape(.rect)
             }
-            .contentShape(.rect)
+            .accessibilityLabel("Sort")
+            .accessibilityValue(sort.title)
         }
-        .buttonStyle(.plain)
         .textCase(nil)
-        .disabled(visibleVideos.isEmpty)
-        .keyboardShortcut("a", modifiers: .command)
-        .accessibilityLabel(allVisibleSelected ? "Deselect all" : "Select all")
-        .accessibilityValue("\(visibleVideos.count) videos")
     }
 
     private var allVisibleSelected: Bool {
