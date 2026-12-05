@@ -14,7 +14,7 @@ extension ShrinkPreset: AppEnum {
 struct ShrinkVideosIntent: AppIntent {
     static let title: LocalizedStringResource = "Shrink Videos"
     static let description = IntentDescription(
-        "Opens Offload with large videos on this iPhone selected for shrinking, largest saving first.",
+        "Opens Offload with your large videos selected for shrinking, largest saving first.",
         categoryName: "Shrink"
     )
 
@@ -49,7 +49,7 @@ struct ShrinkVideosIntent: AppIntent {
 struct EstimateShrinkSavingIntent: AppIntent {
     static let title: LocalizedStringResource = "Estimate Shrink Saving"
     static let description = IntentDescription(
-        "Returns how many bytes shrinking large videos on this iPhone would save, picked the same way as Shrink Videos.",
+        "Returns how many bytes shrinking your large videos would save, picked the same way as Shrink Videos.",
         categoryName: "Shrink"
     )
 
@@ -86,7 +86,7 @@ struct EstimateShrinkSavingIntent: AppIntent {
         }
         let suggestion = ShrinkSuggestion(videos: videos, criteria: criteria, copyPresets: copyPresets)
         let dialog: IntentDialog = suggestion.videos.isEmpty
-            ? "No videos on this iPhone would get much smaller."
+            ? "None of your videos would get much smaller."
             : "Shrinking \(suggestion.videos.count) videos would save about \(ByteFormatting.string(suggestion.savedBytes))."
         return .result(value: Int(suggestion.savedBytes), dialog: dialog)
     }
