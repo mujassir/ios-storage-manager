@@ -105,6 +105,29 @@ struct DashboardView: View {
         .buttonStyle(.plain)
     }
 
+    /// Originals kept next to a shrunk copy (the overnight ones have their own card).
+    private var shrunkPairs: [ShrunkPair] {
+        let waiting = Set(autoShrink.waiting.map(\.originalID))
+        return ShrunkPairFinder.pairs(in: scanner.videos, copyPresets: shrinkLabels.presets)
+            .filter { !waiting.contains($0.original.id) && !shrinker.activeIDs.contains($0.original.id) }
+    }
+
+    private var shrunkPairsCard: some View {
+        let pairs = shrunkPairs
+        let bytes = pairs.reduce(0) { $0 + $1.savedBytes }
+        return Card {
+            Label("Originals with smaller copies", systemImage: "square.on.square").font(.headline)
+            Text("\(pairs.count) video\(pairs.count == 1 ? " has" : "s have") a shrunk copy in Photos. Delete the original\(pairs.count == 1 ? "" : "s") to free \(ByteFormatting.string(bytes)).")
+                .foregroundStyle(.secondary)
+            NavigationLink {
+                ShrunkPairsView(pairs: shrunkPairs) { await scanner.scan() }
+            } label: {
+                Text("Review").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.glass)
+        }
+    }
+
     /// Copies Overnight Shrink saved whose originals are still on this iPhone.
     private var overnightShrinks: [OvernightShrink] {
         autoShrink.waitingOriginals(in: scanner.videos)
@@ -137,6 +160,9 @@ struct DashboardView: View {
                     }
                     if !overnightShrinks.isEmpty || shrunkFreedMessage != nil {
                         overnightShrinkCard
+                    }
+                    if !shrunkPairs.isEmpty {
+                        shrunkPairsCard
                     }
                     if !autoMovePlan.isEmpty {
                         autoMoveCard
