@@ -112,12 +112,24 @@ struct DashboardView: View {
             .filter { !waiting.contains($0.original.id) && !shrinker.activeIDs.contains($0.original.id) }
     }
 
+    /// "2 videos have a shrunk copy in Photos. Delete the originals to free 1.2 GB." When some have more
+    /// than one copy, the extra copies are counted (and deleted) too.
+    private func shrunkPairsSummary(_ pairs: [ShrunkPair], bytes: Int64) -> String {
+        let extras = pairs.reduce(0) { $0 + $1.copies.count - 1 }
+        let videos = "\(pairs.count) video\(pairs.count == 1 ? " has" : "s have")"
+        let originals = "the original\(pairs.count == 1 ? "" : "s")"
+        if extras == 0 {
+            return "\(videos) a shrunk copy in Photos. Delete \(originals) to free \(ByteFormatting.string(bytes))."
+        }
+        return "\(videos) shrunk copies in Photos. Delete \(originals) and \(extras) extra cop\(extras == 1 ? "y" : "ies") to free \(ByteFormatting.string(bytes))."
+    }
+
     private var shrunkPairsCard: some View {
         let pairs = shrunkPairs
         let bytes = pairs.reduce(0) { $0 + $1.savedBytes }
         return Card {
             Label("Originals with smaller copies", systemImage: "square.on.square").font(.headline)
-            Text("\(pairs.count) video\(pairs.count == 1 ? " has" : "s have") a shrunk copy in Photos. Delete the original\(pairs.count == 1 ? "" : "s") to free \(ByteFormatting.string(bytes)).")
+            Text(shrunkPairsSummary(pairs, bytes: bytes))
                 .foregroundStyle(.secondary)
             NavigationLink {
                 ShrunkPairsView(pairs: shrunkPairs) { await scanner.scan() }

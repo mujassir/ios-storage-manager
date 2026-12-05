@@ -1,14 +1,41 @@
 import Foundation
 import CoreLocation
 
-/// A shrunk copy and the original it was made from, both still in Photos.
+/// An original still in Photos with the shrunk copies made from it: usually one, but there can be more,
+/// for example a High Quality and a Smaller copy of the same video.
 nonisolated struct ShrunkPair: Identifiable, Equatable, Sendable {
-    let copy: VideoAsset
+    struct Copy: Identifiable, Equatable, Sendable {
+        let video: VideoAsset
+        let preset: ShrinkPreset
+        var id: String { video.id }
+    }
+
     let original: VideoAsset
-    let preset: ShrinkPreset
+    /// Best quality first (High Quality before Smaller, then bigger before smaller), so the first is the
+    /// copy kept by default.
+    let copies: [Copy]
     var id: String { original.id }
-    /// What deleting the original frees.
-    var savedBytes: Int64 { max(0, original.sizeBytes - copy.sizeBytes) }
+
+    /// The copy kept unless the user picks another.
+    var defaultKept: Copy { copies[0] }
+
+    /// The copies deleted along with the original when `keptID` is kept.
+    func extraCopies(keeping keptID: String) -> [Copy] {
+        copies.filter { $0.id != keptID }
+    }
+
+    /// What's deleted to keep only `keptID`: the original and any other copies.
+    func idsToDelete(keeping keptID: String) -> [String] {
+        [original.id] + extraCopies(keeping: keptID).map(\.id)
+    }
+
+    /// What keeping only `keptID` frees.
+    func savedBytes(keeping keptID: String) -> Int64 {
+        original.sizeBytes + extraCopies(keeping: keptID).reduce(0) { $0 + $1.video.sizeBytes }
+    }
+
+    /// What keeping only the default copy frees.
+    var savedBytes: Int64 { savedBytes(keeping: defaultKept.id) }
 }
 
 /// Finds originals kept next to their shrunk copies. The label is only on the copy, so the original is
@@ -24,19 +51,27 @@ nonisolated enum ShrunkPairFinder {
     static func pairs(in videos: [VideoAsset], copyPresets: [String: ShrinkPreset]) -> [ShrunkPair] {
         let copies = videos.filter { copyPresets[$0.id] != nil && $0.creationDate != nil }
         let candidates = videos.filter { copyPresets[$0.id] == nil && $0.creationDate != nil }
-        var used = Set<String>()
-        var pairs: [ShrunkPair] = []
-        // Biggest copies first, so each original goes to its most likely copy.
-        for copy in copies.sorted(by: { $0.sizeBytes > $1.sizeBytes }) {
-            guard let preset = copyPresets[copy.id] else { continue }
-            let match = candidates
-                .filter { !used.contains($0.id) && isOriginal($0, of: copy) }
-                .min { abs($0.durationSeconds - copy.durationSeconds) < abs($1.durationSeconds - copy.durationSeconds) }
-            guard let match else { continue }
-            used.insert(match.id)
-            pairs.append(ShrunkPair(copy: copy, original: match, preset: preset))
+        // Each copy goes to its closest original; an original can have several copies.
+        var copiesByOriginal: [String: [ShrunkPair.Copy]] = [:]
+        for copy in copies {
+            guard let preset = copyPresets[copy.id],
+                  let match = candidates
+                    .filter({ isOriginal($0, of: copy) })
+                    .min(by: { abs($0.durationSeconds - copy.durationSeconds) < abs($1.durationSeconds - copy.durationSeconds) })
+            else { continue }
+            copiesByOriginal[match.id, default: []].append(ShrunkPair.Copy(video: copy, preset: preset))
         }
-        return pairs.sorted { $0.savedBytes > $1.savedBytes }
+        let originals = Dictionary(candidates.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return copiesByOriginal.compactMap { originalID, copies in
+            originals[originalID].map { ShrunkPair(original: $0, copies: copies.sorted(by: betterFirst)) }
+        }
+        .sorted { $0.savedBytes > $1.savedBytes }
+    }
+
+    /// High Quality before Smaller; within a preset, the bigger (more detailed) copy first.
+    private static func betterFirst(_ a: ShrunkPair.Copy, _ b: ShrunkPair.Copy) -> Bool {
+        if a.preset != b.preset { return a.preset == .highQuality }
+        return a.video.sizeBytes != b.video.sizeBytes ? a.video.sizeBytes > b.video.sizeBytes : a.id < b.id
     }
 
     static func isOriginal(_ original: VideoAsset, of copy: VideoAsset) -> Bool {

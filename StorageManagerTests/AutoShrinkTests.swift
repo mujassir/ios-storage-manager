@@ -49,7 +49,8 @@ struct AutoShrinkRuleTests {
     @Test func planSkipsCopiesWaitingAndEfficientVideos() {
         let big = video(id: "big", sizeMB: 3_000)
         let medium = video(id: "medium", sizeMB: 1_500)
-        let copy = video(id: "copy")
+        // A copy of some other video (a different length), so it isn't taken for a copy of these.
+        let copy = video(id: "copy", seconds: 300)
         let waiting = video(id: "waiting")
         // 1 GB over 20 minutes is already below High Quality's 4K rate.
         let efficient = video(id: "efficient", sizeMB: 1_000, seconds: 1_200)
@@ -82,5 +83,24 @@ struct AutoShrinkRuleTests {
         saved.minimumSizeMB = 1024
         let data = try JSONEncoder().encode(saved)
         #expect(try JSONDecoder().decode(AutoShrinkRule.self, from: data) == saved)
+    }
+}
+
+struct AutoShrinkExistingCopyTests {
+    @Test func skipsOriginalsThatAlreadyHaveACopy() {
+        let mb: Int64 = 1024 * 1024
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let date = now.addingTimeInterval(-60 * 86_400)
+        func video(_ id: String, sizeMB: Int64) -> VideoAsset {
+            VideoAsset(id: id, filename: "IMG.MOV", sizeBytes: sizeMB * mb, durationSeconds: 700,
+                       pixelWidth: 3840, pixelHeight: 2160, creationDate: date, latitude: nil, longitude: nil,
+                       isScreenRecording: false, isFavorite: false, isLocallyAvailable: true)
+        }
+        var rule = AutoShrinkRule()
+        rule.isEnabled = true
+        let original = video("orig", sizeMB: 2_000)
+        let copy = video("copy", sizeMB: 700)
+        #expect(rule.plan([original], copyPresets: [:], excluding: [], now: now).map(\.id) == ["orig"])
+        #expect(rule.plan([original, copy], copyPresets: ["copy": .highQuality], excluding: [], now: now).isEmpty)
     }
 }

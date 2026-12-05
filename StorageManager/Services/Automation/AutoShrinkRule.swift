@@ -29,10 +29,13 @@ nonisolated struct AutoShrinkRule: Codable, Sendable, Equatable {
     /// - Parameters:
     ///   - copyPresets: videos known to be shrunk copies, with the preset that made them.
     ///   - excluding: originals already shrunk and waiting for the user to free them.
+    /// Originals that already have a shrunk copy in Photos are skipped too, so keeping both doesn't make
+    /// another copy every night.
     func plan(_ videos: [VideoAsset], copyPresets: [String: ShrinkPreset], excluding waiting: Set<String>,
               now: Date = .now) -> [VideoAsset] {
+        let haveCopies = Set(ShrunkPairFinder.pairs(in: videos, copyPresets: copyPresets).map(\.original.id))
         let candidates = videos.filter { video in
-            !waiting.contains(video.id) && matches(video, now: now)
+            !waiting.contains(video.id) && !haveCopies.contains(video.id) && matches(video, now: now)
                 && ShrinkMarker.repeatReason(copyPreset: copyPresets[video.id], requested: preset) == nil
         }
         let plan = ShrinkPlan(videos: candidates, preset: preset, copyPresets: copyPresets)

@@ -18,8 +18,8 @@ struct ShrunkPairTests {
         let other = video("other", sizeMB: 900, date: day.addingTimeInterval(3600))
         let pairs = ShrunkPairFinder.pairs(in: [original, copy, other], copyPresets: ["copy": .highQuality])
         #expect(pairs.map(\.original.id) == ["orig"])
-        #expect(pairs.first?.copy.id == "copy")
-        #expect(pairs.first?.savedBytes == 500 * mb)
+        #expect(pairs.first?.copies.map(\.id) == ["copy"])
+        #expect(pairs.first?.savedBytes == 900 * mb)
     }
 
     @Test func needsSameLengthPlaceAndBiggerOriginal() {
@@ -31,13 +31,22 @@ struct ShrunkPairTests {
         #expect(!ShrunkPairFinder.isOriginal(video("undated", sizeMB: 900, date: nil), of: copy))
     }
 
-    @Test func eachOriginalPairsOnceAndCopiesAreNeverOriginals() {
+    @Test func twoCopiesOfOneOriginalGroupTogether() {
         let original = video("orig", sizeMB: 900, date: day)
-        let highQuality = video("hq", sizeMB: 500, date: day)
         let smaller = video("small", sizeMB: 200, date: day)
-        let pairs = ShrunkPairFinder.pairs(in: [original, highQuality, smaller],
+        let highQuality = video("hq", sizeMB: 500, date: day)
+        let pairs = ShrunkPairFinder.pairs(in: [original, smaller, highQuality],
                                            copyPresets: ["hq": .highQuality, "small": .smaller])
         #expect(pairs.count == 1)
-        #expect(pairs.first?.original.id == "orig")
+        let pair = try! #require(pairs.first)
+        #expect(pair.original.id == "orig")
+        // High Quality is kept by default; the original and the Smaller copy go.
+        #expect(pair.copies.map(\.id) == ["hq", "small"])
+        #expect(pair.idsToDelete(keeping: pair.defaultKept.id) == ["orig", "small"])
+        #expect(pair.savedBytes == 1_100 * mb)
+        // Keeping Smaller instead deletes the High Quality copy.
+        #expect(pair.idsToDelete(keeping: "small") == ["orig", "hq"])
+        #expect(pair.savedBytes(keeping: "small") == 1_400 * mb)
     }
+
 }
