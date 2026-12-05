@@ -62,6 +62,8 @@ nonisolated struct ShrinkEstimate: Equatable, Sendable {
     let outputHeight: Int
     let videoBitsPerSecond: Int
     let estimatedBytes: Int64
+    /// The estimate from the preset alone, before the correction learned from past shrinks (`ShrinkCalibration`).
+    let uncorrectedBytes: Int64
     /// The original's bitrate is already close to (or below) what the preset would use.
     let isAlreadyEfficient: Bool
 
@@ -79,8 +81,10 @@ nonisolated struct ShrinkEstimate: Equatable, Sendable {
     ///   - sourceVideoBitsPerSecond: the original's video data rate, when known. Otherwise it's taken
     ///     from the file size and duration.
     ///   - isHDR: 10-bit HDR needs a little more data for the same quality.
+    ///   - calibration: corrections from past shrinks; `ShrinkCalibration.current` when nil.
     init(preset: ShrinkPreset, sizeBytes: Int64, durationSeconds: Double, width: Int, height: Int,
-         frameRate: Double? = nil, sourceVideoBitsPerSecond: Double? = nil, isHDR: Bool = false) {
+         frameRate: Double? = nil, sourceVideoBitsPerSecond: Double? = nil, isHDR: Bool = false,
+         calibration: ShrinkCalibration? = nil) {
         self.preset = preset
         originalBytes = max(0, sizeBytes)
         let size = Self.outputSize(width: width, height: height, maxLongEdge: preset.maxLongEdge)
@@ -103,11 +107,14 @@ nonisolated struct ShrinkEstimate: Equatable, Sendable {
 
         if isAlreadyEfficient {
             estimatedBytes = originalBytes
+            uncorrectedBytes = originalBytes
         } else {
             let audioBits = duration > 0 ? Self.assumedAudioBitsPerSecond * duration : 0
             // About 1% container overhead.
             let bytes = (Double(videoBitsPerSecond) * duration + audioBits) / 8 * 1.01
-            estimatedBytes = min(Int64(bytes.rounded()), originalBytes)
+            let factor = (calibration ?? .current).factor(preset: preset, outputWidth: outputWidth, outputHeight: outputHeight)
+            uncorrectedBytes = Int64(bytes.rounded())
+            estimatedBytes = min(Int64((bytes * factor).rounded()), originalBytes)
         }
     }
 

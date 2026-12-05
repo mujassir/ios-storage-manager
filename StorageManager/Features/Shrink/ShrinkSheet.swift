@@ -57,7 +57,7 @@ struct ShrinkSheet: View {
                 } header: {
                     Text("\(videos.count) video\(videos.count == 1 ? "" : "s")")
                 } footer: {
-                    Text("Shrinking happens on this iPhone. Date, place, favorites and albums are kept, and smaller copies get a dot in your video list. The estimate may differ from the final size.")
+                    Text("Shrinking happens on this iPhone. Date, place, favorites and albums are kept, and smaller copies get a dot in your video list. \(ShrinkCalibration.current.isEmpty ? "Estimates get more accurate as you shrink." : "The estimate is adjusted from your past shrinks.")")
                 }
 
                 if iCloudOnlyCount > 0 {

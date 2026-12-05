@@ -115,6 +115,7 @@ final class VideoShrinkService {
         self.labels = labels
         self.settings = settings
         self.background = background
+        ShrinkCalibration.load(from: SharedContainer.defaults)
     }
 
     var hasActivity: Bool { isRunning || summary != nil }
@@ -337,6 +338,8 @@ final class VideoShrinkService {
         }
         try Task.checkCancellation()
         let originalBytes = (try? FileHasher.fileSize(of: source)) ?? video.sizeBytes
+        // Teaches later estimates how this iPhone's encoder really does.
+        ShrinkCalibration.recordResult(output.estimate, actualBytes: output.bytes, defaults: SharedContainer.defaults)
 
         // 3. Save next to the original. From here on it can't be cancelled halfway.
         jobs[index].state = .saving
