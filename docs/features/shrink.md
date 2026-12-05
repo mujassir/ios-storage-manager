@@ -41,14 +41,15 @@ half (60 fps ≈ 1.5× the rate); HDR adds 15%. Audio is copied as is (the estim
 
 ### Skipped videos
 
-- **Already shrunk** (`ShrinkHistory`, this device's defaults): a copy made by Shrink is skipped, except a High
-  Quality copy may still be shrunk with Smaller (the drop to 1080p hides the second encode). An original that was
-  kept next to its copy is skipped too ("A smaller copy is already in Photos"), so it never gets a second copy.
-  When the user deletes a copy in Photos, the next scan forgets it and its original can be shrunk again. Copies
-  show a small shrink icon on the Videos tab and match a search for "shrunk".
+- **Already shrunk**: every copy carries a label in its movie metadata (QuickTime `mdta` key
+  `com.mujassir.offload.shrink`, value = the preset), so it follows the video through iCloud Photos to other
+  devices and into exports. The sheet reads it for selected videos on the iPhone (file header only, no download);
+  for iCloud-only videos the encoder reads it after downloading and skips before re-encoding. A High Quality copy
+  may still be shrunk with Smaller (the drop to 1080p hides the second encode). Not caught: an original kept next
+  to its copy (the label is on the copy; shrinking the original again just makes another copy).
 - **Already efficient**: the source's rate is under 1/0.7 × the preset's target, or the saving is under 25% or under
-  20 MB. This also catches copies shrunk on another device (local identifiers aren't shared), with one gap: a
-  Smaller copy whose encoder overshot by ~10% would pass it for High Quality, which only the history catches.
+  20 MB. This also catches copies made before the label existed, except a Smaller copy whose encoder overshot by
+  ~10%, shrunk with High Quality.
 - **Slow-motion** (`.videoHighFrameRate`): Photos slows it down from its own edit data, which a new asset wouldn't
   have, so the copy would play at normal speed.
 - **Cinematic** (`.videoCinematic`): the depth/focus track can't be carried over.
@@ -88,8 +89,12 @@ Deleted for 30 days. If the user declines, both are kept and the summary says ho
 - [ ] 4K 60 fps SDR, 1080p 30 fps, a 720p or older H.264 video (biggest savings)
 - [ ] Portrait video: orientation correct in Photos and when shared
 - [ ] Slow-motion and Cinematic are listed as skipped
-- [ ] Shrink a copy again: skipped; High Quality copy with Smaller: shrinks; kept original: skipped; delete the
-      copy in Photos, rescan: the original can be shrunk again
+- [ ] The label survives: shrink, then check the copy's file (export from Photos, `ffprobe`/`mediainfo`) on this
+      and a second iPhone signed in to the same iCloud Photos
+- [ ] Shrink a copy again: skipped in the sheet; iCloud-only copy: skipped after download; High Quality copy with
+      Smaller: shrinks, and the new copy's label says Smaller
+- [ ] A copy trimmed in Photos: the sheet still finds the label (reads the original file); the encoder reads the
+      edited rendition, which may not keep it
 - [ ] Long video (20+ min): memory stays flat, pauses when hot, resumes when cool
 - [ ] Spatial audio (APAC) and multiple audio tracks survive passthrough
 - [ ] Favorite, hidden, user album, location and date carried over; shared album not changed
@@ -101,6 +106,6 @@ Deleted for 30 days. If the user declines, both are kept and the summary says ho
 
 ## Later
 
-- Sync the history (e.g. by the copy's creation date and duration) so another device also knows its copies.
+- Catch kept originals too, e.g. by also writing the original's `PHCloudIdentifier` into the copy's label.
 - Save the queue so a shrink continues after the app is closed, like Move's saved queue.
 - A Storage tab card: "Shrink 12 large videos, save about 9 GB".

@@ -54,7 +54,6 @@ struct VideoListView: View {
         if video.isScreenRecording { haystack += " screen recording" }
         if video.isFavorite { haystack += " favorite favourite" }
         if !video.isLocallyAvailable { haystack += " icloud" }
-        if shrinker.history.isShrunkCopy(video.id) { haystack += " shrunk smaller" }
         haystack = haystack.lowercased()
         return words.allSatisfy { word in
             haystack.contains(word) || sceneIndex.matches(video.id, word: String(word))
@@ -86,8 +85,7 @@ struct VideoListView: View {
                             .foregroundStyle(.secondary)
                     }
                     ForEach(visibleVideos) { video in
-                        VideoRow(video: video, isSelected: selection.contains(video.id),
-                                 isShrunkCopy: shrinker.history.isShrunkCopy(video.id)) { playing = video }
+                        VideoRow(video: video, isSelected: selection.contains(video.id)) { playing = video }
                             .contentShape(.rect)
                             .onTapGesture { toggle(video) }
                             .hoverEffect(.highlight)
@@ -239,7 +237,6 @@ struct VideoListView: View {
 private struct VideoRow: View {
     let video: VideoAsset
     let isSelected: Bool
-    var isShrunkCopy = false
     let onPlay: () -> Void
 
     var body: some View {
@@ -267,9 +264,6 @@ private struct VideoRow: View {
                     Text(DurationFormatting.string(video.durationSeconds))
                     if video.isScreenRecording { Image(systemName: "record.circle").accessibilityLabel("Screen recording") }
                     if video.isFavorite { Image(systemName: "heart.fill").accessibilityLabel("Favorite") }
-                    if isShrunkCopy {
-                        Image(systemName: "arrow.down.right.and.arrow.up.left").accessibilityLabel("Shrunk")
-                    }
                     if !video.isLocallyAvailable {
                         Label("iCloud only", systemImage: "icloud").labelStyle(.titleAndIcon)
                     }

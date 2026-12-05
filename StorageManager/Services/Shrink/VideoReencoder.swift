@@ -6,6 +6,7 @@ import VideoToolbox
 nonisolated enum ShrinkError: LocalizedError, Equatable {
     case noVideoTrack
     case alreadyEfficient
+    case alreadyShrunk(ShrinkRepeat)
     case unsupportedSettings
     case readFailed(String)
     case writeFailed(String)
@@ -16,11 +17,20 @@ nonisolated enum ShrinkError: LocalizedError, Equatable {
         switch self {
         case .noVideoTrack: "This video has no picture to re-encode."
         case .alreadyEfficient: "Already efficient: a smaller copy would save too little."
+        case .alreadyShrunk(let reason): reason.message
         case .unsupportedSettings: "This iPhone can't encode this video in HEVC."
         case .readFailed(let reason): "Couldn't read the video. \(reason)"
         case .writeFailed(let reason): "Couldn't write the smaller copy. \(reason)"
         case .copyNotVerified: "The smaller copy didn't check out, so the original was kept."
         case .notSmaller: "The new copy wasn't smaller, so the original was kept."
+        }
+    }
+
+    /// The video is fine as it is: list it as skipped, not failed.
+    var isSkip: Bool {
+        switch self {
+        case .alreadyEfficient, .alreadyShrunk: true
+        default: false
         }
     }
 }
@@ -52,6 +62,11 @@ final class VideoReencoder {
             .naturalSize, .preferredTransform, .nominalFrameRate, .estimatedDataRate, .formatDescriptions, .mediaCharacteristics)
         let duration = try await asset.load(.duration)
         let metadata = try await asset.load(.metadata)
+        // A copy Shrink made earlier (on any device) carries its label.
+        let copyPreset = await Self.shrinkLabel(in: metadata)
+        if let repeated = ShrinkMarker.repeatReason(copyPreset: copyPreset, requested: preset) {
+            throw ShrinkError.alreadyShrunk(repeated)
+        }
         let durationSeconds = duration.seconds.isFinite ? duration.seconds : 0
         let sourceBytes = try FileHasher.fileSize(of: source)
 
@@ -72,7 +87,8 @@ final class VideoReencoder {
         } catch {
             throw ShrinkError.readFailed(error.localizedDescription)
         }
-        writer.metadata = metadata
+        // The original's metadata (date, place, camera), with this shrink's label in place of any earlier one.
+        writer.metadata = metadata.filter { $0.identifier != Self.labelIdentifier } + [Self.label(for: preset)]
         writer.shouldOptimizeForNetworkUse = false
 
         // Video: decode to 4:2:0 (10-bit for HDR), encode HEVC at the planned size and bitrate.
@@ -177,6 +193,26 @@ final class VideoReencoder {
 
         let output = try await Self.verify(destination, sourceDuration: durationSeconds, sourceBytes: sourceBytes)
         return Output(url: destination, bytes: output.bytes, durationSeconds: output.duration, estimate: estimate)
+    }
+
+    // MARK: Label
+
+    private static let labelIdentifier = AVMetadataItem.identifier(forKey: ShrinkMarker.key, keySpace: .quickTimeMetadata)
+
+    private static func label(for preset: ShrinkPreset) -> AVMetadataItem {
+        let item = AVMutableMetadataItem()
+        item.keySpace = .quickTimeMetadata
+        item.key = ShrinkMarker.key as NSString
+        item.value = preset.rawValue as NSString
+        item.dataType = kCMMetadataBaseDataType_UTF8 as String
+        return item
+    }
+
+    /// The preset in a file's Shrink label, if it has one.
+    static func shrinkLabel(in metadata: [AVMetadataItem]) async -> ShrinkPreset? {
+        guard let labelIdentifier,
+              let item = AVMetadataItem.metadataItems(from: metadata, filteredByIdentifier: labelIdentifier).first else { return nil }
+        return ShrinkMarker.preset(fromValue: try? await item.load(.stringValue))
     }
 
     /// Opens the new file and checks it has a picture, about the same length, and is smaller.

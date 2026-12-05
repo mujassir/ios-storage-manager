@@ -8,10 +8,14 @@ struct ShrinkSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(VideoShrinkService.self) private var shrinker
+    @Environment(PhotoLibraryService.self) private var photos
     @AppStorage("shrink.preset") private var preset: ShrinkPreset = .highQuality
     @State private var deleteOriginals = true
+    /// Shrink labels read from the selected videos' files: video ID → the preset that made the copy.
+    @State private var copyPresets: [String: ShrinkPreset] = [:]
+    @State private var isCheckingLabels = true
 
-    private var plan: ShrinkPlan { ShrinkPlan(videos: videos, preset: preset, history: shrinker.history) }
+    private var plan: ShrinkPlan { ShrinkPlan(videos: videos, preset: preset, copyPresets: copyPresets) }
     private var included: [VideoAsset] { videos.filter { plan.isIncluded($0.id) } }
     private var iCloudOnlyCount: Int { included.filter { !$0.isLocallyAvailable }.count }
 
@@ -73,8 +77,17 @@ struct ShrinkSheet: View {
                         dismiss()
                         onStart()
                     }
-                    .disabled(included.isEmpty)
+                    .disabled(included.isEmpty || isCheckingLabels)
                 }
+            }
+            // Finds copies made by an earlier shrink (on any device) from the label in their files.
+            .task {
+                var found: [String: ShrinkPreset] = [:]
+                for video in videos where video.isLocallyAvailable {
+                    if let copyPreset = await photos.shrinkLabel(for: video.id) { found[video.id] = copyPreset }
+                }
+                copyPresets = found
+                isCheckingLabels = false
             }
         }
     }

@@ -143,7 +143,8 @@ nonisolated struct ShrinkPlan: Sendable {
     /// Why each skipped video is skipped, for its row.
     let shortReasons: [String: String]
 
-    init(videos: [VideoAsset], preset: ShrinkPreset, history: ShrinkHistory = ShrinkHistory()) {
+    /// - Parameter copyPresets: for videos whose Shrink label has been read, the preset that made them.
+    init(videos: [VideoAsset], preset: ShrinkPreset, copyPresets: [String: ShrinkPreset] = [:]) {
         var estimates: [String: ShrinkEstimate] = [:]
         var skipped: [String] = []
         var reasons: [String: String] = [:]
@@ -151,7 +152,8 @@ nonisolated struct ShrinkPlan: Sendable {
             let estimate = ShrinkEstimate(preset: preset, sizeBytes: video.sizeBytes, durationSeconds: video.durationSeconds,
                                           width: video.pixelWidth, height: video.pixelHeight)
             estimates[video.id] = estimate
-            let reason = ShrinkEligibility.shortReason(for: video, preset: preset, history: history, estimate: estimate)
+            let reason = ShrinkEligibility.shortReason(for: video, preset: preset, copyPreset: copyPresets[video.id],
+                                                       estimate: estimate)
             if let reason {
                 skipped.append(video.id)
                 reasons[video.id] = reason
@@ -171,21 +173,22 @@ nonisolated struct ShrinkPlan: Sendable {
 
 /// Videos Shrink leaves alone, and why.
 nonisolated enum ShrinkEligibility {
-    /// Reasons that don't depend on the size: the kind of video, or an earlier shrink.
-    static func reason(for video: VideoAsset, preset: ShrinkPreset, history: ShrinkHistory = ShrinkHistory()) -> String? {
+    /// Reasons that don't depend on the file: the kind of video. (An earlier shrink is found from the file's
+    /// label, by the sheet for videos on the iPhone and by the encoder for the rest.)
+    static func reason(for video: VideoAsset) -> String? {
         if video.isHighFrameRate { return "Slow-motion videos aren't shrunk yet: the copy would lose the slow-motion effect." }
         if video.isCinematic { return "Cinematic videos aren't shrunk: the copy would lose the focus changes." }
         if video.durationSeconds <= 0 || video.pixelWidth <= 0 || video.pixelHeight <= 0 { return "This video can't be read." }
-        return history.repeatReason(for: video.id, preset: preset)?.message
+        return nil
     }
 
     /// The short version for a list row, including "already small" from the estimate.
-    static func shortReason(for video: VideoAsset, preset: ShrinkPreset, history: ShrinkHistory = ShrinkHistory(),
+    static func shortReason(for video: VideoAsset, preset: ShrinkPreset, copyPreset: ShrinkPreset? = nil,
                             estimate: ShrinkEstimate?) -> String? {
         if video.isHighFrameRate { return "Slow-motion, skipped" }
         if video.isCinematic { return "Cinematic, skipped" }
         if video.durationSeconds <= 0 || video.pixelWidth <= 0 || video.pixelHeight <= 0 { return "Can't be read" }
-        if let repeated = history.repeatReason(for: video.id, preset: preset) { return repeated.shortMessage }
+        if let repeated = ShrinkMarker.repeatReason(copyPreset: copyPreset, requested: preset) { return repeated.shortMessage }
         if let estimate, !estimate.isWorthwhile { return "Already small, skipped" }
         return nil
     }

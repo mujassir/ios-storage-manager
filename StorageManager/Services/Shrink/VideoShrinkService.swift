@@ -98,11 +98,6 @@ final class VideoShrinkService {
     private(set) var isWaitingToDelete = false
     private(set) var summary: Summary?
     private(set) var pauseReason: ShrinkPauseReason?
-    /// Which videos are shrunk copies, so shrinking again skips them (see `ShrinkHistory`).
-    private(set) var history: ShrinkHistory {
-        didSet { ShrinkHistoryStore.save(history) }
-    }
-
     @ObservationIgnored private let photos: PhotoLibraryService
     @ObservationIgnored private let settings: AppSettings
     @ObservationIgnored private let background: ContinuedProcessingCoordinator
@@ -116,15 +111,6 @@ final class VideoShrinkService {
         self.photos = photos
         self.settings = settings
         self.background = background
-        history = ShrinkHistoryStore.load()
-    }
-
-    /// Forgets copies the user has since deleted. Called after each library scan.
-    func pruneHistory(keeping libraryIDs: Set<String>) {
-        guard !isRunning else { return }
-        var pruned = history
-        pruned.prune(keeping: libraryIDs)
-        if pruned != history { history = pruned }
     }
 
     var hasActivity: Bool { isRunning || summary != nil }
@@ -203,7 +189,7 @@ final class VideoShrinkService {
                 defer { index += 1 }
                 if jobs[index].state.isFinished { continue }
                 let video = jobs[index].video
-                if let reason = ShrinkEligibility.reason(for: video, preset: jobs[index].preset, history: history) {
+                if let reason = ShrinkEligibility.reason(for: video) {
                     jobs[index].state = .skipped(reason)
                     continue
                 }
@@ -266,7 +252,7 @@ final class VideoShrinkService {
                 jobs[index].state = .cancelled
                 return
             }
-            if let error = failure as? ShrinkError, error == .alreadyEfficient {
+            if let error = failure as? ShrinkError, error.isSkip {
                 jobs[index].state = .skipped(error.localizedDescription)
                 return
             }
@@ -316,7 +302,6 @@ final class VideoShrinkService {
         jobs[index].state = .saving
         let newID = try await photos.saveShrunkCopy(fileURL: output.url, of: video)
         jobs[index].newAssetID = newID
-        history.record(copyID: newID, originalID: video.id, preset: preset)
         jobs[index].progress = 1
         jobs[index].state = .shrunk(max(0, originalBytes - output.bytes))
     }

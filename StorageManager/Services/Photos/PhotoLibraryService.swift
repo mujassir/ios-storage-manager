@@ -109,6 +109,29 @@ final class PhotoLibraryService {
         return destination
     }
 
+    // MARK: Shrink label
+
+    /// The preset in the video's Shrink label (written into every shrunk copy's file), or nil if it has none.
+    /// Only reads videos stored on the iPhone (just the file's header, no download); nil for iCloud-only ones,
+    /// which the encoder checks after downloading.
+    func shrinkLabel(for identifier: String) async -> ShrinkPreset? {
+        guard let asset = asset(for: identifier) else { return nil }
+        let options = PHVideoRequestOptions()
+        options.isNetworkAccessAllowed = false
+        options.version = .original
+        options.deliveryMode = .highQualityFormat
+        let once = OnceFlag()
+        let box: HandOff<AVAsset?> = await withCheckedContinuation { continuation in
+            imageManager.requestAVAsset(forVideo: asset, options: options) { @Sendable avAsset, _, _ in
+                guard once.claim() else { return }
+                continuation.resume(returning: HandOff(value: avAsset))
+            }
+        }
+        guard let urlAsset = box.value as? AVURLAsset,
+              let metadata = try? await urlAsset.load(.metadata) else { return nil }
+        return await VideoReencoder.shrinkLabel(in: metadata)
+    }
+
     // MARK: Playback
 
     /// A player item for a video in the library. When the original is only in iCloud Photos it streams,
