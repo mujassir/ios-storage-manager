@@ -54,11 +54,18 @@ nonisolated struct LibraryTree: Sendable {
     /// Every item except the root, for the Files "working set".
     var allIdentifiers: [String] { nodes.keys.filter { $0 != Self.rootID }.sorted() }
 
+    /// Month names in the user's language. A bare `Calendar(identifier:)` has no locale and names them "M07".
+    private static let monthSymbols: [String] = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = .autoupdatingCurrent
+        return calendar.monthSymbols
+    }()
+
     func displayName(of id: String) -> String {
         switch nodes[id] {
         case .root: "Offload"
         case .year(let year): String(year)
-        case .month(_, let month): String(format: "%02d %@", month, Calendar(identifier: .gregorian).monthSymbols[max(0, min(11, month - 1))])
+        case .month(_, let month): String(format: "%02d %@", month, Self.monthSymbols[max(0, min(11, month - 1))])
         case .undated: "Undated"
         case .video(_, let filename): filename
         case nil: id
