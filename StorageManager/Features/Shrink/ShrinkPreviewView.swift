@@ -36,6 +36,14 @@ final class ShrinkPreviewModel {
     private(set) var originalClipBytes: Int64 = 0
     private(set) var previewBytes: Int64 = 0
 
+    /// The whole video's size after shrinking, going by how much this clip shrank. Comparable with the
+    /// sheet's estimate, which is for the whole video, unlike the clip's own sizes.
+    var projectedBytes: Int64 {
+        guard originalClipBytes > 0 else { return 0 }
+        let ratio = min(Double(previewBytes) / Double(originalClipBytes), 1)
+        return Int64((Double(video.sizeBytes) * ratio).rounded())
+    }
+
     @ObservationIgnored private let photos: PhotoLibraryService
     @ObservationIgnored private let encoder = VideoReencoder()
     @ObservationIgnored private let workDirectory = FileManager.default.temporaryDirectory
@@ -143,8 +151,12 @@ struct ShrinkPreviewView: View {
 
                 VStack(spacing: 4) {
                     if model.phase == .ready {
-                        Text("This clip: \(ByteFormatting.string(model.originalClipBytes)) → \(ByteFormatting.string(model.previewBytes))")
+                        Text("Whole video: \(ByteFormatting.string(model.video.sizeBytes)) → about \(ByteFormatting.string(model.projectedBytes))")
                             .font(.headline)
+                            .monospacedDigit()
+                        Text("This \(Int(model.segment.duration.seconds.rounded()))-second clip: \(ByteFormatting.string(model.originalClipBytes)) → \(ByteFormatting.string(model.previewBytes))")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
                             .monospacedDigit()
                     }
                     Text("\(stacksVertically ? "Original on top, \(model.preset.title) below" : "Original on the left, \(model.preset.title) on the right"). Pinch to zoom in on both; double-tap to reset.")
