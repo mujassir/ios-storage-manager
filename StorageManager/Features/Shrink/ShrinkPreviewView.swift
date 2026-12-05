@@ -154,10 +154,6 @@ struct ShrinkPreviewView: View {
                         Text("Whole video: \(ByteFormatting.string(model.video.sizeBytes)) → about \(ByteFormatting.string(model.projectedBytes))")
                             .font(.headline)
                             .monospacedDigit()
-                        Text("This \(Int(model.segment.duration.seconds.rounded()))-second clip: \(ByteFormatting.string(model.originalClipBytes)) → \(ByteFormatting.string(model.previewBytes))")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .monospacedDigit()
                     }
                     Text("\(stacksVertically ? "Original on top, \(model.preset.title) below" : "Original on the left, \(model.preset.title) on the right"). Pinch to zoom in on both; double-tap to reset.")
                         .multilineTextAlignment(.center)
