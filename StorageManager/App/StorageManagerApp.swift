@@ -25,6 +25,7 @@ struct StorageManagerApp: App {
                 .environment(environment.transfers)
                 .environment(environment.restores)
                 .environment(environment.shrinker)
+                .environment(environment.shrinkLabels)
                 .environment(environment.insights)
                 .environment(environment.search)
                 .environment(environment.photos)

@@ -99,6 +99,7 @@ final class VideoShrinkService {
     private(set) var summary: Summary?
     private(set) var pauseReason: ShrinkPauseReason?
     @ObservationIgnored private let photos: PhotoLibraryService
+    @ObservationIgnored private let labels: ShrinkLabels
     @ObservationIgnored private let settings: AppSettings
     @ObservationIgnored private let background: ContinuedProcessingCoordinator
     @ObservationIgnored private let encoder = VideoReencoder()
@@ -107,8 +108,9 @@ final class VideoShrinkService {
     @ObservationIgnored private var currentJob: (id: String, task: Task<Void, Error>)?
     @ObservationIgnored private var deleteOriginals = true
 
-    init(photos: PhotoLibraryService, settings: AppSettings, background: ContinuedProcessingCoordinator) {
+    init(photos: PhotoLibraryService, labels: ShrinkLabels, settings: AppSettings, background: ContinuedProcessingCoordinator) {
         self.photos = photos
+        self.labels = labels
         self.settings = settings
         self.background = background
     }
@@ -302,6 +304,7 @@ final class VideoShrinkService {
         jobs[index].state = .saving
         let newID = try await photos.saveShrunkCopy(fileURL: output.url, of: video)
         jobs[index].newAssetID = newID
+        labels.record(copyID: newID, preset: preset)
         jobs[index].progress = 1
         jobs[index].state = .shrunk(max(0, originalBytes - output.bytes))
     }

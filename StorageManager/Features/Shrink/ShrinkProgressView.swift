@@ -134,6 +134,14 @@ private struct ShrinkSummaryView: View {
             } else {
                 Text("\(summary.shrunkCount) video\(summary.shrunkCount == 1 ? "" : "s") shrunk").font(.title2.bold())
             }
+            if summary.shrunkCount > 0 {
+                Label {
+                    Text("Smaller copies are marked with a dot in your video list.")
+                } icon: {
+                    ShrunkDot()
+                }
+                .font(.subheadline).foregroundStyle(.secondary)
+            }
             if summary.skippedCount > 0 {
                 Text("\(summary.skippedCount) skipped: already shrunk, already efficient, or they can't be shrunk yet.")
                     .font(.subheadline).foregroundStyle(.secondary)

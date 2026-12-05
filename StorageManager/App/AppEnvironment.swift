@@ -19,6 +19,7 @@ final class AppEnvironment {
     let transfers: TransferEngine
     let restores: RestoreService
     let shrinker: VideoShrinkService
+    let shrinkLabels: ShrinkLabels
     let autoMove: AutoMoveService
     let appLock: AppLock
 
@@ -32,7 +33,8 @@ final class AppEnvironment {
             background: background, network: network, reviewPrompt: reviewPrompt
         )
         restores = RestoreService(photos: photos, accounts: accounts)
-        shrinker = VideoShrinkService(photos: photos, settings: settings, background: shrinkBackground)
+        shrinkLabels = ShrinkLabels(photos: photos)
+        shrinker = VideoShrinkService(photos: photos, labels: shrinkLabels, settings: settings, background: shrinkBackground)
         autoMove = AutoMoveService(photos: photos, transfers: transfers, container: container)
     }
 

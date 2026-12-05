@@ -8,6 +8,7 @@ struct VideoListView: View {
     @Environment(SceneIndex.self) private var sceneIndex
     @Environment(TransferEngine.self) private var transfers
     @Environment(VideoShrinkService.self) private var shrinker
+    @Environment(ShrinkLabels.self) private var shrinkLabels
     @AppStorage("videos.filter") private var filter: VideoFilter = .all
     @Query private var movedVideos: [MovedVideo]
 
@@ -85,14 +86,20 @@ struct VideoListView: View {
                             .foregroundStyle(.secondary)
                     }
                     ForEach(visibleVideos) { video in
-                        VideoRow(video: video, isSelected: selection.contains(video.id)) { playing = video }
+                        VideoRow(video: video, isSelected: selection.contains(video.id),
+                                 shrunkWith: shrinkLabels.preset(for: video.id)) { playing = video }
                             .contentShape(.rect)
                             .onTapGesture { toggle(video) }
                             .hoverEffect(.highlight)
+                            // Reads the file's Shrink label as the row appears (videos on the iPhone only).
+                            .task(id: video.id) { await shrinkLabels.check(video) }
                             .contextMenu {
                                 Button("Play", systemImage: "play.fill") { playing = video }
                                 Button(selection.contains(video.id) ? "Deselect" : "Select",
                                        systemImage: selection.contains(video.id) ? "circle" : "checkmark.circle") { toggle(video) }
+                                if let preset = shrinkLabels.preset(for: video.id) {
+                                    Text("Shrunk with \(preset.title)")
+                                }
                             }
                     }
                 } header: {
@@ -237,6 +244,8 @@ struct VideoListView: View {
 private struct VideoRow: View {
     let video: VideoAsset
     let isSelected: Bool
+    /// Set when this video is a copy made by Shrink: shows a dot on the thumbnail.
+    var shrunkWith: ShrinkPreset?
     let onPlay: () -> Void
 
     var body: some View {
@@ -252,6 +261,11 @@ private struct VideoRow: View {
                             .foregroundStyle(.white)
                             .padding(7)
                             .background(.black.opacity(0.45), in: .circle)
+                    }
+                    .overlay(alignment: .topTrailing) {
+                        if shrunkWith != nil {
+                            ShrunkDot().padding(4)
+                        }
                     }
             }
             .buttonStyle(.plain)
@@ -281,6 +295,19 @@ private struct VideoRow: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityValue(shrunkWith.map { "Shrunk with \($0.title)" } ?? "")
         .accessibilityAction(named: "Play", onPlay)
+    }
+}
+
+/// The dot on a thumbnail that marks a copy made by Shrink.
+struct ShrunkDot: View {
+    var body: some View {
+        Circle()
+            .fill(Color.accentColor)
+            .frame(width: 10, height: 10)
+            .overlay { Circle().stroke(.white, lineWidth: 1.5) }
+            .shadow(color: .black.opacity(0.25), radius: 1)
+            .accessibilityHidden(true)
     }
 }

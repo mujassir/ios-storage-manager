@@ -8,7 +8,7 @@ struct ShrinkSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(VideoShrinkService.self) private var shrinker
-    @Environment(PhotoLibraryService.self) private var photos
+    @Environment(ShrinkLabels.self) private var labels
     @AppStorage("shrink.preset") private var preset: ShrinkPreset = .highQuality
     @State private var deleteOriginals = true
     /// Shrink labels read from the selected videos' files: video ID → the preset that made the copy.
@@ -55,7 +55,7 @@ struct ShrinkSheet: View {
                 } header: {
                     Text("\(videos.count) video\(videos.count == 1 ? "" : "s")")
                 } footer: {
-                    Text("Shrinking happens on this iPhone. Date, place, favorites and albums are kept. The estimate may differ from the final size.")
+                    Text("Shrinking happens on this iPhone. Date, place, favorites and albums are kept, and smaller copies get a dot in your video list. The estimate may differ from the final size.")
                 }
 
                 if iCloudOnlyCount > 0 {
@@ -83,8 +83,8 @@ struct ShrinkSheet: View {
             // Finds copies made by an earlier shrink (on any device) from the label in their files.
             .task {
                 var found: [String: ShrinkPreset] = [:]
-                for video in videos where video.isLocallyAvailable {
-                    if let copyPreset = await photos.shrinkLabel(for: video.id) { found[video.id] = copyPreset }
+                for video in videos {
+                    if let copyPreset = await labels.check(video) { found[video.id] = copyPreset }
                 }
                 copyPresets = found
                 isCheckingLabels = false
@@ -141,6 +141,9 @@ struct ShrinkSheet: View {
     private func videoRow(_ video: VideoAsset, estimate: ShrinkEstimate?) -> some View {
         HStack(spacing: 12) {
             AssetThumbnail(identifier: video.id, side: 44)
+                .overlay(alignment: .topTrailing) {
+                    if copyPresets[video.id] != nil { ShrunkDot().padding(3) }
+                }
             VStack(alignment: .leading, spacing: 2) {
                 Text(video.creationDate?.formatted(date: .abbreviated, time: .shortened) ?? video.filename)
                     .lineLimit(1)

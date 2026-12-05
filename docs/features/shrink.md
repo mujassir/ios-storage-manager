@@ -47,6 +47,10 @@ half (60 fps ≈ 1.5× the rate); HDR adds 15%. Audio is copied as is (the estim
   for iCloud-only videos the encoder reads it after downloading and skips before re-encoding. A High Quality copy
   may still be shrunk with Smaller (the drop to 1080p hides the second encode). Not caught: an original kept next
   to its copy (the label is on the copy; shrinking the original again just makes another copy).
+- **The dot**: on the Videos tab, a shrunk copy shows a small accent-colored dot on its thumbnail (also in the Shrink
+  sheet; VoiceOver reads "Shrunk with High Quality"; the context menu says which preset). `ShrinkLabels` reads each
+  row's label as it appears (videos on the iPhone only, header only) and keeps it in memory for the launch; copies
+  saved in this launch are known without reading. iCloud-only copies get the dot once they're on the iPhone.
 - **Already efficient**: the source's rate is under 1/0.7 × the preset's target, or the saving is under 25% or under
   20 MB. This also catches copies made before the label existed, except a Smaller copy whose encoder overshot by
   ~10%, shrunk with High Quality.
@@ -89,6 +93,8 @@ Deleted for 30 days. If the user declines, both are kept and the summary says ho
 - [ ] 4K 60 fps SDR, 1080p 30 fps, a 720p or older H.264 video (biggest savings)
 - [ ] Portrait video: orientation correct in Photos and when shared
 - [ ] Slow-motion and Cinematic are listed as skipped
+- [ ] The dot: appears right after a shrink, after relaunch (read from the file), and on a second iPhone; scrolling
+      a library of 1,000+ videos stays smooth
 - [ ] The label survives: shrink, then check the copy's file (export from Photos, `ffprobe`/`mediainfo`) on this
       and a second iPhone signed in to the same iCloud Photos
 - [ ] Shrink a copy again: skipped in the sheet; iCloud-only copy: skipped after download; High Quality copy with
