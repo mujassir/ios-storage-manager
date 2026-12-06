@@ -39,6 +39,16 @@ final class ContinuedProcessingCoordinator {
         task.updateTitle(title, subtitle: subtitle)
     }
 
+    /// The work is done but the user has to step in (approve deleting the originals): ends the task as a success
+    /// with that message, rather than letting iOS end it while it waits and show it as failed.
+    func complete(title: String, subtitle: String) {
+        if let task {
+            task.progress.completedUnitCount = task.progress.totalUnitCount
+            task.updateTitle(title, subtitle: subtitle)
+        }
+        finish(success: true)
+    }
+
     func finish(success: Bool) {
         isActive = false
         onExpire = nil

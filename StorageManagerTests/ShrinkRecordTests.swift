@@ -83,4 +83,26 @@ struct ShrinkRecordTests {
                                            knownOriginals: ["copy": "gone"])
         #expect(pairs.isEmpty)
     }
+
+    /// A skipped video is noted with why, and forgotten when it's queued again or dismissed.
+    @Test func skippedVideosKeepTheirReason() {
+        var record = ShrinkRecord()
+        record.queue(["a", "b"], preset: .smaller, deleteOriginals: true)
+        record.skipped("a", reason: "Already efficient")
+        #expect(record.skipped == [ShrinkRecord.Skipped(id: "a", reason: "Already efficient")])
+        #expect(record.unfinished.map(\.id) == ["b"])
+        record.queue(["a"], preset: .highQuality, deleteOriginals: true)
+        #expect(record.skipped.isEmpty)
+        record.skipped("a", reason: "Already efficient")
+        record.forgetUnfinished()
+        #expect(record.skipped.isEmpty && record.unfinished.isEmpty)
+    }
+
+    /// A record saved before skipped videos were noted still loads, with its copies.
+    @Test func loadsARecordFromTheEarlierVersion() throws {
+        let json = #"{"copies":{"c":{"originalID":"o","preset":"smaller"}},"unfinished":[]}"#
+        let record = try JSONDecoder().decode(ShrinkRecord.self, from: Data(json.utf8))
+        #expect(record.originals == ["c": "o"])
+        #expect(record.skipped.isEmpty)
+    }
 }

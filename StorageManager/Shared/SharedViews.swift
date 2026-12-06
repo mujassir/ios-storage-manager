@@ -13,13 +13,16 @@ struct AssetThumbnail: View {
         ZStack {
             Rectangle().fill(.quaternary)
             if let image {
-                Image(uiImage: image).resizable().scaledToFill()
+                Image(uiImage: image).resizable().scaledToFill().allowsHitTesting(false)
             } else {
                 Image(systemName: "video").foregroundStyle(.secondary)
             }
         }
         .frame(width: side, height: side)
         .clipShape(.rect(cornerRadius: 10))
+        // A filled image spills past the frame for taps even when clipped; keep taps inside the square
+        // (otherwise a wide video's thumbnail takes taps meant for the checkbox next to it).
+        .contentShape(.rect(cornerRadius: 10))
         .task(id: identifier) {
             image = await photos.thumbnail(for: identifier, size: CGSize(width: side * 3, height: side * 3))
         }
@@ -34,7 +37,7 @@ struct CatalogThumbnail: View {
         ZStack {
             Rectangle().fill(.quaternary)
             if let data, let image = UIImage(data: data) {
-                Image(uiImage: image).resizable().scaledToFill()
+                Image(uiImage: image).resizable().scaledToFill().allowsHitTesting(false)
             } else {
                 Image(systemName: "film").font(.title2).foregroundStyle(.secondary)
             }

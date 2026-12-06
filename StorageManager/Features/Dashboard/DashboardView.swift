@@ -148,6 +148,11 @@ struct DashboardView: View {
         shrinker.unfinished(in: scanner.videos)
     }
 
+    /// Videos an earlier Shrink left as they are on purpose (already efficient, slow-motion and so on).
+    private var skippedShrinks: [(video: VideoAsset, reason: String?)] {
+        shrinker.skipped(in: scanner.videos).map { ($0.video, $0.reason) }
+    }
+
     /// "3 videos weren't shrunk (1.2 GB), so their originals are unchanged."
     private func unfinishedSummary(count: Int, bytes: Int64) -> String {
         let subject = count == 1 ? "1 video wasn't" : "\(count) videos weren't"
@@ -166,11 +171,12 @@ struct DashboardView: View {
     }
 
     private var unfinishedShrinkCard: some View {
-        let items = unfinishedShrinks
+        let canResume = !unfinishedShrinks.isEmpty
+        let items = unfinishedShrinks + skippedShrinks
         let bytes = items.reduce(Int64(0)) { $0 + $1.video.sizeBytes }
         let reasons = unfinishedReasons(items)
         return Card {
-            Label("Shrink didn't finish", systemImage: "exclamationmark.circle")
+            Label(canResume ? "Shrink didn't finish" : "Some videos weren't shrunk", systemImage: "exclamationmark.circle")
                 .font(.headline)
                 .foregroundStyle(.orange)
             Text(unfinishedSummary(count: items.count, bytes: bytes))
@@ -180,14 +186,16 @@ struct DashboardView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
-            Button {
-                shrinker.resumeUnfinished(in: scanner.videos)
-                showShrinkProgress = true
-            } label: {
-                Text("Resume Shrinking").frame(maxWidth: .infinity)
+            if canResume {
+                Button {
+                    shrinker.resumeUnfinished(in: scanner.videos)
+                    showShrinkProgress = true
+                } label: {
+                    Text("Resume Shrinking").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.glassProminent)
             }
-            .buttonStyle(.glassProminent)
-            Button("Dismiss", role: .cancel) { shrinker.forgetUnfinished() }
+            Button(canResume ? "Dismiss" : "OK", role: .cancel) { shrinker.forgetUnfinished() }
                 .font(.footnote)
         }
     }
@@ -222,7 +230,7 @@ struct DashboardView: View {
                     } else if shrinkSuggestion.isWorthACard {
                         shrinkSuggestionCard
                     }
-                    if !unfinishedShrinks.isEmpty {
+                    if !unfinishedShrinks.isEmpty || !skippedShrinks.isEmpty {
                         unfinishedShrinkCard
                     }
                     if !overnightShrinks.isEmpty || shrunkFreedMessage != nil {

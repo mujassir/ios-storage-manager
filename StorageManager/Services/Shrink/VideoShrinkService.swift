@@ -1,6 +1,7 @@
 import Foundation
 import UIKit
 import Observation
+import UserNotifications
 
 /// Why shrinking is waiting before it carries on.
 nonisolated enum ShrinkPauseReason: Equatable, Sendable {
@@ -78,6 +79,8 @@ final class VideoShrinkService {
         var state: JobState = .waiting
         var progress: Double = 0
         var newAssetID: String?
+        /// Skipped because it's already a copy Shrink made, not an original left behind.
+        var isCopy = false
         var id: String { video.id }
     }
 
@@ -172,6 +175,13 @@ final class VideoShrinkService {
         return record.unfinished.compactMap { item in byID[item.id].map { ($0, item.reason) } }
     }
 
+    /// The videos an earlier Shrink left as they are on purpose, with why, still in Photos.
+    func skipped(in library: [VideoAsset]) -> [(video: VideoAsset, reason: String)] {
+        guard !isRunning else { return [] }
+        let byID = Dictionary(library.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return record.skipped.compactMap { item in byID[item.id].map { ($0, item.reason) } }
+    }
+
     /// The user doesn't want to resume the unfinished videos.
     func forgetUnfinished() {
         record.forgetUnfinished()
@@ -184,6 +194,7 @@ final class VideoShrinkService {
     }
 
     private func begin(_ newJobs: [Job], deleteOriginals: Bool) {
+        if deleteOriginals { askForNotificationsOnce() }
         jobs = newJobs
         summary = nil
         isRunning = true
@@ -291,10 +302,19 @@ final class VideoShrinkService {
             // One confirmation for the whole batch; deleting needs the app on screen.
             if deleteOriginals && !originalsToDelete.isEmpty {
                 isWaitingToDelete = true
-                background.update(fractionCompleted: 1, subtitle: "Open Offload to finish")
+                if UIApplication.shared.applicationState != .active {
+                    // Shrinking is done; only the user's approval is left. End the background task now, as done,
+                    // so iOS doesn't time it out while it waits and call it failed.
+                    let count = originalsToDelete.count
+                    let ready = "\(count) original\(count == 1 ? "" : "s") ready to delete"
+                    background.complete(title: "Shrunk \(count) video\(count == 1 ? "" : "s")",
+                                        subtitle: "Awaiting approval: open Offload to delete the originals")
+                    notifyAwaitingApproval(title: ready, bytes: savedBytesSoFar)
+                }
                 while UIApplication.shared.applicationState != .active {
                     try? await Task.sleep(for: .seconds(1))
                 }
+                clearApprovalReminder()
                 do {
                     try await photos.deleteVideos(withIdentifiers: originalsToDelete)
                     result.deletedOriginals = true
@@ -321,16 +341,49 @@ final class VideoShrinkService {
         if !isUnattended { background.finish(success: result.failedCount == 0) }
     }
 
-    /// Notes what each video came to: skipped ones are done; failed and stopped ones wait to be resumed.
+    /// Notes what each video came to: shrunk ones are done; skipped ones are noted with why, so the Storage tab
+    /// can say why their originals are still there (copies Shrink made itself are just done); failed and
+    /// stopped ones wait to be resumed.
     private func recordOutcomes() {
         for job in jobs {
             switch job.state {
-            case .shrunk, .skipped: record.finished(job.id)
+            case .shrunk: record.finished(job.id)
+            case .skipped(let reason):
+                if job.isCopy { record.finished(job.id) } else { record.skipped(job.id, reason: reason) }
             case .failed(let reason): record.stopped(job.id, reason: reason)
             case .cancelled: record.stopped(job.id, reason: "Stopped before it was shrunk")
             default: break
             }
         }
+    }
+
+    // MARK: Approval reminder
+
+    private static let approvalReminderID = "shrink.awaitingApproval"
+    @ObservationIgnored private var didAskForNotifications = false
+
+    /// Asked when a batch that deletes originals starts with the app on screen, so Offload can say when
+    /// they're ready to delete. iOS only shows the question once.
+    private func askForNotificationsOnce() {
+        guard !didAskForNotifications, UIApplication.shared.applicationState == .active else { return }
+        didAskForNotifications = true
+        Task { _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) }
+    }
+
+    private func notifyAwaitingApproval(title: String, bytes: Int64) {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = "Shrinking is done. Open Offload and approve deleting the originals to free \(ByteFormatting.string(bytes))."
+        content.sound = .default
+        let request = UNNotificationRequest(identifier: Self.approvalReminderID, content: content,
+                                            trigger: UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false))
+        Task { try? await UNUserNotificationCenter.current().add(request) }
+    }
+
+    private func clearApprovalReminder() {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [Self.approvalReminderID])
+        center.removeDeliveredNotifications(withIdentifiers: [Self.approvalReminderID])
     }
 
     // MARK: One video
@@ -358,6 +411,7 @@ final class VideoShrinkService {
                 return
             }
             if let error = failure as? ShrinkError, error.isSkip {
+                if case .alreadyShrunk = error { jobs[index].isCopy = true }
                 jobs[index].state = .skipped(error.localizedDescription)
                 return
             }
