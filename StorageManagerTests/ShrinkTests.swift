@@ -196,3 +196,14 @@ struct ShrinkSafetyTests {
         #expect(ShrinkPauseReason.reason(thermal: .nominal, batteryLevel: 0.5, isCharging: false, lowPowerMode: true, pauseOnLowPower: false) == nil)
     }
 }
+
+struct ShrinkPreviewLayoutTests {
+    /// Upright screen: a landscape video stacks, a portrait one sits side by side. Sideways screen: side by side.
+    @Test func picksTheBiggerArrangement() {
+        let upright = CGSize(width: 370, height: 600), sideways = CGSize(width: 800, height: 220)
+        #expect(ShrinkPreviewLayout.stacks(aspectRatio: 16 / 9, in: upright))
+        #expect(!ShrinkPreviewLayout.stacks(aspectRatio: 9 / 16, in: upright))
+        #expect(!ShrinkPreviewLayout.stacks(aspectRatio: 16 / 9, in: sideways))
+        #expect(!ShrinkPreviewLayout.stacks(aspectRatio: 9 / 16, in: sideways))
+    }
+}

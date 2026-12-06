@@ -108,7 +108,8 @@ final class ShrinkPreviewModel {
     }
 }
 
-/// The original and the shrunk clip together (stacked for landscape, side by side for portrait), playing in sync and looping; pinch zooms both alike.
+/// The original and the shrunk clip together (stacked or side by side, whichever shows them bigger), playing in
+/// sync and looping; pinch zooms both alike. The screen can be turned to landscape and back.
 struct ShrinkPreviewView: View {
     @State private var model: ShrinkPreviewModel
     @State private var original = AVPlayer()
@@ -117,6 +118,9 @@ struct ShrinkPreviewView: View {
     @State private var zoomAtGestureStart: CGFloat = 1
     @State private var zoomAnchor: UnitPoint = .center
     @State private var loopObserver: NSObjectProtocol?
+    @State private var isLandscape = false
+    /// The space the two clips share, to choose between stacking them and placing them side by side.
+    @State private var comparisonSize: CGSize = .zero
 
     init(video: VideoAsset, preset: ShrinkPreset, photos: PhotoLibraryService) {
         _model = State(initialValue: ShrinkPreviewModel(video: video, preset: preset, photos: photos))
@@ -145,6 +149,7 @@ struct ShrinkPreviewView: View {
                 }
             }
             .frame(maxHeight: .infinity)
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { comparisonSize = $0 }
             .padding(.horizontal)
 
             VStack(spacing: 4) {
@@ -153,15 +158,31 @@ struct ShrinkPreviewView: View {
                         .font(.headline)
                         .monospacedDigit()
                 }
-                Text("\(stacksVertically ? "Original on top, \(model.preset.title) below" : "Original on the left, \(model.preset.title) on the right"). Pinch to zoom in on both; double-tap to reset.")
-                    .multilineTextAlignment(.center)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                if !isLandscape {
+                    Text("\(stacksVertically ? "Original on top, \(model.preset.title) below" : "Original on the left, \(model.preset.title) on the right"). Pinch to zoom in on both; double-tap to reset.")
+                        .multilineTextAlignment(.center)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             }
-            .padding(.bottom)
+            .padding(.bottom, isLandscape ? 4 : nil)
         }
         .navigationTitle("Preview")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if OrientationLock.isPhone {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        isLandscape.toggle()
+                        OrientationLock.rotate(toLandscape: isLandscape)
+                    } label: {
+                        Label(isLandscape ? "Portrait" : "Landscape",
+                              systemImage: isLandscape ? "rectangle.portrait.rotate" : "rectangle.landscape.rotate")
+                    }
+                    .accessibilityHint(isLandscape ? "Turns the preview upright" : "Turns the preview sideways")
+                }
+            }
+        }
         .onAppear { model.encode() }
         .onChange(of: model.preset) { model.encode() }
         .onChange(of: model.previewURL) { _, url in load(url) }
@@ -170,6 +191,8 @@ struct ShrinkPreviewView: View {
             shrunk.pause()
             if let loopObserver { NotificationCenter.default.removeObserver(loopObserver) }
             model.close()
+            // The rest of Offload is portrait.
+            if isLandscape { OrientationLock.rotate(toLandscape: false) }
         }
     }
 
@@ -187,12 +210,15 @@ struct ShrinkPreviewView: View {
         }
     }
 
-    /// Landscape videos stack top and bottom; portrait ones sit side by side, so each stays as big as it can.
-    private var stacksVertically: Bool { displayAspectRatio >= 1 }
+    /// Stacked or side by side, whichever shows each clip bigger in the space there is: a landscape video stacks
+    /// on an upright screen and sits side by side on a sideways one.
+    private var stacksVertically: Bool {
+        ShrinkPreviewLayout.stacks(aspectRatio: displayAspectRatio, in: comparisonSize)
+    }
 
     /// The two clips, the same size, zoomed together.
     private var comparison: some View {
-        let layout = stacksVertically ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        let layout = stacksVertically ? AnyLayout(VStackLayout(spacing: ShrinkPreviewLayout.spacing)) : AnyLayout(HStackLayout(spacing: ShrinkPreviewLayout.spacing))
         return layout {
             pane(original, label: "Original")
             pane(shrunk, label: model.preset.title)
@@ -307,6 +333,20 @@ struct ShrinkPreviewView: View {
             try? await Task.sleep(for: .milliseconds(50))
         }
         return false
+    }
+}
+
+nonisolated enum ShrinkPreviewLayout {
+    static let spacing: CGFloat = 8
+
+    /// Whether two clips of `aspectRatio` (width / height) are bigger stacked than side by side in `size`.
+    static func stacks(aspectRatio: CGFloat, in size: CGSize) -> Bool {
+        guard size.width > 0, size.height > 0, aspectRatio > 0 else { return aspectRatio >= 1 }
+        // Width of a clip fitted into a w × h space.
+        func fittedWidth(_ w: CGFloat, _ h: CGFloat) -> CGFloat { min(w, h * aspectRatio) }
+        let stacked = fittedWidth(size.width, (size.height - spacing) / 2)
+        let sideBySide = fittedWidth((size.width - spacing) / 2, size.height)
+        return stacked >= sideBySide
     }
 }
 
