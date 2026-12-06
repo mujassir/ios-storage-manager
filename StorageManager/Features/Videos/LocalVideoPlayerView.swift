@@ -9,6 +9,7 @@ struct LocalVideoPlayerView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var player: AVPlayer?
     @State private var errorMessage: String?
+    @State private var isLandscape = false
 
     var body: some View {
         NavigationStack {
@@ -36,6 +37,18 @@ struct LocalVideoPlayerView: View {
                     }
                     .keyboardShortcut(.cancelAction)
                 }
+                if OrientationLock.isPhone {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            isLandscape.toggle()
+                            OrientationLock.rotate(toLandscape: isLandscape)
+                        } label: {
+                            Label(isLandscape ? "Portrait" : "Landscape",
+                                  systemImage: isLandscape ? "rectangle.portrait.rotate" : "rectangle.landscape.rotate")
+                        }
+                        .accessibilityHint(isLandscape ? "Turns the video upright" : "Turns the video sideways to fill the screen")
+                    }
+                }
             }
         }
         .task(id: video.id) {
@@ -47,6 +60,10 @@ struct LocalVideoPlayerView: View {
                 errorMessage = error.localizedDescription
             }
         }
-        .onDisappear { player?.pause() }
+        .onDisappear {
+            player?.pause()
+            // The rest of Offload is portrait.
+            if isLandscape { OrientationLock.rotate(toLandscape: false) }
+        }
     }
 }

@@ -4,6 +4,7 @@ import AVFoundation
 
 @main
 struct StorageManagerApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var scenePhase
     private let environment: AppEnvironment
 
