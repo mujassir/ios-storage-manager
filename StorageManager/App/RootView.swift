@@ -50,6 +50,7 @@ struct RootView: View {
     @Environment(SceneIndex.self) private var sceneIndex
     @Environment(TransferEngine.self) private var transfers
     @Environment(ShrinkLabels.self) private var shrinkLabels
+    @Environment(VideoShrinkService.self) private var shrinker
     @Environment(AccountManager.self) private var accounts
     @Environment(AppLock.self) private var appLock
     @Environment(\.modelContext) private var context
@@ -146,6 +147,8 @@ struct RootView: View {
             sceneIndex.update(for: scanner.videos)
             // Read Shrink labels in the background for the Shrunk filter.
             shrinkLabels.checkAll(scanner.videos)
+            // Forget shrink records of videos no longer in Photos.
+            shrinker.pruneRecord(existing: Set(scanner.videos.map(\.id)))
         }
         .onChange(of: transfers.isRunning) { refreshExtensions() }
         .onChange(of: accounts.connectionRevision) { refreshExtensions() }

@@ -108,7 +108,10 @@ struct DashboardView: View {
     /// Originals kept next to a shrunk copy (the overnight ones have their own card).
     private var shrunkPairs: [ShrunkPair] {
         let waiting = Set(autoShrink.waiting.map(\.originalID))
-        return ShrunkPairFinder.pairs(in: scanner.videos, copyPresets: shrinkLabels.presets)
+        let record = shrinker.record
+        return ShrunkPairFinder.pairs(in: scanner.videos,
+                                      copyPresets: shrinkLabels.presets.merging(record.copyPresets) { label, _ in label },
+                                      knownOriginals: record.originals)
             .filter { !waiting.contains($0.original.id) && !shrinker.activeIDs.contains($0.original.id) }
     }
 
@@ -137,6 +140,55 @@ struct DashboardView: View {
                 Text("Review").frame(maxWidth: .infinity)
             }
             .buttonStyle(.glass)
+        }
+    }
+
+    /// Videos an earlier Shrink queued but didn't shrink (stopped, failed, or the app closed).
+    private var unfinishedShrinks: [(video: VideoAsset, reason: String?)] {
+        shrinker.unfinished(in: scanner.videos)
+    }
+
+    /// "3 videos weren't shrunk (1.2 GB), so their originals are unchanged."
+    private func unfinishedSummary(count: Int, bytes: Int64) -> String {
+        let subject = count == 1 ? "1 video wasn't" : "\(count) videos weren't"
+        let originals = count == 1 ? "its original is" : "their originals are"
+        return "\(subject) shrunk (\(ByteFormatting.string(bytes))), so \(originals) unchanged."
+    }
+
+    /// Each reason once, with how many videos it applies to, most common first.
+    private func unfinishedReasons(_ items: [(video: VideoAsset, reason: String?)]) -> [UnfinishedReason] {
+        var counts: [String: Int] = [:]
+        for item in items {
+            counts[item.reason ?? "Offload closed before they were shrunk", default: 0] += 1
+        }
+        return counts.map { UnfinishedReason(text: $0.key, count: $0.value) }
+            .sorted { $0.count != $1.count ? $0.count > $1.count : $0.text < $1.text }
+    }
+
+    private var unfinishedShrinkCard: some View {
+        let items = unfinishedShrinks
+        let bytes = items.reduce(Int64(0)) { $0 + $1.video.sizeBytes }
+        let reasons = unfinishedReasons(items)
+        return Card {
+            Label("Shrink didn't finish", systemImage: "exclamationmark.circle")
+                .font(.headline)
+                .foregroundStyle(.orange)
+            Text(unfinishedSummary(count: items.count, bytes: bytes))
+                .foregroundStyle(.secondary)
+            ForEach(reasons) { reason in
+                Text("\(reason.count) · \(reason.text)")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            Button {
+                shrinker.resumeUnfinished(in: scanner.videos)
+                showShrinkProgress = true
+            } label: {
+                Text("Resume Shrinking").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.glassProminent)
+            Button("Dismiss", role: .cancel) { shrinker.forgetUnfinished() }
+                .font(.footnote)
         }
     }
 
@@ -169,6 +221,9 @@ struct DashboardView: View {
                         activeShrinkCard
                     } else if shrinkSuggestion.isWorthACard {
                         shrinkSuggestionCard
+                    }
+                    if !unfinishedShrinks.isEmpty {
+                        unfinishedShrinkCard
                     }
                     if !overnightShrinks.isEmpty || shrunkFreedMessage != nil {
                         overnightShrinkCard
@@ -486,4 +541,11 @@ struct ShrinkSelection: Identifiable {
     let id = UUID()
     let videos: [VideoAsset]
     let preset: ShrinkPreset
+}
+
+/// Why some videos in an earlier Shrink weren't shrunk, and how many.
+private struct UnfinishedReason: Identifiable {
+    let text: String
+    let count: Int
+    var id: String { text }
 }

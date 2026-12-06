@@ -85,6 +85,8 @@ final class VideoShrinkService {
         var shrunkCount = 0
         var skippedCount = 0
         var failedCount = 0
+        /// Stopped before they were shrunk (by the user, or because iOS ended the background time).
+        var cancelledCount = 0
         /// Bytes the copies save compared with their originals.
         var savedBytes: Int64 = 0
         var deletedOriginals = false
@@ -98,6 +100,10 @@ final class VideoShrinkService {
     private(set) var isWaitingToDelete = false
     private(set) var summary: Summary?
     private(set) var pauseReason: ShrinkPauseReason?
+    /// Copies saved and videos not yet shrunk, kept across launches (see `ShrinkRecord`).
+    private(set) var record: ShrinkRecord {
+        didSet { if record != oldValue { record.save(to: SharedContainer.defaults) } }
+    }
     @ObservationIgnored private let photos: PhotoLibraryService
     @ObservationIgnored private let labels: ShrinkLabels
     @ObservationIgnored private let settings: AppSettings
@@ -115,6 +121,7 @@ final class VideoShrinkService {
         self.labels = labels
         self.settings = settings
         self.background = background
+        record = ShrinkRecord.load(from: SharedContainer.defaults)
         ShrinkCalibration.load(from: SharedContainer.defaults)
     }
 
@@ -139,15 +146,57 @@ final class VideoShrinkService {
     func start(_ videos: [VideoAsset], preset: ShrinkPreset, deleteOriginals: Bool) {
         if isRunning {
             let queued = Set(jobs.map(\.id))
-            jobs += videos.filter { !queued.contains($0.id) }.map { Job(video: $0, preset: preset) }
+            let added = videos.filter { !queued.contains($0.id) }.map { Job(video: $0, preset: preset) }
+            jobs += added
+            if !isUnattended { remember(added) }
             return
         }
         guard !videos.isEmpty else { return }
-        jobs = videos.map { Job(video: $0, preset: preset) }
+        begin(videos.map { Job(video: $0, preset: preset) }, deleteOriginals: deleteOriginals)
+    }
+
+    /// Shrinks again the videos an earlier batch didn't finish, each with the quality it was queued with.
+    func resumeUnfinished(in library: [VideoAsset]) {
+        guard !isRunning else { return }
+        let byID = Dictionary(library.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let items = record.unfinished.compactMap { item in byID[item.id].map { (item, $0) } }
+        guard !items.isEmpty else { return }
+        begin(items.map { Job(video: $0.1, preset: $0.0.preset) },
+              deleteOriginals: items.contains { $0.0.deleteOriginals })
+    }
+
+    /// The videos to show in the Storage tab's "didn't finish" card: queued earlier, not shrunk, still in Photos.
+    func unfinished(in library: [VideoAsset]) -> [(video: VideoAsset, reason: String?)] {
+        guard !isRunning else { return [] }
+        let byID = Dictionary(library.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return record.unfinished.compactMap { item in byID[item.id].map { ($0, item.reason) } }
+    }
+
+    /// The user doesn't want to resume the unfinished videos.
+    func forgetUnfinished() {
+        record.forgetUnfinished()
+    }
+
+    /// Forgets videos that left Photos. Call with a complete scan of the library.
+    func pruneRecord(existing: Set<String>) {
+        guard !isRunning else { return }
+        record.prune(existing: existing)
+    }
+
+    private func begin(_ newJobs: [Job], deleteOriginals: Bool) {
+        jobs = newJobs
         summary = nil
         isRunning = true
         self.deleteOriginals = deleteOriginals
+        remember(newJobs)
         runTask = Task { [weak self] in await self?.run() }
+    }
+
+    /// Notes queued videos, so a batch that doesn't end normally can be resumed.
+    private func remember(_ queued: [Job]) {
+        for job in queued {
+            record.queue([job.id], preset: job.preset, deleteOriginals: deleteOriginals)
+        }
     }
 
     /// A copy saved by an unattended run, with its original still in Photos.
@@ -249,6 +298,7 @@ final class VideoShrinkService {
                 do {
                     try await photos.deleteVideos(withIdentifiers: originalsToDelete)
                     result.deletedOriginals = true
+                    record.originalsDeleted(Set(originalsToDelete))
                 } catch {
                     result.deletionDeclined = true
                 }
@@ -261,12 +311,26 @@ final class VideoShrinkService {
         result.shrunkCount = jobs.filter { if case .shrunk = $0.state { true } else { false } }.count
         result.skippedCount = jobs.filter { if case .skipped = $0.state { true } else { false } }.count
         result.failedCount = jobs.filter { if case .failed = $0.state { true } else { false } }.count
+        result.cancelledCount = jobs.filter { $0.state == .cancelled }.count
+        if !isUnattended { recordOutcomes() }
         result.savedBytes = savedBytesSoFar
         result.keptOriginals = !deleteOriginals && result.shrunkCount > 0
         summary = result
         pauseReason = nil
         isRunning = false
         if !isUnattended { background.finish(success: result.failedCount == 0) }
+    }
+
+    /// Notes what each video came to: skipped ones are done; failed and stopped ones wait to be resumed.
+    private func recordOutcomes() {
+        for job in jobs {
+            switch job.state {
+            case .shrunk, .skipped: record.finished(job.id)
+            case .failed(let reason): record.stopped(job.id, reason: reason)
+            case .cancelled: record.stopped(job.id, reason: "Stopped before it was shrunk")
+            default: break
+            }
+        }
     }
 
     // MARK: One video
@@ -346,6 +410,8 @@ final class VideoShrinkService {
         let newID = try await photos.saveShrunkCopy(fileURL: output.url, of: video)
         jobs[index].newAssetID = newID
         labels.record(copyID: newID, preset: preset)
+        // Kept at once, so the original is still offered for deletion if the app closes before the batch ends.
+        if !isUnattended { record.saved(copyID: newID, originalID: video.id, preset: preset) }
         jobs[index].progress = 1
         jobs[index].state = .shrunk(max(0, originalBytes - output.bytes))
     }

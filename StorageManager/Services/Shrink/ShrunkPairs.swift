@@ -47,23 +47,35 @@ nonisolated enum ShrunkPairFinder {
     /// Places are copied exactly; allow a little for rounding.
     static let locationToleranceMeters: CLLocationDistance = 50
 
-    /// - Parameter copyPresets: videos known to be shrunk copies, with their preset (`ShrinkLabels`).
-    static func pairs(in videos: [VideoAsset], copyPresets: [String: ShrinkPreset]) -> [ShrunkPair] {
-        let copies = videos.filter { copyPresets[$0.id] != nil && $0.creationDate != nil }
+    /// - Parameters:
+    ///   - copyPresets: videos known to be shrunk copies, with their preset (`ShrinkLabels`, `ShrinkRecord`).
+    ///   - knownOriginals: copy ID → original ID, for copies Shrink saved on this iPhone (`ShrinkRecord`).
+    ///     These are paired directly; other copies are matched by date, length and place.
+    static func pairs(in videos: [VideoAsset], copyPresets: [String: ShrinkPreset],
+                      knownOriginals: [String: String] = [:]) -> [ShrunkPair] {
+        let byID = Dictionary(videos.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let copies = videos.filter { copyPresets[$0.id] != nil }
         let candidates = videos.filter { copyPresets[$0.id] == nil && $0.creationDate != nil }
-        // Each copy goes to its closest original; an original can have several copies.
+        // Each copy goes to its original; an original can have several copies.
         var copiesByOriginal: [String: [ShrunkPair.Copy]] = [:]
         for copy in copies {
-            guard let preset = copyPresets[copy.id],
-                  let match = candidates
-                    .filter({ isOriginal($0, of: copy) })
-                    .min(by: { abs($0.durationSeconds - copy.durationSeconds) < abs($1.durationSeconds - copy.durationSeconds) })
-            else { continue }
+            guard let preset = copyPresets[copy.id] else { continue }
+            let match: VideoAsset?
+            if let originalID = knownOriginals[copy.id] {
+                // Recorded when the copy was saved. Gone from Photos means already deleted: nothing to pair.
+                match = byID[originalID].flatMap { copyPresets[$0.id] == nil ? $0 : nil }
+            } else if copy.creationDate != nil {
+                match = candidates
+                    .filter { isOriginal($0, of: copy) }
+                    .min { abs($0.durationSeconds - copy.durationSeconds) < abs($1.durationSeconds - copy.durationSeconds) }
+            } else {
+                match = nil
+            }
+            guard let match else { continue }
             copiesByOriginal[match.id, default: []].append(ShrunkPair.Copy(video: copy, preset: preset))
         }
-        let originals = Dictionary(candidates.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         return copiesByOriginal.compactMap { originalID, copies in
-            originals[originalID].map { ShrunkPair(original: $0, copies: copies.sorted(by: betterFirst)) }
+            byID[originalID].map { ShrunkPair(original: $0, copies: copies.sorted(by: betterFirst)) }
         }
         .sorted { $0.savedBytes > $1.savedBytes }
     }

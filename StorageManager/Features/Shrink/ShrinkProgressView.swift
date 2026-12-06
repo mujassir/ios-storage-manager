@@ -147,15 +147,19 @@ private struct ShrinkSummaryView: View {
                     .font(.subheadline).foregroundStyle(.secondary)
             }
             if summary.failedCount > 0 {
-                Text("\(summary.failedCount) couldn't be shrunk and are unchanged.")
+                Text("\(summary.failedCount) couldn't be shrunk and \(summary.failedCount == 1 ? "is" : "are") unchanged. Try again from the Storage tab.")
                     .font(.subheadline).foregroundStyle(.red)
             }
+            if summary.cancelledCount > 0 {
+                Text("\(summary.cancelledCount) stopped before \(summary.cancelledCount == 1 ? "it was" : "they were") shrunk. Resume from the Storage tab.")
+                    .font(.subheadline).foregroundStyle(.orange)
+            }
             if summary.deletionDeclined {
-                Text("The smaller copies are in Photos, but the originals weren't deleted because deletion wasn't confirmed. Delete them in Photos to free \(ByteFormatting.string(summary.savedBytes)).")
+                Text("The smaller copies are in Photos, but the originals weren't deleted because deletion wasn't confirmed. Delete them from Originals with Smaller Copies on the Storage tab to free \(ByteFormatting.string(summary.savedBytes)).")
                     .font(.subheadline).foregroundStyle(.secondary)
             }
             if summary.keptOriginals {
-                Text("The originals were kept next to the smaller copies. Delete them in Photos to free \(ByteFormatting.string(summary.savedBytes)).")
+                Text("The originals were kept next to the smaller copies. Delete them from Originals with Smaller Copies on the Storage tab to free \(ByteFormatting.string(summary.savedBytes)).")
                     .font(.subheadline).foregroundStyle(.secondary)
             }
             if summary.deletedOriginals {
