@@ -1,6 +1,6 @@
 # What's New: Offload 1.3.0
 
-Build: **1.3.0 (2)**, uploaded to TestFlight on December 6, 2026 from `develop` (build 1 lacks the preview rotate and arrangement buttons and the clip-length setting: submit build 2). 1.2.0 is skipped (decided December 6, 2026; mujassir/ios-storage-manager#25), so paste the "if 1.3.0 ships instead of 1.2.0" text: App Store users go straight from 1.1.0 to 1.3.0.
+Build: **1.3.0 (2)**, uploaded to TestFlight on December 6, 2026 from `develop` (build 1 lacks the preview rotate and arrangement buttons and the clip-length setting: submit build 2). 1.2.0 was meant to be skipped, but 1.2.0 (3) was approved and released automatically before 1.3.0 was submitted, so the "if 1.2.0 shipped first" text below is the one in App Store Connect (submitted December 6, 2026; mujassir/ios-storage-manager#26).
 
 In the app, What's New shows every feature added since the version a person last saw: 1.2.0 testers get the three 1.3.0 items, and people coming from 1.1.0 also get Shrink.
 
@@ -8,7 +8,7 @@ In the app, What's New shows every feature added since the version a person last
 
 • Pick up where Shrink stopped: if iOS stops a shrink, or Offload closes before it ends, the Storage tab lists the videos that weren't shrunk and why, and resumes them with one tap
 • When shrinking finishes on a locked iPhone, Offload tells you the originals are waiting for your approval to delete, instead of showing an error
-• Turn the video preview to landscape with one tap
+• Turn the video preview to landscape with one tap, show the Shrink preview side by side or top and bottom, and pick a 5- or 10-second clip in Settings
 • Check for Updates in Settings
 • Your video list updates by itself when Photos changes
 • Fixes: tapping the checkbox next to a shrunk video selects it instead of playing it

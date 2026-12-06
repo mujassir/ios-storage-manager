@@ -1,6 +1,6 @@
-# App Store metadata: Offload 1.2.0
+# App Store metadata: Offload 1.3.0
 
-Text for App Store Connect → iOS App Version 1.2.0 → English (U.S.). Keep Google Drive, OneDrive, Dropbox and pCloud in
+Text for App Store Connect → iOS App Version 1.3.0 → English (U.S.). Keep Google Drive, OneDrive, Dropbox and pCloud in
 the description only, never in the keywords (Guideline 2.3.7).
 
 ## Promotional Text (170 max)
@@ -25,7 +25,7 @@ MOVE VIDEOS SAFELY
 
 SHRINK WITHOUT A CLOUD
 • Make smaller copies of large videos right on your iPhone, with no cloud account needed
-• High Quality keeps the resolution; Smaller goes up to 1080p. Preview 10 seconds before you shrink
+• High Quality keeps the resolution; Smaller goes up to 1080p. Preview a short clip before you shrink
 • Keep the full-quality original in your cloud, or delete it once the copy is saved (iOS asks first)
 • Overnight Shrink works while your iPhone charges, and the Shrink Videos shortcut works with Siri
 

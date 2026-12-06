@@ -1,3 +1,20 @@
+# App Review readiness: Offload 1.3.0
+
+Checked on December 6, 2026 for version 1.3.0, build 2 (mujassir/ios-storage-manager#26, `release/1.3.0` at f2058b5).
+
+**Submitted for review on December 6, 2026** (1.3.0, build 2): Waiting for Review. 1.2.0 (3) had been approved and released automatically, so 1.3.0 is an update to it. Automatic release, keep existing rating, no attachment. Notes 3,982 characters; demo Dropbox sign-in carried over.
+
+| Area | Guideline | Status |
+|---|---|---|
+| Check for Updates (Settings) | 5.1.1 | OK. Asks Apple's App Store lookup (bundle ID and region) only when tapped; listed under external services. |
+| Approval notification when a shrink that deletes originals finishes in the background | 4.5.4 | OK. Permission asked once, with the app open, when such a shrink starts; in the Permissions line. |
+| Resume after a stopped shrink, preview length and landscape, Photos change observer | 2.1 | OK. In notes steps e) and h). No new data, network or entitlements. |
+| What's New / description | 2.3 | **Done.** "If 1.2.0 shipped first" text from `whats-new-1.3.0.md`; preview line in `metadata.md`. |
+| Screenshots | 2.3.3 | **Partly done.** `docs/appstore/screenshots/iphone-6.3/` (alpha removed, 1206 × 2622). Three Shrink shots uploaded at positions 8-10; `04-overnight-shrink.jpg` not uploaded (slot full at 10). Move them to the front, and drop IMG_0979 and IMG_0983, with the next version. |
+| TestFlight device check | 2.1 | **Not done before submission.** |
+
+---
+
 # App Review readiness: Offload 1.2.0
 
 Checked on December 5, 2026 for version 1.2.0, build 3 (tracking issue mujassir/ios-storage-manager#25).
