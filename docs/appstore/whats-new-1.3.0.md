@@ -1,6 +1,6 @@
 # What's New: Offload 1.3.0
 
-Build: **1.3.0 (1)**, uploaded to TestFlight on December 6, 2026 from `develop`. 1.2.0 (3) hasn't been submitted (mujassir/ios-storage-manager#25). If 1.3.0 ships instead of 1.2.0, paste the combined text below, because App Store users then go straight from 1.1.0 to 1.3.0.
+Build: **1.3.0 (2)**, uploaded to TestFlight on December 6, 2026 from `develop` (build 1 lacks the preview rotate and arrangement buttons and the clip-length setting: submit build 2). 1.2.0 (3) hasn't been submitted (mujassir/ios-storage-manager#25). If 1.3.0 ships instead of 1.2.0, paste the combined text below, because App Store users then go straight from 1.1.0 to 1.3.0.
 
 In the app, What's New shows every feature added since the version a person last saw: 1.2.0 testers get the three 1.3.0 items, and people coming from 1.1.0 also get Shrink.
 
