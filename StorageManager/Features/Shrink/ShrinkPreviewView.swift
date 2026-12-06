@@ -2,13 +2,11 @@ import SwiftUI
 import AVFoundation
 import Observation
 
-/// The part of a video a preview encodes: about 10 seconds from the middle.
+/// The part of a video a preview encodes: a few seconds (Settings: 5 or 10) from the middle.
 nonisolated enum ShrinkPreviewSegment {
-    static let length: Double = 10
-
-    static func range(durationSeconds: Double) -> CMTimeRange {
+    static func range(durationSeconds: Double, length requested: Double = 10) -> CMTimeRange {
         let duration = max(durationSeconds, 0)
-        let length = min(Self.length, duration)
+        let length = min(max(requested, 0), duration)
         let start = max(0, duration / 2 - length / 2)
         return CMTimeRange(start: CMTime(seconds: start, preferredTimescale: 600),
                            duration: CMTime(seconds: length, preferredTimescale: 600))
@@ -27,6 +25,8 @@ final class ShrinkPreviewModel {
 
     let video: VideoAsset
     var preset: ShrinkPreset
+    /// How long the clip is, in seconds.
+    let clipSeconds: Int
     private(set) var phase: Phase = .downloading(0)
     /// The original file and the encoded clip, once ready.
     private(set) var sourceURL: URL?
@@ -50,9 +50,10 @@ final class ShrinkPreviewModel {
         .appending(path: "ShrinkPreview/\(UUID().uuidString)")
     @ObservationIgnored private var task: Task<Void, Never>?
 
-    init(video: VideoAsset, preset: ShrinkPreset, photos: PhotoLibraryService) {
+    init(video: VideoAsset, preset: ShrinkPreset, clipSeconds: Int, photos: PhotoLibraryService) {
         self.video = video
         self.preset = preset
+        self.clipSeconds = clipSeconds
         self.photos = photos
     }
 
@@ -78,7 +79,8 @@ final class ShrinkPreviewModel {
                 }
                 try Task.checkCancellation()
                 let duration = (try? await AVURLAsset(url: source).load(.duration).seconds) ?? video.durationSeconds
-                let segment = ShrinkPreviewSegment.range(durationSeconds: duration.isFinite ? duration : video.durationSeconds)
+                let segment = ShrinkPreviewSegment.range(durationSeconds: duration.isFinite ? duration : video.durationSeconds,
+                                                       length: Double(clipSeconds))
                 self.segment = segment
                 phase = .encoding(0)
                 let destination = workDirectory.appending(path: "preview-\(preset.rawValue)-\(UUID().uuidString).mov")
@@ -109,7 +111,8 @@ final class ShrinkPreviewModel {
 }
 
 /// The original and the shrunk clip together (stacked or side by side, whichever shows them bigger), playing in
-/// sync and looping; pinch zooms both alike. The screen can be turned to landscape and back.
+/// sync and looping; pinch zooms both alike. The user can switch the arrangement, and turn the screen to
+/// landscape and back.
 struct ShrinkPreviewView: View {
     @State private var model: ShrinkPreviewModel
     @State private var original = AVPlayer()
@@ -121,9 +124,11 @@ struct ShrinkPreviewView: View {
     @State private var isLandscape = false
     /// The space the two clips share, to choose between stacking them and placing them side by side.
     @State private var comparisonSize: CGSize = .zero
+    /// The user's choice of stacked (true) or side by side (false); nil picks whichever shows the clips bigger.
+    @State private var stackedChoice: Bool?
 
-    init(video: VideoAsset, preset: ShrinkPreset, photos: PhotoLibraryService) {
-        _model = State(initialValue: ShrinkPreviewModel(video: video, preset: preset, photos: photos))
+    init(video: VideoAsset, preset: ShrinkPreset, clipSeconds: Int, photos: PhotoLibraryService) {
+        _model = State(initialValue: ShrinkPreviewModel(video: video, preset: preset, clipSeconds: clipSeconds, photos: photos))
     }
 
     var body: some View {
@@ -170,10 +175,21 @@ struct ShrinkPreviewView: View {
         .navigationTitle("Preview")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    withAnimation { stackedChoice = !stacksVertically }
+                } label: {
+                    Label(stacksVertically ? "Side by Side" : "Top and Bottom",
+                          systemImage: stacksVertically ? "rectangle.split.2x1" : "rectangle.split.1x2")
+                }
+                .accessibilityHint(stacksVertically ? "Shows the two clips side by side" : "Shows one clip above the other")
+            }
             if OrientationLock.isPhone {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         isLandscape.toggle()
+                        // A new screen shape: go back to whichever arrangement fits it best.
+                        stackedChoice = nil
                         OrientationLock.rotate(toLandscape: isLandscape)
                     } label: {
                         Label(isLandscape ? "Portrait" : "Landscape",
@@ -202,7 +218,7 @@ struct ShrinkPreviewView: View {
         case .downloading(let fraction):
             progress(fraction > 0 ? "Downloading from iCloud" : "Preparing", fraction: fraction)
         case .encoding(let fraction):
-            progress("Shrinking a 10-second clip", fraction: fraction)
+            progress("Shrinking a \(model.clipSeconds)-second clip", fraction: fraction)
         case .failed(let message):
             Text(message).foregroundStyle(.white).multilineTextAlignment(.center).padding()
         case .ready:
@@ -213,7 +229,7 @@ struct ShrinkPreviewView: View {
     /// Stacked or side by side, whichever shows each clip bigger in the space there is: a landscape video stacks
     /// on an upright screen and sits side by side on a sideways one.
     private var stacksVertically: Bool {
-        ShrinkPreviewLayout.stacks(aspectRatio: displayAspectRatio, in: comparisonSize)
+        stackedChoice ?? ShrinkPreviewLayout.stacks(aspectRatio: displayAspectRatio, in: comparisonSize)
     }
 
     /// The two clips, the same size, zoomed together.

@@ -70,6 +70,12 @@ struct ShrinkPreviewSegmentTests {
         #expect(abs(range.duration.seconds - 10) < 0.01)
     }
 
+    @Test func takesFiveSecondsWhenSetTo() {
+        let range = ShrinkPreviewSegment.range(durationSeconds: 60, length: 5)
+        #expect(abs(range.start.seconds - 27.5) < 0.01)
+        #expect(abs(range.duration.seconds - 5) < 0.01)
+    }
+
     @Test func shortVideoUsesAllOfIt() {
         let range = ShrinkPreviewSegment.range(durationSeconds: 3)
         #expect(range.start.seconds == 0)

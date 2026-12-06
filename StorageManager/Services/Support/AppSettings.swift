@@ -40,6 +40,9 @@ final class AppSettings {
     /// The `WhatsNew.edition` last shown (or skipped by a new install).
     var lastSeenWhatsNewEdition: Int { didSet { defaults.set(lastSeenWhatsNewEdition, forKey: Keys.whatsNew) } }
     var requireBiometricUnlock: Bool { didSet { defaults.set(requireBiometricUnlock, forKey: Keys.biometricLock) } }
+    /// How long the Shrink quality preview is: 5 or 10 seconds.
+    var previewClipSeconds: Int { didSet { defaults.set(previewClipSeconds, forKey: Keys.previewClip) } }
+    static let previewClipChoices = [5, 10]
 
     private enum Keys {
         static let onboarding = "settings.onboardingDone"
@@ -48,6 +51,7 @@ final class AppSettings {
         static let appearance = "settings.appearance"
         static let biometricLock = "settings.requireBiometricUnlock"
         static let whatsNew = "settings.lastSeenWhatsNewEdition"
+        static let previewClip = "settings.previewClipSeconds"
     }
 
     init(defaults: UserDefaults = SharedContainer.defaults) {
@@ -57,6 +61,7 @@ final class AppSettings {
             TransferThrottle.pauseOnLowPowerKey: true,
             Keys.deleteAfterMove: false,
             Keys.useAI: true,
+            Keys.previewClip: 10,
         ])
         hasCompletedOnboarding = defaults.bool(forKey: Keys.onboarding)
         wifiOnly = defaults.bool(forKey: NetworkPolicy.wifiOnlyKey)
@@ -66,5 +71,7 @@ final class AppSettings {
         appearance = AppAppearance(rawValue: defaults.string(forKey: Keys.appearance) ?? "") ?? .system
         requireBiometricUnlock = defaults.bool(forKey: Keys.biometricLock)
         lastSeenWhatsNewEdition = defaults.integer(forKey: Keys.whatsNew)
+        let clip = defaults.integer(forKey: Keys.previewClip)
+        previewClipSeconds = Self.previewClipChoices.contains(clip) ? clip : 10
     }
 }

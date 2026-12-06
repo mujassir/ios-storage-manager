@@ -17,7 +17,7 @@ In the app, What's New shows every feature added since the version a person last
 
 Shrink: make smaller copies of your large videos right on your iPhone. No cloud account needed.
 
-• Pick High Quality (same resolution) or Smaller (up to 1080p), and watch a 10-second preview first
+• Pick High Quality (same resolution) or Smaller (up to 1080p), and watch a short preview first (5 or 10 seconds, set in Settings)
 • Keep the full-quality original safe in your cloud, or delete it once the copy is saved. iOS asks first, and deleted videos stay in Recently Deleted for 30 days
 • If a shrink is stopped, the Storage tab shows what wasn't shrunk and why, and resumes it with one tap
 • Overnight Shrink: turn it on in Settings and Offload shrinks matching videos while your iPhone charges, then frees the space with one tap in the morning

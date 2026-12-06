@@ -44,6 +44,18 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Picker("Preview Clip", selection: $settings.previewClipSeconds) {
+                        ForEach(AppSettings.previewClipChoices, id: \.self) { seconds in
+                            Text("\(seconds) seconds").tag(seconds)
+                        }
+                    }
+                } header: {
+                    Text("Shrink")
+                } footer: {
+                    Text("How long the clip is when you preview a quality before shrinking. A 5-second clip is ready sooner.")
+                }
+
+                Section {
                     Label("Open the Files app › Browse › Offload to see moved videos in folders by year and month. They download when you open them.", systemImage: "folder")
                         .font(.footnote)
                     Label("Add the Storage widget to your Home Screen or Lock Screen to see free space at a glance.", systemImage: "square.grid.2x2")

@@ -18,6 +18,7 @@ struct ShrinkSheet: View {
     @Environment(AccountManager.self) private var accounts
     @Environment(TransferEngine.self) private var transfers
     @Environment(\.modelContext) private var context
+    @Environment(AppSettings.self) private var settings
     @Query(sort: \LinkedAccount.linkedAt) private var linkedAccounts: [LinkedAccount]
     @State private var uploadOriginals = false
     @State private var previewing: VideoAsset?
@@ -53,7 +54,7 @@ struct ShrinkSheet: View {
                         Button {
                             previewing = first
                         } label: {
-                            Label("Preview a 10-Second Clip", systemImage: "eye")
+                            Label("Preview a \(settings.previewClipSeconds)-Second Clip", systemImage: "eye")
                         }
                     }
                 } header: {
@@ -106,7 +107,7 @@ struct ShrinkSheet: View {
             }
             .navigationTitle("Shrink Videos")
             .navigationDestination(item: $previewing) { video in
-                ShrinkPreviewView(video: video, preset: preset, photos: photos)
+                ShrinkPreviewView(video: video, preset: preset, clipSeconds: settings.previewClipSeconds, photos: photos)
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
