@@ -157,7 +157,9 @@ struct RootView: View {
             if phase == .active { Task { await refreshInBackground() } }
         }
         .sheet(isPresented: whatsNewBinding) {
-            WhatsNewView { settings.lastSeenWhatsNewEdition = WhatsNew.edition }
+            WhatsNewView(features: WhatsNew.features(since: settings.lastSeenWhatsNewEdition)) {
+                settings.lastSeenWhatsNewEdition = WhatsNew.edition
+            }
         }
         .sheet(isPresented: welcomeBackBinding) {
             WelcomeBackView(accounts: accountsNeedingReconnect) {

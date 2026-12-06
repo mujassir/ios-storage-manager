@@ -17,6 +17,10 @@ struct SettingsView: View {
     @State private var rebuildMessage: String?
     @State private var isRebuilding = false
     @State private var showingWhatsNew = false
+    @State private var isCheckingForUpdates = false
+    @State private var updateOutcome: UpdateCheck.Outcome?
+    @State private var updateCheckFailed = false
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         @Bindable var settings = settings
@@ -145,8 +149,34 @@ struct SettingsView: View {
                                 .foregroundStyle(.tertiary)
                         }
                     }
+                    Button {
+                        Task { await checkForUpdates() }
+                    } label: {
+                        HStack {
+                            Text("Check for Updates").foregroundStyle(.primary)
+                            Spacer()
+                            if isCheckingForUpdates {
+                                ProgressView()
+                            } else {
+                                Image(systemName: "arrow.down.circle")
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(.tertiary)
+                            }
+                        }
+                    }
+                    .disabled(isCheckingForUpdates)
                     LabeledContent("Version", value: Self.appVersionLabel)
                 }
+            }
+            .alert(updateAlertTitle, isPresented: updateAlertBinding) {
+                if case .available(_, _, let storeURL) = updateOutcome {
+                    Button("Update") { openURL(storeURL) }
+                    Button("Not Now", role: .cancel) {}
+                } else {
+                    Button("OK", role: .cancel) {}
+                }
+            } message: {
+                Text(updateAlertMessage)
             }
             .navigationTitle("Settings")
             .sheet(isPresented: $showingWhatsNew) {
@@ -164,6 +194,41 @@ struct SettingsView: View {
     }
 
     /// Marketing version plus build, e.g. "1.0 (4)".
+    private func checkForUpdates() async {
+        isCheckingForUpdates = true
+        defer { isCheckingForUpdates = false }
+        let current = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+        do {
+            updateOutcome = try await UpdateCheck.check(bundleID: AppConfig.bundleID, current: current,
+                                                        region: Locale.current.region?.identifier)
+        } catch {
+            updateCheckFailed = true
+        }
+    }
+
+    private var updateAlertBinding: Binding<Bool> {
+        Binding(get: { updateOutcome != nil || updateCheckFailed },
+                set: { if !$0 { updateOutcome = nil; updateCheckFailed = false } })
+    }
+
+    private var updateAlertTitle: String {
+        switch updateOutcome {
+        case .available(let version, _, _): "Offload \(version) Is Available"
+        case .upToDate: "You're Up to Date"
+        case .notListed: "Not in the App Store Here"
+        case nil: "Couldn't Check for Updates"
+        }
+    }
+
+    private var updateAlertMessage: String {
+        switch updateOutcome {
+        case .available(_, let current, _): "You have version \(current). Update from the App Store to get the latest features and fixes."
+        case .upToDate(let current): "Offload \(current) is the latest version."
+        case .notListed: "Offload isn't available in the App Store in your region yet."
+        case nil: "Check your internet connection and try again."
+        }
+    }
+
     private static var appVersionLabel: String {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
