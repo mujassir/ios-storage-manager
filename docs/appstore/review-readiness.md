@@ -1,4 +1,12 @@
-# App Review readiness: Offload 1.3.0
+# App Review readiness: Offload 1.4.0 and 1.3.0
+
+## 1.4.0 (build 1)
+
+**Submitted for review on December 7, 2026** (mujassir/ios-storage-manager#27): Waiting for Review, with build **1.4.0 (1)** (`release/1.4.0` at 2b9d90f). 1.3.0 (2) was live, released December 6. Arabic (ar-SA) localization added: name, subtitle, description, promotional text, keywords and URLs from `metadata-ar.md`, What's New from `whats-new-1.4.0.md`, 10 iPhone and 10 iPad Arabic screenshots. English What's New from `whats-new-1.4.0.md`. Review notes 3,959 characters (`review-notes.md`). Automatic release, no earlier than December 7, 11 PM.
+
+Known gap: build 1 lacks the right-to-left and Arabic text fixes in 27a38bf (jumbled Shrink row text, "iPhone" on the iPad storage card, double period after sizes, digits and parentheses). The Arabic screenshots were taken with those fixes. Submitted with build 1 by decision; if App Review flags any of these, submit 1.4.0 (2) built from 27a38bf or later. Not done before submission: the TestFlight device check in English and Arabic.
+
+## 1.3.0 (build 2)
 
 Checked on December 6, 2026 for version 1.3.0, build 2 (mujassir/ios-storage-manager#26, `release/1.3.0` at f2058b5).
 
