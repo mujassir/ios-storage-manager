@@ -61,7 +61,7 @@ final class AppSettings {
             TransferThrottle.pauseOnLowPowerKey: true,
             Keys.deleteAfterMove: false,
             Keys.useAI: true,
-            Keys.previewClip: 10,
+            Keys.previewClip: 5,
         ])
         hasCompletedOnboarding = defaults.bool(forKey: Keys.onboarding)
         wifiOnly = defaults.bool(forKey: NetworkPolicy.wifiOnlyKey)
@@ -72,6 +72,6 @@ final class AppSettings {
         requireBiometricUnlock = defaults.bool(forKey: Keys.biometricLock)
         lastSeenWhatsNewEdition = defaults.integer(forKey: Keys.whatsNew)
         let clip = defaults.integer(forKey: Keys.previewClip)
-        previewClipSeconds = Self.previewClipChoices.contains(clip) ? clip : 10
+        previewClipSeconds = Self.previewClipChoices.contains(clip) ? clip : 5
     }
 }
