@@ -56,15 +56,6 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Label("Open the Files app › Browse › Offload to see moved videos in folders by year and month. They download when you open them.", systemImage: "folder")
-                        .font(.footnote)
-                    Label("Add the Storage widget to your Home Screen or Lock Screen to see free space at a glance.", systemImage: "square.grid.2x2")
-                        .font(.footnote)
-                } header: {
-                    Text("Files & Widgets")
-                }
-
-                Section {
                     Picker("Appearance", selection: $settings.appearance) {
                         ForEach(AppAppearance.allCases) { option in
                             Text(option.title).tag(option)

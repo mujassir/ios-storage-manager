@@ -2910,16 +2910,6 @@
         }
       }
     },
-    "Add the Storage widget to your Home Screen or Lock Screen to see free space at a glance.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أضف أداة «التخزين» إلى الشاشة الرئيسية أو شاشة القفل لترى المساحة المتاحة بنظرة."
-          }
-        }
-      }
-    },
     "Added %lld videos. %lld accounts couldn't be read.": {
       "localizations": {
         "ar": {
@@ -4683,16 +4673,6 @@
         }
       }
     },
-    "Files & Widgets": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الملفات والأدوات"
-          }
-        }
-      }
-    },
     "Free %@": {
       "localizations": {
         "ar": {
@@ -6373,16 +6353,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "فتح إعدادات iOS"
-          }
-        }
-      }
-    },
-    "Open the Files app › Browse › Offload to see moved videos in folders by year and month. They download when you open them.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "افتح تطبيق الملفات ‹ تصفح ‹ Offload لترى الفيديوهات المنقولة في مجلدات حسب السنة والشهر. تُنزّل عند فتحها."
           }
         }
       }

@@ -104,8 +104,6 @@ STRINGS = {
     "A video is only deleted after the cloud copy is verified.": "لا يُحذف أي فيديو إلا بعد التحقق من نسخته في السحابة.",
     "Accounts": "الحسابات",
     "Add a Cloud Account": "إضافة حساب سحابي",
-    "Add the Storage widget to your Home Screen or Lock Screen to see free space at a glance.":
-        "أضف أداة «التخزين» إلى الشاشة الرئيسية أو شاشة القفل لترى المساحة المتاحة بنظرة.",
     "All": "الكل",
     "All Clouds": "كل السحابات",
     "Allow Photos Access": "السماح بالوصول إلى الصور",
@@ -227,7 +225,6 @@ STRINGS = {
 
     # F
     "Favorite": "مفضّل",
-    "Files & Widgets": "الملفات والأدوات",
     "Free %@": "تحرير %@",
     "Free space not shared": "المساحة المتاحة غير معروضة",
     "Free up your iPhone": "حرّر مساحة جهازك",
@@ -378,8 +375,6 @@ STRINGS = {
     "Open Photos": "فتح الصور",
     "Open Settings": "فتح الإعدادات",
     "Open iOS Settings": "فتح إعدادات iOS",
-    "Open the Files app › Browse › Offload to see moved videos in folders by year and month. They download when you open them.":
-        "افتح تطبيق الملفات ‹ تصفح ‹ Offload لترى الفيديوهات المنقولة في مجلدات حسب السنة والشهر. تُنزّل عند فتحها.",
     "Opens Offload in iPhone Settings. Tap Language there to pick English or Arabic.":
         "يفتح صفحة Offload في إعدادات iPhone. اضغط «اللغة» هناك لاختيار الإنجليزية أو العربية.",
     "Opens iOS Settings": "يفتح إعدادات iOS",
