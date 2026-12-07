@@ -113,7 +113,7 @@ struct StorageWidgetView: View {
 
     private var phoneSummary: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label("iPhone", systemImage: "iphone").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Label(UIDevice.current.model, systemImage: UIDevice.current.userInterfaceIdiom == .pad ? "ipad" : "iphone").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             Text(ByteFormatting.string(entry.device.availableBytes))
                 .font(.title2.bold()).minimumScaleFactor(0.6).lineLimit(1)
             Text("free").font(.caption).foregroundStyle(.secondary)

@@ -230,7 +230,8 @@ struct ShrinkSheet: View {
     private func rowDetail(_ video: VideoAsset, estimate: ShrinkEstimate) -> String {
         let from = ShrinkEstimate.resolutionLabel(width: video.pixelWidth, height: video.pixelHeight)
         let to = ShrinkEstimate.resolutionLabel(width: estimate.outputWidth, height: estimate.outputHeight)
-        let resolution = from == to ? from : "\(from) → \(to)"
-        return "\(resolution), \(ByteFormatting.string(estimate.originalBytes)) → \(ByteFormatting.string(estimate.estimatedBytes))"
+        let resolution = from == to ? from : String(localized: "\(from) → \(to)", comment: "Resolution before and after shrinking")
+        return String(localized: "\(resolution), \(ByteFormatting.string(estimate.originalBytes)) → \(ByteFormatting.string(estimate.estimatedBytes))",
+                      comment: "Shrink row: resolution, size now → estimated size")
     }
 }

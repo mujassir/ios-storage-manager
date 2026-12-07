@@ -54,6 +54,8 @@ STRINGS = {
     "%@ only shares free space with apps that can read all your files. Offload can only see its own folder.":
         "خدمة %@ لا تُظهر المساحة المتاحة إلا للتطبيقات التي تقرأ كل ملفاتك. تطبيق Offload لا يرى إلا مجلده الخاص.",
     "%@ used by Offload": "%@ يستخدمها Offload",
+    "%@ → %@": "%1$@ ← %2$@",
+    "%@, %@ → %@": "%1$@، %2$@ ← %3$@",
     "%@ → about %@": "%1$@ ← حوالي %2$@",
     "%@, with %@": "%1$@، بـ%2$@",
     "%@G": "%@ غ",
@@ -95,10 +97,10 @@ STRINGS = {
     "Up to 1080p": "حتى 1080p",
 
     # Cloud plans
-    "15 GB free (shared with Gmail and Google Photos)": "15 غ.ب مجانًا (مشتركة مع Gmail وصور Google)",
-    "2 GB free with Dropbox Basic": "2 غ.ب مجانًا مع Dropbox Basic",
-    "5 GB free with a Microsoft account": "5 غ.ب مجانًا مع حساب Microsoft",
-    "Up to 10 GB free with pCloud": "حتى 10 غ.ب مجانًا مع pCloud",
+    "15 GB free (shared with Gmail and Google Photos)": "١٥ غ.ب مجانًا، مشتركة مع Gmail وصور Google",
+    "2 GB free with Dropbox Basic": "٢ غ.ب مجانًا مع Dropbox Basic",
+    "5 GB free with a Microsoft account": "٥ غ.ب مجانًا مع حساب Microsoft",
+    "Up to 10 GB free with pCloud": "حتى ١٠ غ.ب مجانًا مع pCloud",
 
     # A
     "A video is only deleted after the cloud copy is verified.": "لا يُحذف أي فيديو إلا بعد التحقق من نسخته في السحابة.",
@@ -195,7 +197,7 @@ STRINGS = {
     "Delete the smaller copy?": "حذف النسخة الأصغر؟",
     "Deleted": "سيُحذف",
     "Deleted %@ of videos that are safe in your cloud.": "تم حذف %@ من فيديوهات محفوظة بأمان في سحابتك.",
-    "Deleted the originals of your shrunk videos, %@.": "تم حذف أصليات فيديوهاتك المصغّرة، %@.",
+    "Deleted the originals of your shrunk videos, %@.": "تم حذف أصليات فيديوهاتك المصغّرة، %@",
     "Deletes the video from %@ and removes it from the Library.": "يحذف الفيديو من %@ ويزيله من المكتبة.",
     "Deselect": "إلغاء التحديد",
     "Deselect all": "إلغاء تحديد الكل",
@@ -215,11 +217,11 @@ STRINGS = {
     "Each full-quality original is uploaded and verified first, then shrunk; the smaller copy stays in Photos and the original is deleted from your iPhone. Nothing is lost.":
         "يُرفع كل أصلي بجودته الكاملة ويُتحقق منه أولًا، ثم يُصغّر؛ تبقى النسخة الأصغر في الصور ويُحذف الأصلي من جهازك. لا يضيع شيء.",
     "Each original has the same date, length and place as a smaller copy Offload made. When there's more than one copy, the High Quality one is kept; tap another copy to keep it instead. Deleted videos stay in Recently Deleted for 30 days.":
-        "لكل أصلي نفس التاريخ والمدة والمكان لنسخة أصغر صنعها Offload. إذا وُجدت أكثر من نسخة، تبقى نسخة الجودة العالية؛ اضغط على نسخة أخرى لإبقائها بدلًا منها. تبقى الفيديوهات المحذوفة في «المحذوفة مؤخرًا» 30 يومًا.",
+        "لكل أصلي نفس التاريخ والمدة والمكان لنسخة أصغر صنعها Offload. إذا وُجدت أكثر من نسخة، تبقى نسخة الجودة العالية؛ اضغط على نسخة أخرى لإبقائها بدلًا منها. تبقى الفيديوهات المحذوفة في «المحذوفة مؤخرًا» ٣٠ يومًا.",
     "Each smaller copy is checked before its original is deleted. iOS will ask you to confirm once, and keeps the originals in Recently Deleted for 30 days.":
-        "يتم فحص كل نسخة أصغر قبل حذف أصليها. سيطلب منك نظام iOS التأكيد مرة واحدة، ويحتفظ بالأصليات في «المحذوفة مؤخرًا» 30 يومًا.",
+        "يتم فحص كل نسخة أصغر قبل حذف أصليها. سيطلب منك نظام iOS التأكيد مرة واحدة، ويحتفظ بالأصليات في «المحذوفة مؤخرًا» ٣٠ يومًا.",
     "Each video is checked against the cloud copy before it's deleted. iOS will ask you to confirm once, and keeps deleted videos in Recently Deleted for 30 days.":
-        "تتم مطابقة كل فيديو مع نسخته في السحابة قبل حذفه. سيطلب منك نظام iOS التأكيد مرة واحدة، ويحتفظ بالفيديوهات المحذوفة في «المحذوفة مؤخرًا» 30 يومًا.",
+        "تتم مطابقة كل فيديو مع نسخته في السحابة قبل حذفه. سيطلب منك نظام iOS التأكيد مرة واحدة، ويحتفظ بالفيديوهات المحذوفة في «المحذوفة مؤخرًا» ٣٠ يومًا.",
     "Enabled": "مفعّلة",
     "Expanded": "موسّع",
 
@@ -351,7 +353,7 @@ STRINGS = {
     "Offload needs access to your Photos library. You can allow it in Settings.":
         "يحتاج تطبيق Offload إلى الوصول إلى مكتبة الصور. يمكنك السماح بذلك من الإعدادات.",
     "Offload only gets access to its own folder (OneDrive, Dropbox, pCloud) or files it creates (Google Drive). It can't see your other files.":
-        "يصل تطبيق Offload إلى مجلده الخاص فقط (OneDrive وDropbox وpCloud) أو إلى الملفات التي ينشئها (Google Drive). لا يرى ملفاتك الأخرى.",
+        "يصل تطبيق Offload إلى مجلده الخاص فقط في OneDrive وDropbox وpCloud، وإلى الملفات التي ينشئها فقط في Google Drive. لا يرى ملفاتك الأخرى.",
     "Offload signs out of %@ on this iPhone. Files in %@ aren't touched.":
         "يسجّل تطبيق Offload الخروج من %1$@ على هذا الـ iPhone. لا تُمس الملفات في %2$@.",
     "Offload signs out of %@ on this iPhone. Your videos stay in %@ either way. Keep them in your library to play and restore them again after reconnecting.":
@@ -495,7 +497,7 @@ STRINGS = {
     "Shrinking happens on this iPhone. Date, place, favorites and albums are kept, and smaller copies get a dot in your video list. The estimate is adjusted from your past shrinks.":
         "يتم التصغير على هذا الـ iPhone. يبقى التاريخ والمكان والمفضلة والألبومات، وتظهر النسخ الأصغر بنقطة في قائمة الفيديوهات. التقدير معدّل بناءً على تصغيراتك السابقة.",
     "Shrinking is done. Open Offload and approve deleting the originals to free %@.":
-        "انتهى التصغير. افتح Offload ووافق على حذف الأصليات لتحرير %@.",
+        "انتهى التصغير. افتح Offload ووافق على حذف الأصليات لتحرير %@",
     "Shrinking is fastest with Offload open. Keep your iPhone plugged in for long videos.":
         "التصغير أسرع وتطبيق Offload مفتوح. أبقِ جهازك على الشاحن للفيديوهات الطويلة.",
     "Shrunk": "مُصغّرة",
@@ -520,7 +522,7 @@ STRINGS = {
     "Smaller HEVC copies stay in Photos, made on this iPhone. No cloud account needed.":
         "نسخ أصغر بصيغة HEVC تبقى في الصور، تُصنع على هذا الـ iPhone. بدون حساب سحابي.",
     "Smaller copies already saved stay in Photos.": "النسخ الأصغر المحفوظة تبقى في الصور.",
-    "Smaller copies are in Photos. Open Offload to free %@.": "النسخ الأصغر في الصور. افتح Offload لتحرير %@.",
+    "Smaller copies are in Photos. Open Offload to free %@.": "النسخ الأصغر في الصور. افتح Offload لتحرير %@",
     "Smaller copies are marked with a dot in your video list.": "النسخ الأصغر عليها نقطة في قائمة الفيديوهات.",
     "Smallest First": "الأصغر أولًا",
     "Smart titles and search": "عناوين ذكية وبحث",
@@ -557,12 +559,12 @@ STRINGS = {
     "The new copy wasn't smaller, so the original was kept.": "النسخة الجديدة لم تكن أصغر، لذلك بقي الأصلي.",
     "The original stays and keeps using its full space.": "يبقى الأصلي ويستمر في استخدام مساحته كاملة.",
     "The originals were kept next to the smaller copies. Delete them from Originals with Smaller Copies on the Storage tab to free %@.":
-        "بقيت الأصليات بجانب النسخ الأصغر. احذفها من «أصليات لها نسخ أصغر» في تبويب «التخزين» لتحرير %@.",
+        "بقيت الأصليات بجانب النسخ الأصغر. احذفها من «أصليات لها نسخ أصغر» في تبويب «التخزين» لتحرير %@",
     "The server sent an unexpected response.": "أرسل الخادم ردًا غير متوقع.",
     "The smaller copies are added next to the originals. No space is freed until you delete the originals yourself.":
         "تُضاف النسخ الأصغر بجانب الأصليات. لا تتحرر أي مساحة حتى تحذف الأصليات بنفسك.",
     "The smaller copies are in Photos, but the originals weren't deleted because deletion wasn't confirmed. Delete them from Originals with Smaller Copies on the Storage tab to free %@.":
-        "النسخ الأصغر في الصور، لكن الأصليات لم تُحذف لأن الحذف لم يُؤكَّد. احذفها من «أصليات لها نسخ أصغر» في تبويب «التخزين» لتحرير %@.",
+        "النسخ الأصغر في الصور، لكن الأصليات لم تُحذف لأن الحذف لم يُؤكَّد. احذفها من «أصليات لها نسخ أصغر» في تبويب «التخزين» لتحرير %@",
     "The smaller copy didn't check out, so the original was kept.": "النسخة الأصغر لم تجتز الفحص، لذلك بقي الأصلي.",
     "The upload didn't finish. It will be retried.": "لم يكتمل الرفع. ستتم إعادة المحاولة.",
     "The videos are safe in your cloud, but weren't deleted from your iPhone because deletion wasn't confirmed.":
@@ -674,8 +676,7 @@ STRINGS = {
     "iCloud sync is off in this build, so your cloud library is saved on this iPhone and in each cloud account only.":
         "مزامنة iCloud مقفلة في هذا الإصدار، لذلك تُحفظ مكتبتك السحابية على هذا الجهاز وفي كل حساب سحابي فقط.",
     "iOS keeps deleted videos for 30 days. To free the space now, open Photos › Collections › Recently Deleted, tap Select, then Delete All.":
-        "يحتفظ نظام iOS بالفيديوهات المحذوفة 30 يومًا. لتحرير المساحة الآن، افتح الصور ‹ المجموعات ‹ المحذوفة مؤخرًا، واضغط «تحديد» ثم «حذف الكل».",
-    "iPhone": "iPhone",
+        "يحتفظ نظام iOS بالفيديوهات المحذوفة ٣٠ يومًا. لتحرير المساحة الآن، افتح الصور ‹ المجموعات ‹ المحذوفة مؤخرًا، واضغط «تحديد» ثم «حذف الكل».",
     "your cloud": "سحابتك",
 }
 
@@ -791,14 +792,14 @@ PLURALS = {
         "en": ("%#@n@ a shrunk copy in Photos. Delete %#@originals@ to free %2$@.",
                {"n": (1, en("%arg video has", "%arg videos have")),
                 "originals": (1, en("the original", "the originals"))}),
-        "ar": ("لديك %#@n@ في الصور. احذف الأصليات لتحرير %2$@.", {"n": (1, WITH_SHRUNK_COPY)}),
+        "ar": ("لديك %#@n@ في الصور. احذف الأصليات لتحرير %2$@", {"n": (1, WITH_SHRUNK_COPY)}),
     },
     "%lld videos have shrunk copies in Photos. Delete the originals and %lld extra copies to free %@.": {
         "en": ("%#@n@ shrunk copies in Photos. Delete %#@originals@ and %#@extras@ to free %3$@.",
                {"n": (1, en("%arg video has", "%arg videos have")),
                 "originals": (1, en("the original", "the originals")),
                 "extras": (2, en("%arg extra copy", "%arg extra copies"))}),
-        "ar": ("لديك %#@n@ في الصور. احذف الأصليات و%#@extras@ لتحرير %3$@.",
+        "ar": ("لديك %#@n@ في الصور. احذف الأصليات و%#@extras@ لتحرير %3$@",
                {"n": (1, WITH_SHRUNK_COPY),
                 "extras": (2, forms("نسخة إضافية واحدة", "نسختين إضافيتين", "%arg نسخ إضافية",
                                     "%arg نسخة إضافية", "%arg نسخة إضافية"))}),
@@ -811,7 +812,7 @@ PLURALS = {
     },
     "%lld videos match now, saving about %@.": {
         "en": ("%#@n@ now, saving about %2$@.", {"n": (1, en("%arg video matches", "%arg videos match"))}),
-        "ar": ("يطابق الآن %#@n@، بتوفير حوالي %2$@.", {"n": (1, CLIPS)}),
+        "ar": ("يطابق الآن %#@n@، بتوفير حوالي %2$@", {"n": (1, CLIPS)}),
     },
     "Your rules match %lld videos (%@). They'll move overnight while charging, or you can move them now.": {
         "en": ("Your rules match %#@n@ (%2$@). %#@they@ overnight while charging, or you can move %#@them@ now.",
@@ -826,7 +827,7 @@ PLURALS = {
     },
     "Shrunk %lld videos, %@ to free.": {
         "en": ("Shrunk %#@n@, %2$@ to free.", {"n": (1, en("%arg video", "%arg videos"))}),
-        "ar": ("تم تصغير %#@n@، ويمكن تحرير %2$@.", {"n": (1, CLIPS)}),
+        "ar": ("تم تصغير %#@n@، ويمكن تحرير %2$@", {"n": (1, CLIPS)}),
     },
     "Shrink %lld large videos, save about %@": {
         "en": ("Shrink %#@n@, save about %2$@", {"n": (1, en("%arg large video", "%arg large videos"))}),
@@ -835,7 +836,7 @@ PLURALS = {
     },
     "Shrinking %lld videos would save about %@.": {
         "en": ("Shrinking %#@n@ would save about %2$@.", {"n": (1, en("%arg video", "%arg videos"))}),
-        "ar": ("تصغير %#@n@ يوفر حوالي %2$@.", {"n": (1, CLIPS)}),
+        "ar": ("تصغير %#@n@ يوفر حوالي %2$@", {"n": (1, CLIPS)}),
     },
     "Added %lld videos. %lld accounts couldn't be read.": {
         "en": ("Added %#@n@. %#@accounts@ couldn't be read.",

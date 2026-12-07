@@ -372,7 +372,7 @@ struct DashboardView: View {
 
     private var phoneCard: some View {
         Card {
-            Label("iPhone", systemImage: "iphone").font(.headline)
+            Label(UIDevice.current.model, systemImage: UIDevice.current.userInterfaceIdiom == .pad ? "ipad" : "iphone").font(.headline)
             UsageBar(used: scanner.deviceStorage.usedBytes, total: scanner.deviceStorage.totalBytes)
             HStack {
                 Text("\(ByteFormatting.string(scanner.deviceStorage.availableBytes)) free")

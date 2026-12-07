@@ -16,7 +16,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "15 غ.ب مجانًا (مشتركة مع Gmail وصور Google)"
+            "value": "١٥ غ.ب مجانًا، مشتركة مع Gmail وصور Google"
           }
         }
       }
@@ -26,7 +26,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "2 غ.ب مجانًا مع Dropbox Basic"
+            "value": "٢ غ.ب مجانًا مع Dropbox Basic"
           }
         }
       }
@@ -36,7 +36,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "5 غ.ب مجانًا مع حساب Microsoft"
+            "value": "٥ غ.ب مجانًا مع حساب Microsoft"
           }
         }
       }
@@ -256,7 +256,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "حتى 10 غ.ب مجانًا مع pCloud"
+            "value": "حتى ١٠ غ.ب مجانًا مع pCloud"
           }
         }
       }
