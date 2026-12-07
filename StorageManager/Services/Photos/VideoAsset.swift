@@ -43,11 +43,11 @@ nonisolated enum VideoSort: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .largest: "Largest First"
-        case .smallest: "Smallest First"
-        case .newest: "Newest First"
-        case .oldest: "Oldest First"
-        case .longest: "Longest First"
+        case .largest: String(localized: "Largest First")
+        case .smallest: String(localized: "Smallest First")
+        case .newest: String(localized: "Newest First")
+        case .oldest: String(localized: "Oldest First")
+        case .longest: String(localized: "Longest First")
         }
     }
 
@@ -92,12 +92,12 @@ nonisolated enum VideoFilter: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .all: "All"
-        case .large: "Large"
-        case .old: "Over 1 Year"
-        case .screenRecordings: "Screen Recordings"
-        case .onPhoneOnly: "Frees Space"
-        case .shrunk: "Shrunk"
+        case .all: String(localized: "All")
+        case .large: String(localized: "Large")
+        case .old: String(localized: "Over 1 Year")
+        case .screenRecordings: String(localized: "Screen Recordings")
+        case .onPhoneOnly: String(localized: "Frees Space")
+        case .shrunk: String(localized: "Shrunk")
         }
     }
 

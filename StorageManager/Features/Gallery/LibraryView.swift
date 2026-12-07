@@ -80,7 +80,7 @@ struct LibraryView: View {
                 } header: {
                     if !videos.isEmpty {
                         HStack(spacing: 12) {
-                            Text("\(filtered.count) video\(filtered.count == 1 ? "" : "s") · \(ByteFormatting.string(filtered.reduce(0) { $0 + $1.sizeBytes }))")
+                            Text("\(filtered.count) videos · \(ByteFormatting.string(filtered.reduce(0) { $0 + $1.sizeBytes }))")
                             Spacer()
                             cloudFilterMenu
                         }
@@ -182,7 +182,7 @@ private struct PendingRow: View {
                     if job.state.isWaitingForNetwork {
                         Image(systemName: "wifi.exclamationmark").accessibilityHidden(true)
                     }
-                    Text(job.state == .waiting ? "In queue" : job.state.label)
+                    Text(job.state == .waiting ? String(localized: "In queue") : job.state.label)
                         .lineLimit(2)
                     Spacer(minLength: 8)
                     Text(ByteFormatting.string(job.video.sizeBytes))

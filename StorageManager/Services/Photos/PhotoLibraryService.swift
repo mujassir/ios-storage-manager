@@ -12,10 +12,10 @@ enum PhotoLibraryError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notAuthorized: "Offload needs access to your Photos library. You can allow it in Settings."
-        case .assetNotFound: "This video is no longer in your Photos library."
-        case .noVideoResource: "Couldn't read the original video file."
-        case .thumbnailFailed: "Couldn't create a thumbnail."
+        case .notAuthorized: String(localized: "Offload needs access to your Photos library. You can allow it in Settings.")
+        case .assetNotFound: String(localized: "This video is no longer in your Photos library.")
+        case .noVideoResource: String(localized: "Couldn't read the original video file.")
+        case .thumbnailFailed: String(localized: "Couldn't create a thumbnail.")
         }
     }
 }

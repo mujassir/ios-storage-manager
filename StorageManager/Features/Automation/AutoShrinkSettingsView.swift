@@ -54,7 +54,7 @@ struct AutoShrinkSettingsView: View {
                     let saving = ShrinkPlan(videos: plan, preset: rule.preset).savedBytes
                     Text(plan.isEmpty
                          ? "No videos on this iPhone match right now."
-                         : "\(plan.count) video\(plan.count == 1 ? "" : "s") match now, saving about \(ByteFormatting.string(saving)).")
+                         : "\(plan.count) videos match now, saving about \(ByteFormatting.string(saving)).")
                         .foregroundStyle(.secondary)
                 }
             }

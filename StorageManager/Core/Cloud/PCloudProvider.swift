@@ -251,7 +251,7 @@ final class PCloudProvider: CloudProvider {
         struct Status: Decodable { let result: Int; let error: String? }
         let status = try JSONDecoder.api.decode(Status.self, from: data)
         guard status.result != 0 else { return }
-        let message = status.error ?? "pCloud error \(status.result)"
+        let message = status.error ?? String(localized: "pCloud error \(status.result)")
         switch status.result {
         // Log in required / failed, invalid or expired access token.
         case 1000, 2000, 2094, 2095: throw OAuthError.noRefreshToken

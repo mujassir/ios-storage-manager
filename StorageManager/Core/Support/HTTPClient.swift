@@ -12,8 +12,8 @@ nonisolated enum HTTPError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidResponse: "The server sent an unexpected response."
-        case .status(let code, let message): "Server error \(code): \(message)"
+        case .invalidResponse: String(localized: "The server sent an unexpected response.")
+        case .status(let code, let message): String(localized: "Server error \(code): \(message)")
         }
     }
 
@@ -63,7 +63,7 @@ nonisolated enum NetworkPolicy {
 /// An upload was held back because "Upload on Wi-Fi only" is on and the device is on cellular.
 nonisolated struct WiFiRequiredError: LocalizedError {
     var errorDescription: String? {
-        "Upload on Wi-Fi only is on. Connect to Wi-Fi, or turn it off in Settings to upload over cellular."
+        String(localized: "Upload on Wi-Fi only is on. Connect to Wi-Fi, or turn it off in Settings to upload over cellular.")
     }
 }
 
@@ -120,7 +120,7 @@ final class AuthorizedHTTPClient {
         let (tempURL, response) = try await session.download(for: request)
         guard let http = response as? HTTPURLResponse else { throw HTTPError.invalidResponse }
         guard (200..<300).contains(http.statusCode) else {
-            throw HTTPError.status(http.statusCode, "Download failed")
+            throw HTTPError.status(http.statusCode, String(localized: "Download failed"))
         }
         try? FileManager.default.removeItem(at: destination)
         try FileManager.default.moveItem(at: tempURL, to: destination)
@@ -132,7 +132,7 @@ final class AuthorizedHTTPClient {
             if let message = object["error_description"] as? String { return message }
             if let message = object["error"] as? String { return message }
         }
-        return String(data: data.prefix(300), encoding: .utf8) ?? "Unknown error"
+        return String(data: data.prefix(300), encoding: .utf8) ?? String(localized: "Unknown error")
     }
 }
 

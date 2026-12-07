@@ -81,7 +81,7 @@ nonisolated struct ShrinkSuggestion: Equatable, Sendable {
 
     /// "Shrink 12 large videos, save about 9 GB".
     var title: String {
-        "Shrink \(videos.count) large video\(videos.count == 1 ? "" : "s"), save about \(ByteFormatting.string(savedBytes))"
+        String(localized: "Shrink \(videos.count) large videos, save about \(ByteFormatting.string(savedBytes))")
     }
 }
 

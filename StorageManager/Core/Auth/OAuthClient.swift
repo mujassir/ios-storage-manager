@@ -33,11 +33,11 @@ nonisolated enum OAuthError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notConfigured(let provider): "\(provider) isn't configured yet. Add its client ID to Secrets.xcconfig (see docs/SETUP.md)."
-        case .missingCode: "Sign-in didn't return an authorization code."
-        case .stateMismatch: "Sign-in response didn't match the request. Please try again."
-        case .providerError(let message): "Sign-in failed: \(message)"
-        case .noRefreshToken: "Your session expired. Please reconnect the account."
+        case .notConfigured(let provider): String(localized: "\(provider) isn't configured yet. Add its client ID to Secrets.xcconfig (see docs/SETUP.md).")
+        case .missingCode: String(localized: "Sign-in didn't return an authorization code.")
+        case .stateMismatch: String(localized: "Sign-in response didn't match the request. Please try again.")
+        case .providerError(let message): String(localized: "Sign-in failed: \(message)")
+        case .noRefreshToken: String(localized: "Your session expired. Please reconnect the account.")
         }
     }
 }

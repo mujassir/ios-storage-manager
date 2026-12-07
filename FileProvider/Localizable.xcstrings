@@ -1,0 +1,296 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ isn't configured yet. Add its client ID to Secrets.xcconfig (see docs/SETUP.md).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خدمة %@ غير مُعدّة بعد. أضف معرّف العميل الخاص بها إلى Secrets.xcconfig (راجع docs/SETUP.md)."
+          }
+        }
+      }
+    },
+    "15 GB free (shared with Gmail and Google Photos)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 غ.ب مجانًا (مشتركة مع Gmail وصور Google)"
+          }
+        }
+      }
+    },
+    "2 GB free with Dropbox Basic": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 غ.ب مجانًا مع Dropbox Basic"
+          }
+        }
+      }
+    },
+    "5 GB free with a Microsoft account": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 غ.ب مجانًا مع حساب Microsoft"
+          }
+        }
+      }
+    },
+    "Already shrunk with High Quality. Choose Smaller to shrink it further.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم تصغيره بالجودة العالية. اختر «حجم أصغر» لتصغيره أكثر."
+          }
+        }
+      }
+    },
+    "Already shrunk, skipped": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مُصغّر سابقًا، تم تخطيه"
+          }
+        }
+      }
+    },
+    "Already shrunk. Shrinking it again would lower the quality for little gain.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم تصغيره سابقًا. تصغيره مرة أخرى يقلل الجودة مقابل توفير بسيط."
+          }
+        }
+      }
+    },
+    "Download failed": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فشل التنزيل"
+          }
+        }
+      }
+    },
+    "Google account": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حساب Google"
+          }
+        }
+      }
+    },
+    "HEVC at the same resolution. Looks the same on a phone or TV.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بصيغة HEVC وبنفس الدقة. يبدو كما هو على الجوال أو التلفاز."
+          }
+        }
+      }
+    },
+    "HEVC at up to 1080p, at a lower bitrate. Best for videos you mostly watch on a phone.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بصيغة HEVC حتى 1080p وبمعدل بت أقل. الأفضل للفيديوهات التي تشاهدها غالبًا على الجوال."
+          }
+        }
+      }
+    },
+    "High Quality": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جودة عالية"
+          }
+        }
+      }
+    },
+    "Keychain error %d.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خطأ في سلسلة المفاتيح %d."
+          }
+        }
+      }
+    },
+    "Not enough free space in your connected clouds.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد مساحة كافية في سحاباتك المربوطة."
+          }
+        }
+      }
+    },
+    "Server error %lld: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خطأ في الخادم %1$lld: %2$@"
+          }
+        }
+      }
+    },
+    "Sign-in didn't return an authorization code.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُرجع تسجيل الدخول رمز التفويض."
+          }
+        }
+      }
+    },
+    "Sign-in failed: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فشل تسجيل الدخول: %@"
+          }
+        }
+      }
+    },
+    "Sign-in response didn't match the request. Please try again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رد تسجيل الدخول لا يطابق الطلب. حاول مرة أخرى."
+          }
+        }
+      }
+    },
+    "Smaller": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حجم أصغر"
+          }
+        }
+      }
+    },
+    "Streaming failed": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فشل البث"
+          }
+        }
+      }
+    },
+    "The cloud didn't provide a playable link.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم توفر السحابة رابطًا قابلًا للتشغيل."
+          }
+        }
+      }
+    },
+    "The server sent an unexpected response.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أرسل الخادم ردًا غير متوقع."
+          }
+        }
+      }
+    },
+    "The upload didn't finish. It will be retried.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يكتمل الرفع. ستتم إعادة المحاولة."
+          }
+        }
+      }
+    },
+    "Undated": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بدون تاريخ"
+          }
+        }
+      }
+    },
+    "Unknown error": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خطأ غير معروف"
+          }
+        }
+      }
+    },
+    "Up to 10 GB free with pCloud": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حتى 10 غ.ب مجانًا مع pCloud"
+          }
+        }
+      }
+    },
+    "Upload on Wi-Fi only is on. Connect to Wi-Fi, or turn it off in Settings to upload over cellular.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خيار «الرفع عبر Wi-Fi فقط» مفعّل. اتصل بشبكة Wi-Fi، أو أوقفه من الإعدادات للرفع ببيانات الجوال."
+          }
+        }
+      }
+    },
+    "Your session expired. Please reconnect the account.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهت الجلسة. أعد ربط الحساب."
+          }
+        }
+      }
+    },
+    "pCloud error %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خطأ من pCloud رقم %lld"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

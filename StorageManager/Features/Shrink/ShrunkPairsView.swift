@@ -65,7 +65,7 @@ struct ShrunkPairsView: View {
         }
         .confirmationDialog(copiesDialogTitle, isPresented: copiesDialogBinding, titleVisibility: .visible,
                             presenting: copiesToDelete) { pair in
-            Button(pair.copies.count == 1 ? "Delete Copy" : "Delete \(pair.copies.count) Copies", role: .destructive) {
+            Button("Delete \(pair.copies.count) Copies", role: .destructive) {
                 Task { await deleteCopies(pair) }
             }
         } message: { _ in
@@ -77,13 +77,16 @@ struct ShrunkPairsView: View {
     private var deleteButtonTitle: String {
         let originals = selectedPairs.count
         let extras = selectedPairs.reduce(0) { $0 + $1.extraCopies(keeping: keptID(for: $1)).count }
-        var title = "Delete \(originals) Original\(originals == 1 ? "" : "s")"
-        if extras > 0 { title += " + \(extras) Cop\(extras == 1 ? "y" : "ies")" }
-        return title + " (Free \(ByteFormatting.string(selectedBytes)))"
+        let size = ByteFormatting.string(selectedBytes)
+        if extras > 0 {
+            return String(localized: "Delete \(originals) Originals + \(extras) Copies (Free \(size))")
+        }
+        return String(localized: "Delete \(originals) Originals (Free \(size))")
     }
 
     private var copiesDialogTitle: String {
-        (copiesToDelete?.copies.count ?? 1) == 1 ? "Delete the smaller copy?" : "Delete the smaller copies?"
+        (copiesToDelete?.copies.count ?? 1) == 1
+            ? String(localized: "Delete the smaller copy?") : String(localized: "Delete the smaller copies?")
     }
 
     private var copiesDialogBinding: Binding<Bool> {
@@ -201,9 +204,10 @@ struct ShrunkPairsView: View {
         let extraCount = ids.count - chosen.count
         do {
             try await photos.deleteVideos(withIdentifiers: ids)
-            var text = "Deleted \(chosen.count) original\(chosen.count == 1 ? "" : "s")"
-            if extraCount > 0 { text += " and \(extraCount) extra cop\(extraCount == 1 ? "y" : "ies")" }
-            message = text + ", \(ByteFormatting.string(bytes)). Empty Photos › Recently Deleted to free it now."
+            let size = ByteFormatting.string(bytes)
+            message = extraCount > 0
+                ? String(localized: "Deleted \(chosen.count) originals and \(extraCount) extra copies, \(size). Empty Photos › Recently Deleted to free it now.")
+                : String(localized: "Deleted \(chosen.count) originals, \(size). Empty Photos › Recently Deleted to free it now.")
             await onDeleted()
         } catch {
             // The user declined the iOS confirmation; nothing changed.

@@ -23,15 +23,15 @@ final class VideoInsightService {
     var availabilityDescription: String {
         switch SystemLanguageModel.default.availability {
         case .available:
-            "On"
+            String(localized: "On")
         case .unavailable(.deviceNotEligible):
-            "Not supported on this iPhone"
+            String(localized: "Not supported on this iPhone")
         case .unavailable(.appleIntelligenceNotEnabled):
-            "Turn on Apple Intelligence in Settings"
+            String(localized: "Turn on Apple Intelligence in Settings")
         case .unavailable(.modelNotReady):
-            "Downloading model…"
+            String(localized: "Downloading model…")
         case .unavailable:
-            "Unavailable"
+            String(localized: "Unavailable")
         }
     }
 

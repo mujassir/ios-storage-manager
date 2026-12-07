@@ -41,9 +41,9 @@ enum CloudProviderError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notEnoughSpace: "Not enough free space in your connected clouds."
-        case .uploadIncomplete: "The upload didn't finish. It will be retried."
-        case .missingDownloadURL: "The cloud didn't provide a playable link."
+        case .notEnoughSpace: String(localized: "Not enough free space in your connected clouds.")
+        case .uploadIncomplete: String(localized: "The upload didn't finish. It will be retried.")
+        case .missingDownloadURL: String(localized: "The cloud didn't provide a playable link.")
         }
     }
 }

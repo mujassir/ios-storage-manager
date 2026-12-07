@@ -51,17 +51,18 @@ final class TransferEngine {
 
         var label: String {
             switch self {
-            case .waiting: "Waiting"
-            case .preparing(let p): p > 0 ? "Downloading from iCloud \(Int(p * 100))%" : "Preparing"
-            case .analyzing: "Analyzing"
-            case .uploading(let p): "Uploading \(Int(p * 100))%"
+            case .waiting: String(localized: "Waiting")
+            case .preparing(let p):
+                p > 0 ? String(localized: "Downloading from iCloud \(Percent.string(p))") : String(localized: "Preparing")
+            case .analyzing: String(localized: "Analyzing")
+            case .uploading(let p): String(localized: "Uploading \(Percent.string(p))")
             case .waitingForNetwork(let reason): reason.message
-            case .verifying: "Verifying"
-            case .shrinking(let p): "Making a smaller copy \(Int(p * 100))%"
-            case .moved: "Moved"
-            case .keptOnPhone: "Uploaded · kept on phone"
+            case .verifying: String(localized: "Verifying")
+            case .shrinking(let p): String(localized: "Making a smaller copy \(Percent.string(p))")
+            case .moved: String(localized: "Moved")
+            case .keptOnPhone: String(localized: "Uploaded · kept on phone")
             case .failed(let message): message
-            case .cancelled: "Cancelled"
+            case .cancelled: String(localized: "Cancelled")
             }
         }
     }
@@ -346,7 +347,7 @@ final class TransferEngine {
         guard wantsBackgroundTask, canUploadNow, UIApplication.shared.applicationState == .active else { return }
         wantsBackgroundTask = false
         let remaining = jobs.filter { !$0.state.isFinished }.count
-        background.begin(title: "Moving \(remaining) video\(remaining == 1 ? "" : "s")", subtitle: "Starting…") { [weak self] in
+        background.begin(title: String(localized: "Moving \(remaining) videos"), subtitle: String(localized: "Starting…")) { [weak self] in
             self?.backgroundTimeEnded()
         }
     }
@@ -487,7 +488,7 @@ final class TransferEngine {
         // One confirmation for the whole batch. Deleting needs the app on screen, so wait for the user.
         if !entriesToDelete.isEmpty && !Task.isCancelled && !isBackgroundResume {
             isWaitingToDelete = true
-            background.update(fractionCompleted: 1, subtitle: "Open Offload to finish")
+            background.update(fractionCompleted: 1, subtitle: String(localized: "Open Offload to finish"))
             while UIApplication.shared.applicationState != .active {
                 try? await Task.sleep(for: .seconds(1))
             }
@@ -623,7 +624,7 @@ final class TransferEngine {
             } catch {
                 // The upload counts: hand the entry back to the batch, which keeps the original.
                 finishedEntry = entry
-                throw CopyNotMade(reason: error is CancellationError ? "Cancelled before it was made" : error.localizedDescription)
+                throw CopyNotMade(reason: error is CancellationError ? String(localized: "Cancelled before it was made") : error.localizedDescription)
             }
         }
         return entry
@@ -793,14 +794,13 @@ final class TransferEngine {
         let count = jobs.filter { !$0.state.isFinished }.count
         guard count > 0 else { return }
         let content = UNMutableNotificationContent()
-        let videos = "\(count) video\(count == 1 ? "" : "s")"
         switch reason {
         case .wifiOnly, .cellularDenied:
-            content.title = "\(videos) waiting for Wi-Fi"
-            content.body = "Open Offload when you're on Wi-Fi to upload \(count == 1 ? "it" : "them")."
+            content.title = String(localized: "\(count) videos waiting for Wi-Fi")
+            content.body = String(localized: "Open Offload when you're on Wi-Fi to finish uploading.")
         default:
-            content.title = "\(videos) waiting for a connection"
-            content.body = "Open Offload when you're back online to upload \(count == 1 ? "it" : "them")."
+            content.title = String(localized: "\(count) videos waiting for a connection")
+            content.body = String(localized: "Open Offload when you're back online to finish uploading.")
         }
         content.sound = .default
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 3, repeats: false)
@@ -834,7 +834,7 @@ final class TransferEngine {
 
     private func reportBackgroundProgress() {
         guard reportsBackgroundProgress else { return }
-        let subtitle = "\(finishedCount) of \(jobs.count) · \(ByteFormatting.string(completedBytes)) of \(ByteFormatting.string(totalBytes))"
+        let subtitle = String(localized: "\(finishedCount) of \(jobs.count) · \(ByteFormatting.string(completedBytes)) of \(ByteFormatting.string(totalBytes))")
         background.update(fractionCompleted: fractionCompleted, subtitle: subtitle)
     }
 }
@@ -842,7 +842,9 @@ final class TransferEngine {
 /// Uploaded and verified, but the smaller copy couldn't be made, so the original stays on the iPhone.
 struct CopyNotMade: LocalizedError {
     let reason: String
-    var errorDescription: String? { "Uploaded. No smaller copy (\(reason.trimmingCharacters(in: CharacterSet(charactersIn: ".")))), so the original was kept." }
+    var errorDescription: String? {
+        String(localized: "Uploaded. No smaller copy (\(reason.trimmingCharacters(in: CharacterSet(charactersIn: ".")))), so the original was kept.")
+    }
 }
 
 private struct CopyReason: LocalizedError {
@@ -854,6 +856,6 @@ struct VerificationFailed: LocalizedError {
     let remoteSize: Int64
     let localSize: Int64
     var errorDescription: String? {
-        "The cloud copy couldn't be verified, so the original was kept on your iPhone."
+        String(localized: "The cloud copy couldn't be verified, so the original was kept on your iPhone.")
     }
 }

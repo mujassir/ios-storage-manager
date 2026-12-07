@@ -93,9 +93,13 @@ struct ShrinkSheet: View {
                             }
                     }
                 } header: {
-                    Text("\(videos.count) video\(videos.count == 1 ? "" : "s")")
+                    Text("\(videos.count) videos")
                 } footer: {
-                    Text("Shrinking happens on this iPhone. Date, place, favorites and albums are kept, and smaller copies get a dot in your video list. \(ShrinkCalibration.current.isEmpty ? "Estimates get more accurate as you shrink." : "The estimate is adjusted from your past shrinks.")")
+                    if ShrinkCalibration.current.isEmpty {
+                        Text("Shrinking happens on this iPhone. Date, place, favorites and albums are kept, and smaller copies get a dot in your video list. Estimates get more accurate as you shrink.")
+                    } else {
+                        Text("Shrinking happens on this iPhone. Date, place, favorites and albums are kept, and smaller copies get a dot in your video list. The estimate is adjusted from your past shrinks.")
+                    }
                 }
 
                 if iCloudOnlyCount > 0 {
@@ -147,7 +151,7 @@ struct ShrinkSheet: View {
     private var cloudName: String? {
         let connected = linkedAccounts.filter { accounts.isConnected($0) }
         guard let first = connected.first else { return nil }
-        return Set(connected.map(\.provider)).count == 1 ? first.provider.displayName : "your cloud"
+        return Set(connected.map(\.provider)).count == 1 ? first.provider.displayName : String(localized: "your cloud")
     }
 
     private func estimateHeader(_ plan: ShrinkPlan) -> some View {
@@ -167,7 +171,7 @@ struct ShrinkSheet: View {
                     .foregroundStyle(.secondary)
             }
             if !plan.skippedIDs.isEmpty && plan.originalBytes > 0 {
-                Text("\(plan.skippedIDs.count) video\(plan.skippedIDs.count == 1 ? "" : "s") will be skipped.")
+                Text("\(plan.skippedIDs.count) videos will be skipped.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

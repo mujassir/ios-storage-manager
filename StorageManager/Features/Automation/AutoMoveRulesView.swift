@@ -105,7 +105,7 @@ struct AutoMoveRuleEditor: View {
                     Text(rule.summary).foregroundStyle(.secondary)
                 }
             }
-            .navigationTitle(rule.name.isEmpty ? "New Rule" : rule.name)
+            .navigationTitle(rule.name.isEmpty ? String(localized: "New Rule") : rule.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

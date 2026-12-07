@@ -136,7 +136,7 @@ final class AutoShrinkService {
         }
         let batch = plan(for: videos)
         guard !batch.isEmpty else {
-            record(message: "Nothing new to shrink.")
+            record(message: String(localized: "Nothing new to shrink."))
             return true
         }
 
@@ -150,8 +150,8 @@ final class AutoShrinkService {
         }
         let bytes = saved.reduce(0) { $0 + $1.savedBytes }
         record(message: saved.isEmpty
-               ? (finished ? "Nothing new to shrink." : "Stopped before the first video finished.")
-               : "Shrunk \(saved.count) video\(saved.count == 1 ? "" : "s"), \(ByteFormatting.string(bytes)) to free.")
+               ? (finished ? String(localized: "Nothing new to shrink.") : String(localized: "Stopped before the first video finished."))
+               : String(localized: "Shrunk \(saved.count) videos, \(ByteFormatting.string(bytes)) to free."))
         if !saved.isEmpty { await notifyReadyToFree() }
         return finished
     }
@@ -168,8 +168,8 @@ final class AutoShrinkService {
         let count = waiting.count
         let bytes = waiting.reduce(0) { $0 + $1.savedBytes }
         let content = UNMutableNotificationContent()
-        content.title = "\(count) video\(count == 1 ? "" : "s") shrunk overnight"
-        content.body = "Smaller copies are in Photos. Open Offload to free \(ByteFormatting.string(bytes))."
+        content.title = String(localized: "\(count) videos shrunk overnight")
+        content.body = String(localized: "Smaller copies are in Photos. Open Offload to free \(ByteFormatting.string(bytes)).")
         content.sound = .default
         let trigger = OvernightNotificationTime.deliveryComponents(finishedAt: .now)
             .map { UNCalendarNotificationTrigger(dateMatching: $0, repeats: false) }

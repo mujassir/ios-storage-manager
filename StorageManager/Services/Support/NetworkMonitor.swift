@@ -49,12 +49,12 @@ enum NetworkWaitReason: Equatable {
 
     var message: String {
         switch self {
-        case .wifiOnly: "Waiting for Wi-Fi. “Upload on Wi-Fi only” is on."
-        case .offline: "No internet connection. Waiting for Wi-Fi or mobile data."
-        case .cellularDenied: "Mobile data is off for Offload in iOS Settings. Waiting for Wi-Fi."
-        case .wifiNotReachingInternet: "Wi-Fi is connected but not reaching the internet. Retrying…"
-        case .cellularNotReachingInternet: "Mobile data isn't reaching the internet. Retrying…"
-        case .slowConnection: "Connection is slow. Still uploading…"
+        case .wifiOnly: String(localized: "Waiting for Wi-Fi. “Upload on Wi-Fi only” is on.")
+        case .offline: String(localized: "No internet connection. Waiting for Wi-Fi or mobile data.")
+        case .cellularDenied: String(localized: "Mobile data is off for Offload in iOS Settings. Waiting for Wi-Fi.")
+        case .wifiNotReachingInternet: String(localized: "Wi-Fi is connected but not reaching the internet. Retrying…")
+        case .cellularNotReachingInternet: String(localized: "Mobile data isn't reaching the internet. Retrying…")
+        case .slowConnection: String(localized: "Connection is slow. Still uploading…")
         }
     }
 

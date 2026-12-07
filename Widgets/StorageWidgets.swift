@@ -101,7 +101,7 @@ struct StorageWidgetView: View {
                         }
                     }
                     Link(destination: WidgetLinks.library) {
-                        stat("In your clouds", "\(entry.snapshot.videos.count) videos", symbol: "cloud", tint: .blue)
+                        stat("In your clouds", String(localized: "\(entry.snapshot.videos.count) videos"), symbol: "cloud", tint: .blue)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -127,7 +127,7 @@ struct StorageWidgetView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func stat(_ title: String, _ value: String, symbol: String, tint: Color) -> some View {
+    private func stat(_ title: LocalizedStringKey, _ value: String, symbol: String, tint: Color) -> some View {
         HStack(spacing: 8) {
             Image(systemName: symbol).foregroundStyle(tint).frame(width: 18)
             VStack(alignment: .leading, spacing: 0) {
@@ -139,6 +139,7 @@ struct StorageWidgetView: View {
 
     private func shortBytes(_ bytes: Int64) -> String {
         let gb = Double(bytes) / 1_000_000_000
-        return gb >= 10 ? "\(Int(gb))G" : String(format: "%.1fG", gb)
+        let number = gb.formatted(.number.precision(.fractionLength(gb >= 10 ? 0 : 1)))
+        return String(localized: "\(number)G", comment: "Gigabytes, as short as possible, on the Lock Screen widget")
     }
 }

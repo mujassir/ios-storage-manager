@@ -66,7 +66,7 @@ nonisolated enum KeychainError: LocalizedError {
     case unexpectedStatus(OSStatus)
     var errorDescription: String? {
         switch self {
-        case .unexpectedStatus(let status): "Keychain error \(status)."
+        case .unexpectedStatus(let status): String(localized: "Keychain error \(status).")
         }
     }
 }

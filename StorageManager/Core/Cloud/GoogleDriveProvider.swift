@@ -47,7 +47,7 @@ final class GoogleDriveProvider: CloudProvider {
     func fetchIdentity() async throws -> AccountIdentity {
         struct UserInfo: Decodable { let sub: String; let email: String?; let name: String? }
         let info = try await http.json(UserInfo.self, for: URLRequest(url: URL(string: "https://openidconnect.googleapis.com/v1/userinfo")!))
-        return AccountIdentity(providerUserID: info.sub, email: info.email ?? "", displayName: info.name ?? info.email ?? "Google account")
+        return AccountIdentity(providerUserID: info.sub, email: info.email ?? "", displayName: info.name ?? info.email ?? String(localized: "Google account"))
     }
 
     func fetchQuota() async throws -> StorageQuota {

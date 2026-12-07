@@ -9,9 +9,9 @@ enum AccountError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .wrongAccount(let expected, let actual):
-            "You signed in as \(actual), but this account is \(expected). Please sign in with \(expected)."
+            String(localized: "You signed in as \(actual), but this account is \(expected). Please sign in with \(expected).")
         case .notConnected(let name):
-            "\(name) needs to be reconnected."
+            String(localized: "\(name) needs to be reconnected.")
         }
     }
 }

@@ -252,7 +252,7 @@ struct AccountRow: View {
                          : "\(ByteFormatting.string(quota.usedBytes)) used by Offload")
                 }
                 Spacer()
-                Text("\(videoCount) video\(videoCount == 1 ? "" : "s")")
+                Text("\(videoCount) videos")
             }
             .font(.caption).foregroundStyle(.secondary)
             if let quota, !quota.isFreeSpaceKnown {

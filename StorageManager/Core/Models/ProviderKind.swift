@@ -30,10 +30,10 @@ nonisolated enum ProviderKind: String, Codable, CaseIterable, Identifiable, Send
 
     var freeTierDescription: String {
         switch self {
-        case .googleDrive: "15 GB free (shared with Gmail and Google Photos)"
-        case .oneDrive: "5 GB free with a Microsoft account"
-        case .dropbox: "2 GB free with Dropbox Basic"
-        case .pcloud: "Up to 10 GB free with pCloud"
+        case .googleDrive: String(localized: "15 GB free (shared with Gmail and Google Photos)")
+        case .oneDrive: String(localized: "5 GB free with a Microsoft account")
+        case .dropbox: String(localized: "2 GB free with Dropbox Basic")
+        case .pcloud: String(localized: "Up to 10 GB free with pCloud")
         }
     }
 }

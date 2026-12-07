@@ -84,7 +84,7 @@ struct TransferProgressView: View {
                 Button("Keep Moving", role: .cancel) {}
             } message: {
                 let left = transfers.jobs.filter { !$0.state.isFinished }.count
-                Text("\(left) video\(left == 1 ? "" : "s") that haven't finished will stay on your iPhone.")
+                Text("\(left) videos that haven't finished will stay on your iPhone.")
             }
             .navigationTitle(transfers.isRunning ? "Moving Videos" : "Move Finished")
             .navigationBarTitleDisplayMode(.inline)
@@ -133,22 +133,38 @@ struct TransferProgressView: View {
 private struct SummaryView: View {
     let summary: TransferEngine.Summary
 
+    /// "Moved 2 originals to Google Drive, kept smaller copies, saved 1.2 GB".
+    private var movedOriginalsTitle: String {
+        let count = summary.copiesKept
+        let saved = ByteFormatting.string(summary.freedBytes)
+        switch (summary.destinationName, summary.freedBytes > 0) {
+        case let (cloud?, true):
+            return String(localized: "Moved \(count) originals to \(cloud), kept smaller copies, saved \(saved)")
+        case let (cloud?, false):
+            return String(localized: "Moved \(count) originals to \(cloud), kept smaller copies")
+        case (nil, true):
+            return String(localized: "Moved \(count) originals, kept smaller copies, saved \(saved)")
+        case (nil, false):
+            return String(localized: "Moved \(count) originals, kept smaller copies")
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if summary.copiesKept > 0 {
-                Text("Moved \(summary.copiesKept) original\(summary.copiesKept == 1 ? "" : "s")\(summary.destinationName.map { " to \($0)" } ?? ""), kept smaller copies\(summary.freedBytes > 0 ? ", saved \(ByteFormatting.string(summary.freedBytes))" : "")")
+                Text(movedOriginalsTitle)
                     .font(.title2.bold())
             } else if summary.freedBytes > 0 {
                 Text("You freed \(ByteFormatting.string(summary.freedBytes)) 🎉").font(.title2.bold())
             } else {
-                Text("\(summary.movedCount) video\(summary.movedCount == 1 ? "" : "s") moved").font(.title2.bold())
+                Text("\(summary.movedCount) videos moved").font(.title2.bold())
             }
             if summary.keptCount > 0 {
                 Text("\(summary.keptCount) uploaded but kept on your iPhone because the cloud copy couldn't be verified.")
                     .font(.subheadline).foregroundStyle(.orange)
             }
             if summary.copiesNotMade > 0 {
-                Text("\(summary.copiesNotMade) uploaded, but no smaller copy could be made, so the original\(summary.copiesNotMade == 1 ? " was" : "s were") kept on your iPhone.")
+                Text("\(summary.copiesNotMade) uploaded, but no smaller copy could be made, so the originals were kept on your iPhone.")
                     .font(.subheadline).foregroundStyle(.orange)
             }
             if summary.failedCount > 0 {

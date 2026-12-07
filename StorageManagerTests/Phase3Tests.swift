@@ -32,7 +32,10 @@ struct LibraryTreeTests {
         // "2024" sorts before "Undated".
         #expect(tree.children(of: LibraryTree.rootID) == ["year-2024", "undated"])
         #expect(tree.children(of: "year-2024") == ["month-2024-07", "month-2024-08"])
-        #expect(tree.displayName(of: "month-2024-07") == "07 July")
+        // The month is named in the device's language ("07 July", "07 يوليو").
+        var named = Calendar(identifier: .gregorian)
+        named.locale = .autoupdatingCurrent
+        #expect(tree.displayName(of: "month-2024-07") == "07 \(named.monthSymbols[6])")
         #expect(tree.children(of: "month-2024-07") == [LibraryTree.videoID(a.catalogID)])
         #expect(tree.parent(of: LibraryTree.videoID(c.catalogID)) == "undated")
         // undated + 2024 + two months + three videos

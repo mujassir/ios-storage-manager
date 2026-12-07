@@ -11,15 +11,15 @@ nonisolated enum ShrinkPreset: String, CaseIterable, Identifiable, Codable, Send
 
     var title: String {
         switch self {
-        case .highQuality: "High Quality"
-        case .smaller: "Smaller"
+        case .highQuality: String(localized: "High Quality")
+        case .smaller: String(localized: "Smaller")
         }
     }
 
     var detail: String {
         switch self {
-        case .highQuality: "HEVC at the same resolution. Looks the same on a phone or TV."
-        case .smaller: "HEVC at up to 1080p, at a lower bitrate. Best for videos you mostly watch on a phone."
+        case .highQuality: String(localized: "HEVC at the same resolution. Looks the same on a phone or TV.")
+        case .smaller: String(localized: "HEVC at up to 1080p, at a lower bitrate. Best for videos you mostly watch on a phone.")
         }
     }
 

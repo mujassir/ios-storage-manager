@@ -81,7 +81,7 @@ struct ShrinkProgressView: View {
                 Button("Keep Going", role: .cancel) {}
             } message: {
                 let left = shrinker.jobs.filter { !$0.state.isFinished }.count
-                Text("\(left) video\(left == 1 ? "" : "s") that haven't finished will stay as they are.")
+                Text("\(left) videos that haven't finished will stay as they are.")
             }
             .navigationTitle(shrinker.isRunning ? "Shrinking Videos" : "Shrink Finished")
             .navigationBarTitleDisplayMode(.inline)
@@ -132,7 +132,7 @@ private struct ShrinkSummaryView: View {
             if summary.deletedOriginals && summary.savedBytes > 0 {
                 Text("You saved \(ByteFormatting.string(summary.savedBytes)) 🎉").font(.title2.bold())
             } else {
-                Text("\(summary.shrunkCount) video\(summary.shrunkCount == 1 ? "" : "s") shrunk").font(.title2.bold())
+                Text("\(summary.shrunkCount) videos shrunk").font(.title2.bold())
             }
             if summary.shrunkCount > 0 {
                 Label {
@@ -147,11 +147,11 @@ private struct ShrinkSummaryView: View {
                     .font(.subheadline).foregroundStyle(.secondary)
             }
             if summary.failedCount > 0 {
-                Text("\(summary.failedCount) couldn't be shrunk and \(summary.failedCount == 1 ? "is" : "are") unchanged. Try again from the Storage tab.")
+                Text("\(summary.failedCount) couldn't be shrunk and are unchanged. Try again from the Storage tab.")
                     .font(.subheadline).foregroundStyle(.red)
             }
             if summary.cancelledCount > 0 {
-                Text("\(summary.cancelledCount) stopped before \(summary.cancelledCount == 1 ? "it was" : "they were") shrunk. Resume from the Storage tab.")
+                Text("\(summary.cancelledCount) stopped before they were shrunk. Resume from the Storage tab.")
                     .font(.subheadline).foregroundStyle(.orange)
             }
             if summary.deletionDeclined {

@@ -45,13 +45,13 @@ nonisolated struct AutoShrinkRule: Codable, Sendable, Equatable {
     }
 
     var summary: String {
-        var parts = ["Videos"]
+        var parts = [String(localized: "Videos")]
         if minimumSizeMB > 0 {
-            parts.append(minimumSizeMB >= 1024 ? "over \(minimumSizeMB / 1024) GB" : "over \(minimumSizeMB) MB")
+            parts.append(minimumSizeMB >= 1024 ? String(localized: "over \(minimumSizeMB / 1024) GB") : String(localized: "over \(minimumSizeMB) MB"))
         }
-        if olderThanDays > 0 { parts.append("older than \(olderThanDays) days") }
-        if skipFavorites { parts.append("except favorites") }
-        return parts.joined(separator: " ") + ", with \(preset.title)"
+        if olderThanDays > 0 { parts.append(String(localized: "older than \(olderThanDays) days")) }
+        if skipFavorites { parts.append(String(localized: "except favorites")) }
+        return String(localized: "\(parts.joined(separator: " ")), with \(preset.title)")
     }
 }
 

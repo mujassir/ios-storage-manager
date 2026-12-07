@@ -30,12 +30,12 @@ struct SettingsView: View {
                     NavigationLink {
                         AutoMoveRulesView()
                     } label: {
-                        LabeledContent("Auto-Move Rules", value: autoMove.hasEnabledRules ? "On" : "Off")
+                        LabeledContent("Auto-Move Rules", value: autoMove.hasEnabledRules ? String(localized: "On") : String(localized: "Off"))
                     }
                     NavigationLink {
                         AutoShrinkSettingsView()
                     } label: {
-                        LabeledContent("Overnight Shrink", value: autoShrink.rule.isEnabled ? "On" : "Off")
+                        LabeledContent("Overnight Shrink", value: autoShrink.rule.isEnabled ? String(localized: "On") : String(localized: "Off"))
                     }
                 } header: {
                     Text("Automation")
@@ -81,6 +81,25 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Button {
+                        if let url = URL(string: UIApplication.openSettingsURLString) {
+                            UIApplication.shared.open(url)
+                        }
+                    } label: {
+                        HStack {
+                            LabeledContent("Language", value: Self.currentLanguageName)
+                            Image(systemName: "arrow.up.right")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                    }
+                    .foregroundStyle(.primary)
+                    .accessibilityHint("Opens iOS Settings")
+                } footer: {
+                    Text("Opens Offload in iPhone Settings. Tap Language there to pick English or Arabic.")
+                }
+
+                Section {
                     Toggle(isOn: lockBinding) {
                         Label("Require \(appLock.method.title)", systemImage: appLock.method.systemImage)
                     }
@@ -113,7 +132,7 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    LabeledContent("iCloud sync", value: iCloudStatus == .available ? "On" : "Off")
+                    LabeledContent("iCloud sync", value: iCloudStatus == .available ? String(localized: "On") : String(localized: "Off"))
                     Button {
                         Task { await rebuild() }
                     } label: {
@@ -225,20 +244,26 @@ struct SettingsView: View {
 
     private var updateAlertTitle: String {
         switch updateOutcome {
-        case .available(let version, _, _): "Offload \(version) Is Available"
-        case .upToDate: "You're Up to Date"
-        case .notListed: "Not in the App Store Here"
-        case nil: "Couldn't Check for Updates"
+        case .available(let version, _, _): String(localized: "Offload \(version) Is Available")
+        case .upToDate: String(localized: "You're Up to Date")
+        case .notListed: String(localized: "Not in the App Store Here")
+        case nil: String(localized: "Couldn't Check for Updates")
         }
     }
 
     private var updateAlertMessage: String {
         switch updateOutcome {
-        case .available(_, let current, _): "You have version \(current). Update from the App Store to get the latest features and fixes."
-        case .upToDate(let current): "Offload \(current) is the latest version."
-        case .notListed: "Offload isn't available in the App Store in your region yet."
-        case nil: "Check your internet connection and try again."
+        case .available(_, let current, _): String(localized: "You have version \(current). Update from the App Store to get the latest features and fixes.")
+        case .upToDate(let current): String(localized: "Offload \(current) is the latest version.")
+        case .notListed: String(localized: "Offload isn't available in the App Store in your region yet.")
+        case nil: String(localized: "Check your internet connection and try again.")
         }
+    }
+
+    /// The language Offload is showing, in that language (e.g. "العربية").
+    private static var currentLanguageName: String {
+        let code = Bundle.main.preferredLocalizations.first ?? "en"
+        return Locale(identifier: code).localizedString(forLanguageCode: code)?.localizedCapitalized ?? code
     }
 
     private static var appVersionLabel: String {
@@ -261,8 +286,8 @@ struct SettingsView: View {
             }
         }
         rebuildMessage = failures > 0
-            ? "Added \(added) videos. \(failures) account(s) couldn't be read."
-            : "Library is up to date. Added \(added) videos."
+            ? String(localized: "Added \(added) videos. \(failures) accounts couldn't be read.")
+            : String(localized: "Library is up to date. Added \(added) videos.")
     }
 }
 

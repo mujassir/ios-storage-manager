@@ -125,10 +125,10 @@ final class AutoMoveService {
 
     private func notifyQueueUploaded(count: Int) async {
         let content = UNMutableNotificationContent()
-        content.title = "\(count) video\(count == 1 ? "" : "s") uploaded"
+        content.title = String(localized: "\(count) videos uploaded")
         content.body = transfers.hasSavedQueue
-            ? "Offload continued your move in the background. Open Offload to finish the rest."
-            : "Offload finished your move in the background. Open Offload to see them in your Library."
+            ? String(localized: "Offload continued your move in the background. Open Offload to finish the rest.")
+            : String(localized: "Offload finished your move in the background. Open Offload to see them in your Library.")
         content.sound = .default
         let request = UNNotificationRequest(identifier: "queue.done", content: content, trigger: nil)
         try? await UNUserNotificationCenter.current().add(request)
@@ -140,7 +140,7 @@ final class AutoMoveService {
         guard hasEnabledRules, !transfers.isRunning else { return true }
         // "Upload on Wi-Fi only" without Wi-Fi: try again at the next scheduled run.
         guard transfers.canUploadNow else {
-            lastRunMessage = "Skipped: waiting for Wi-Fi."
+            lastRunMessage = String(localized: "Skipped: waiting for Wi-Fi.")
             return false
         }
         guard let videos = try? await photos.scanVideos() else { return false }
@@ -160,15 +160,17 @@ final class AutoMoveService {
 
         lastRun = .now
         defaults.set(lastRun, forKey: "automove.lastRun")
-        lastRunMessage = moved > 0 ? "Backed up \(moved) videos (\(ByteFormatting.string(bytes)))." : "Nothing new to move."
+        lastRunMessage = moved > 0
+            ? String(localized: "Backed up \(moved) videos (\(ByteFormatting.string(bytes))).")
+            : String(localized: "Nothing new to move.")
         if moved > 0 { await notifyReadyToFree(count: moved, bytes: bytes) }
         return !Task.isCancelled
     }
 
     private func notifyReadyToFree(count: Int, bytes: Int64) async {
         let content = UNMutableNotificationContent()
-        content.title = "\(count) video\(count == 1 ? "" : "s") backed up"
-        content.body = "They're safe in your cloud. Open Offload to free \(ByteFormatting.string(bytes)) on your iPhone."
+        content.title = String(localized: "\(count) videos backed up")
+        content.body = String(localized: "They're safe in your cloud. Open Offload to free \(ByteFormatting.string(bytes)) on your iPhone.")
         content.sound = .default
         let request = UNNotificationRequest(identifier: "automove.done", content: content, trigger: nil)
         try? await UNUserNotificationCenter.current().add(request)

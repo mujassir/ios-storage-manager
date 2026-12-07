@@ -13,11 +13,11 @@ enum ICloudStatus: Equatable {
 
     var message: String? {
         switch self {
-        case .unsupported: "iCloud sync is off in this build, so your cloud library is saved on this iPhone and in each cloud account only."
+        case .unsupported: String(localized: "iCloud sync is off in this build, so your cloud library is saved on this iPhone and in each cloud account only.")
         case .checking, .available: nil
-        case .noAccount: "Sign in to iCloud in Settings so your cloud library is backed up and appears on your other devices. Until then it's saved on this iPhone and in each cloud account."
-        case .restricted: "iCloud is restricted on this iPhone, so your cloud library is saved on this iPhone and in each cloud account only."
-        case .temporarilyUnavailable: "iCloud is temporarily unavailable. Your library will sync when it's back."
+        case .noAccount: String(localized: "Sign in to iCloud in Settings so your cloud library is backed up and appears on your other devices. Until then it's saved on this iPhone and in each cloud account.")
+        case .restricted: String(localized: "iCloud is restricted on this iPhone, so your cloud library is saved on this iPhone and in each cloud account only.")
+        case .temporarilyUnavailable: String(localized: "iCloud is temporarily unavailable. Your library will sync when it's back.")
         }
     }
 

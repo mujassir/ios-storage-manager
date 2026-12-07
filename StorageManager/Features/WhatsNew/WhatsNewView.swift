@@ -18,19 +18,19 @@ enum WhatsNew {
     /// Newest first.
     static let features: [Feature] = [
         // 1.3.0
-        Feature(edition: 4, symbol: "arrow.clockwise", title: "Pick up where Shrink stopped",
-                text: "If iOS stops a shrink, or Offload closes before it ends, the Storage tab lists the videos that weren't shrunk and why, and resumes them with one tap. No original is left behind without a reason."),
-        Feature(edition: 4, symbol: "bell.badge", title: "Ready when you are",
-                text: "When shrinking finishes on a locked iPhone, Offload tells you the originals are waiting for your approval to delete, instead of showing an error."),
-        Feature(edition: 4, symbol: "rectangle.landscape.rotate", title: "Watch sideways",
-                text: "Turn the video preview to landscape with one tap. Your video list also updates by itself when Photos changes."),
+        Feature(edition: 4, symbol: "arrow.clockwise", title: String(localized: "Pick up where Shrink stopped"),
+                text: String(localized: "If iOS stops a shrink, or Offload closes before it ends, the Storage tab lists the videos that weren't shrunk and why, and resumes them with one tap. No original is left behind without a reason.")),
+        Feature(edition: 4, symbol: "bell.badge", title: String(localized: "Ready when you are"),
+                text: String(localized: "When shrinking finishes on a locked iPhone, Offload tells you the originals are waiting for your approval to delete, instead of showing an error.")),
+        Feature(edition: 4, symbol: "rectangle.landscape.rotate", title: String(localized: "Watch sideways"),
+                text: String(localized: "Turn the video preview to landscape with one tap. Your video list also updates by itself when Photos changes.")),
         // 1.2.0
-        Feature(edition: 3, symbol: "arrow.down.right.and.arrow.up.left", title: "Shrink large videos",
-                text: "Make smaller copies of big videos right on your iPhone, no cloud account needed. Preview the quality first, and keep the full-quality original in your cloud if you like."),
-        Feature(edition: 3, symbol: "moon.stars", title: "Shrink overnight",
-                text: "Turn on Overnight Shrink in Settings and Offload shrinks matching videos while your iPhone charges. Free the space with one tap in the morning."),
-        Feature(edition: 3, symbol: "square.on.square", title: "Shortcuts and tidy-ups",
-                text: "Ask Siri to shrink your large videos, and find originals kept next to their smaller copies on the Storage tab."),
+        Feature(edition: 3, symbol: "arrow.down.right.and.arrow.up.left", title: String(localized: "Shrink large videos"),
+                text: String(localized: "Make smaller copies of big videos right on your iPhone, no cloud account needed. Preview the quality first, and keep the full-quality original in your cloud if you like.")),
+        Feature(edition: 3, symbol: "moon.stars", title: String(localized: "Shrink overnight"),
+                text: String(localized: "Turn on Overnight Shrink in Settings and Offload shrinks matching videos while your iPhone charges. Free the space with one tap in the morning.")),
+        Feature(edition: 3, symbol: "square.on.square", title: String(localized: "Shortcuts and tidy-ups"),
+                text: String(localized: "Ask Siri to shrink your large videos, and find originals kept next to their smaller copies on the Storage tab.")),
     ]
 
     /// What to show someone who last saw `seen`: everything added since, newest first.

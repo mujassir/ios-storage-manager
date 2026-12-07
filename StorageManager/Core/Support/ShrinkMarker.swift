@@ -28,11 +28,11 @@ nonisolated enum ShrinkRepeat: Equatable, Sendable {
     var message: String {
         switch self {
         case .alreadyShrunk(.highQuality):
-            "Already shrunk with High Quality. Choose Smaller to shrink it further."
+            String(localized: "Already shrunk with High Quality. Choose Smaller to shrink it further.")
         case .alreadyShrunk:
-            "Already shrunk. Shrinking it again would lower the quality for little gain."
+            String(localized: "Already shrunk. Shrinking it again would lower the quality for little gain.")
         }
     }
 
-    var shortMessage: String { "Already shrunk, skipped" }
+    var shortMessage: String { String(localized: "Already shrunk, skipped") }
 }

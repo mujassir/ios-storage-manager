@@ -15,14 +15,14 @@ nonisolated enum ShrinkError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .noVideoTrack: "This video has no picture to re-encode."
-        case .alreadyEfficient: "Already efficient: a smaller copy would save too little."
+        case .noVideoTrack: String(localized: "This video has no picture to re-encode.")
+        case .alreadyEfficient: String(localized: "Already efficient: a smaller copy would save too little.")
         case .alreadyShrunk(let reason): reason.message
-        case .unsupportedSettings: "This iPhone can't encode this video in HEVC."
-        case .readFailed(let reason): "Couldn't read the video. \(reason)"
-        case .writeFailed(let reason): "Couldn't write the smaller copy. \(reason)"
-        case .copyNotVerified: "The smaller copy didn't check out, so the original was kept."
-        case .notSmaller: "The new copy wasn't smaller, so the original was kept."
+        case .unsupportedSettings: String(localized: "This iPhone can't encode this video in HEVC.")
+        case .readFailed(let reason): String(localized: "Couldn't read the video. \(reason)")
+        case .writeFailed(let reason): String(localized: "Couldn't write the smaller copy. \(reason)")
+        case .copyNotVerified: String(localized: "The smaller copy didn't check out, so the original was kept.")
+        case .notSmaller: String(localized: "The new copy wasn't smaller, so the original was kept.")
         }
     }
 

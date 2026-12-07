@@ -82,7 +82,7 @@ nonisolated final class AuthorizedStreamingLoader: NSObject, AVAssetResourceLoad
                 urlRequest.setValue("Bearer \(try await tokenProvider())", forHTTPHeaderField: "Authorization")
                 let (data, response) = try await session.data(for: urlRequest)
                 guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode), !data.isEmpty else {
-                    throw HTTPError.status((response as? HTTPURLResponse)?.statusCode ?? 0, "Streaming failed")
+                    throw HTTPError.status((response as? HTTPURLResponse)?.statusCode ?? 0, String(localized: "Streaming failed"))
                 }
                 dataRequest.respond(with: data)
                 offset += Int64(data.count)

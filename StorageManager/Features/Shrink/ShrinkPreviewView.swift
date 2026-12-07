@@ -164,7 +164,9 @@ struct ShrinkPreviewView: View {
                         .monospacedDigit()
                 }
                 if !isLandscape {
-                    Text("\(stacksVertically ? "Original on top, \(model.preset.title) below" : "Original on the left, \(model.preset.title) on the right"). Pinch to zoom in on both; double-tap to reset.")
+                    Text(stacksVertically
+                         ? "Original on top, \(model.preset.title) below. Pinch to zoom in on both; double-tap to reset."
+                         : "Original on the left, \(model.preset.title) on the right. Pinch to zoom in on both; double-tap to reset.")
                         .multilineTextAlignment(.center)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -216,9 +218,9 @@ struct ShrinkPreviewView: View {
     @ViewBuilder private var status: some View {
         switch model.phase {
         case .downloading(let fraction):
-            progress(fraction > 0 ? "Downloading from iCloud" : "Preparing", fraction: fraction)
+            progress(fraction > 0 ? String(localized: "Downloading from iCloud") : String(localized: "Preparing"), fraction: fraction)
         case .encoding(let fraction):
-            progress("Shrinking a \(model.clipSeconds)-second clip", fraction: fraction)
+            progress(String(localized: "Shrinking a \(model.clipSeconds)-second clip"), fraction: fraction)
         case .failed(let message):
             Text(message).foregroundStyle(.white).multilineTextAlignment(.center).padding()
         case .ready:
@@ -236,9 +238,11 @@ struct ShrinkPreviewView: View {
     private var comparison: some View {
         let layout = stacksVertically ? AnyLayout(VStackLayout(spacing: ShrinkPreviewLayout.spacing)) : AnyLayout(HStackLayout(spacing: ShrinkPreviewLayout.spacing))
         return layout {
-            pane(original, label: "Original")
-            pane(shrunk, label: model.preset.title)
+            pane(original, label: String(localized: "Original"), isOriginal: true)
+            pane(shrunk, label: model.preset.title, isOriginal: false)
         }
+        // Like a video timeline, the comparison reads left to right in every language, so "on the left" holds.
+        .environment(\.layoutDirection, .leftToRight)
         .contentShape(.rect)
         .gesture(
             MagnifyGesture()
@@ -260,7 +264,7 @@ struct ShrinkPreviewView: View {
         }
     }
 
-    private func pane(_ player: AVPlayer, label: String) -> some View {
+    private func pane(_ player: AVPlayer, label: String, isOriginal: Bool) -> some View {
         PlayerLayerView(player: player)
             .scaleEffect(zoom, anchor: zoomAnchor)
             .aspectRatio(displayAspectRatio, contentMode: .fit)
@@ -269,7 +273,7 @@ struct ShrinkPreviewView: View {
             .clipShape(.rect(cornerRadius: 12))
             .overlay(alignment: .topLeading) { tag(label).padding(8) }
             .accessibilityElement()
-            .accessibilityLabel(label == "Original" ? "Original video" : "Preview with \(label)")
+            .accessibilityLabel(isOriginal ? String(localized: "Original video") : String(localized: "Preview with \(label)"))
     }
 
     private var displayAspectRatio: CGFloat {

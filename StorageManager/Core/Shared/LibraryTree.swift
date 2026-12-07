@@ -66,7 +66,7 @@ nonisolated struct LibraryTree: Sendable {
         case .root: "Offload"
         case .year(let year): String(year)
         case .month(_, let month): String(format: "%02d %@", month, Self.monthSymbols[max(0, min(11, month - 1))])
-        case .undated: "Undated"
+        case .undated: String(localized: "Undated")
         case .video(_, let filename): filename
         case nil: id
         }

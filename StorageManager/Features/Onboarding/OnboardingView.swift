@@ -14,14 +14,14 @@ struct OnboardingView: View {
     }
 
     private let pages = [
-        Page(symbol: "internaldrive.fill", title: "Free up your iPhone",
-             text: "See which videos take the most space, then move them to free cloud storage you already have, like Google Drive and OneDrive."),
-        Page(symbol: "lock.shield.fill", title: "Your files, your cloud",
-             text: "Videos go straight from your iPhone to your own cloud accounts. They never pass through our servers, and we can't see them."),
-        Page(symbol: "play.rectangle.on.rectangle.fill", title: "Still yours to watch",
-             text: "Browse moved videos in a familiar timeline, stream them anytime, and restore any video back to Photos with its original date."),
-        Page(symbol: "arrow.down.right.and.arrow.up.left", title: "No cloud? Shrink instead",
-             text: "Make smaller copies of large videos right on your iPhone and keep them in Photos. Date, place and albums stay the same."),
+        Page(symbol: "internaldrive.fill", title: String(localized: "Free up your iPhone"),
+             text: String(localized: "See which videos take the most space, then move them to free cloud storage you already have, like Google Drive and OneDrive.")),
+        Page(symbol: "lock.shield.fill", title: String(localized: "Your files, your cloud"),
+             text: String(localized: "Videos go straight from your iPhone to your own cloud accounts. They never pass through our servers, and we can't see them.")),
+        Page(symbol: "play.rectangle.on.rectangle.fill", title: String(localized: "Still yours to watch"),
+             text: String(localized: "Browse moved videos in a familiar timeline, stream them anytime, and restore any video back to Photos with its original date.")),
+        Page(symbol: "arrow.down.right.and.arrow.up.left", title: String(localized: "No cloud? Shrink instead"),
+             text: String(localized: "Make smaller copies of large videos right on your iPhone and keep them in Photos. Date, place and albums stay the same.")),
     ]
 
     var body: some View {
@@ -45,7 +45,7 @@ struct OnboardingView: View {
             .indexViewStyle(.page(backgroundDisplayMode: .always))
 
             if permissionDenied {
-                ErrorBanner(message: "Photos access is off. You can turn it on in Settings › Apps › Offload › Photos.")
+                ErrorBanner(message: String(localized: "Photos access is off. You can turn it on in Settings › Apps › Offload › Photos."))
                     .padding(.horizontal)
                 Button("Open Settings") {
                     if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }

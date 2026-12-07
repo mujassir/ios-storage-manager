@@ -32,19 +32,19 @@ nonisolated struct AutoMoveRule: Codable, Sendable, Identifiable, Equatable {
     }
 
     var summary: String {
-        var parts: [String] = [onlyScreenRecordings ? "Screen recordings" : "Videos"]
+        var parts: [String] = [onlyScreenRecordings ? String(localized: "Screen recordings") : String(localized: "Videos")]
         if minimumSizeMB > 0 {
-            parts.append(minimumSizeMB >= 1024 ? "over \(minimumSizeMB / 1024) GB" : "over \(minimumSizeMB) MB")
+            parts.append(minimumSizeMB >= 1024 ? String(localized: "over \(minimumSizeMB / 1024) GB") : String(localized: "over \(minimumSizeMB) MB"))
         }
-        if olderThanDays > 0 { parts.append("older than \(olderThanDays) days") }
-        if skipFavorites { parts.append("except favorites") }
+        if olderThanDays > 0 { parts.append(String(localized: "older than \(olderThanDays) days")) }
+        if skipFavorites { parts.append(String(localized: "except favorites")) }
         return parts.joined(separator: " ")
     }
 
     static let presets: [AutoMoveRule] = [
-        AutoMoveRule(name: "Old screen recordings", olderThanDays: 30, onlyScreenRecordings: true),
-        AutoMoveRule(name: "Large videos", minimumSizeMB: 1024),
-        AutoMoveRule(name: "Videos older than a year", olderThanDays: 365),
+        AutoMoveRule(name: String(localized: "Old screen recordings"), olderThanDays: 30, onlyScreenRecordings: true),
+        AutoMoveRule(name: String(localized: "Large videos"), minimumSizeMB: 1024),
+        AutoMoveRule(name: String(localized: "Videos older than a year"), olderThanDays: 365),
     ]
 
     /// Videos matched by any enabled rule, grouped by the first matching rule's destination.

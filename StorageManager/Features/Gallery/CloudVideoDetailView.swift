@@ -61,7 +61,7 @@ struct CloudVideoDetailView: View {
             }
 
             Section("Stored in") {
-                LabeledContent(video.provider.displayName, value: account?.email ?? "Disconnected account")
+                LabeledContent(video.provider.displayName, value: account?.email ?? String(localized: "Disconnected account"))
                 Text(video.remotePath).font(.footnote).foregroundStyle(.secondary).textSelection(.enabled)
                 if hasShrunkCopy {
                     Label("Full quality in \(video.provider.displayName), smaller copy on iPhone", systemImage: "arrow.down.right.and.arrow.up.left")
@@ -107,7 +107,7 @@ struct CloudVideoDetailView: View {
                 Text("Deletes the video from \(video.provider.displayName) and removes it from the Library.")
             }
         }
-        .navigationTitle(video.createdAt?.formatted(date: .abbreviated, time: .omitted) ?? "Video")
+        .navigationTitle(video.createdAt?.formatted(date: .abbreviated, time: .omitted) ?? String(localized: "Video"))
         .navigationBarTitleDisplayMode(.inline)
         .task(id: isConnected) { await loadMedia() }
         .task(id: video.originalAssetIdentifier) {
@@ -160,13 +160,13 @@ struct CloudVideoDetailView: View {
     /// Says whether this is the last copy, and whether the cloud keeps a deleted copy for a while.
     private var deleteWarning: String {
         let phone = video.isPendingCleanup
-            ? "The copy on your iPhone isn't affected."
-            : "It's no longer on your iPhone, so this deletes the only copy Offload knows about."
+            ? String(localized: "The copy on your iPhone isn't affected.")
+            : String(localized: "It's no longer on your iPhone, so this deletes the only copy Offload knows about.")
         let cloud = switch video.provider {
-        case .googleDrive: "Google Drive deletes it permanently; it won't be in the trash."
-        case .oneDrive: "OneDrive keeps it in its recycle bin for a while."
-        case .dropbox: "Dropbox keeps deleted files for a while, so it can be restored on dropbox.com."
-        case .pcloud: "pCloud keeps deleted files in its Trash for a while, so it can be restored on pcloud.com."
+        case .googleDrive: String(localized: "Google Drive deletes it permanently; it won't be in the trash.")
+        case .oneDrive: String(localized: "OneDrive keeps it in its recycle bin for a while.")
+        case .dropbox: String(localized: "Dropbox keeps deleted files for a while, so it can be restored on dropbox.com.")
+        case .pcloud: String(localized: "pCloud keeps deleted files in its Trash for a while, so it can be restored on pcloud.com.")
         }
         return "\(phone) \(cloud)"
     }
@@ -244,7 +244,7 @@ struct CloudVideoDetailView: View {
                 // instead of a spinner that never ends.
                 .onReceive(itemStatus(of: player)) { status in
                     guard status == .failed else { return }
-                    loadError = player.currentItem?.error?.localizedDescription ?? "This video couldn't be played."
+                    loadError = player.currentItem?.error?.localizedDescription ?? String(localized: "This video couldn't be played.")
                     self.player = nil
                     media = nil
                 }

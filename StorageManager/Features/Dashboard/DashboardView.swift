@@ -82,7 +82,7 @@ struct DashboardView: View {
             Button {
                 shrinkSelection = ShrinkSelection(videos: suggestion.videos, preset: ShrinkCriteria.card.preset)
             } label: {
-                Text("Review \(suggestion.videos.count) Video\(suggestion.videos.count == 1 ? "" : "s")").frame(maxWidth: .infinity)
+                Text("Review \(suggestion.videos.count) Videos").frame(maxWidth: .infinity)
             }
             .buttonStyle(.glass)
         }
@@ -93,7 +93,7 @@ struct DashboardView: View {
             showShrinkProgress = true
         } label: {
             Card {
-                Label(shrinker.pauseReason?.message ?? "Shrinking \(min(shrinker.finishedCount + 1, shrinker.jobs.count)) of \(shrinker.jobs.count)",
+                Label(shrinker.pauseReason?.message ?? String(localized: "Shrinking \(min(shrinker.finishedCount + 1, shrinker.jobs.count)) of \(shrinker.jobs.count)"),
                       systemImage: shrinker.pauseReason?.systemImage ?? "arrow.down.right.and.arrow.up.left")
                     .font(.headline)
                 ProgressView(value: shrinker.fractionCompleted)
@@ -119,12 +119,11 @@ struct DashboardView: View {
     /// than one copy, the extra copies are counted (and deleted) too.
     private func shrunkPairsSummary(_ pairs: [ShrunkPair], bytes: Int64) -> String {
         let extras = pairs.reduce(0) { $0 + $1.copies.count - 1 }
-        let videos = "\(pairs.count) video\(pairs.count == 1 ? " has" : "s have")"
-        let originals = "the original\(pairs.count == 1 ? "" : "s")"
+        let size = ByteFormatting.string(bytes)
         if extras == 0 {
-            return "\(videos) a shrunk copy in Photos. Delete \(originals) to free \(ByteFormatting.string(bytes))."
+            return String(localized: "\(pairs.count) videos have a shrunk copy in Photos. Delete the originals to free \(size).")
         }
-        return "\(videos) shrunk copies in Photos. Delete \(originals) and \(extras) extra cop\(extras == 1 ? "y" : "ies") to free \(ByteFormatting.string(bytes))."
+        return String(localized: "\(pairs.count) videos have shrunk copies in Photos. Delete the originals and \(extras) extra copies to free \(size).")
     }
 
     private var shrunkPairsCard: some View {
@@ -155,16 +154,14 @@ struct DashboardView: View {
 
     /// "3 videos weren't shrunk (1.2 GB), so their originals are unchanged."
     private func unfinishedSummary(count: Int, bytes: Int64) -> String {
-        let subject = count == 1 ? "1 video wasn't" : "\(count) videos weren't"
-        let originals = count == 1 ? "its original is" : "their originals are"
-        return "\(subject) shrunk (\(ByteFormatting.string(bytes))), so \(originals) unchanged."
+        String(localized: "\(count) videos weren't shrunk (\(ByteFormatting.string(bytes))), so their originals are unchanged.")
     }
 
     /// Each reason once, with how many videos it applies to, most common first.
     private func unfinishedReasons(_ items: [(video: VideoAsset, reason: String?)]) -> [UnfinishedReason] {
         var counts: [String: Int] = [:]
         for item in items {
-            counts[item.reason ?? "Offload closed before they were shrunk", default: 0] += 1
+            counts[item.reason ?? String(localized: "Offload closed before they were shrunk"), default: 0] += 1
         }
         return counts.map { UnfinishedReason(text: $0.key, count: $0.value) }
             .sorted { $0.count != $1.count ? $0.count > $1.count : $0.text < $1.text }
@@ -286,7 +283,7 @@ struct DashboardView: View {
                 Text(freedMessage)
                 Text("To free the space now, empty Photos › Recently Deleted.").font(.footnote).foregroundStyle(.secondary)
             } else {
-                Text("\(pendingCleanup.count) video\(pendingCleanup.count == 1 ? " is" : "s are") safely in your cloud and verified, but still on this iPhone.")
+                Text("\(pendingCleanup.count) videos are safely in your cloud and verified, but still on this iPhone.")
                     .foregroundStyle(.secondary)
                 Button {
                     Task { await freeUp() }
@@ -307,7 +304,7 @@ struct DashboardView: View {
         let videos = autoMovePlan.values.flatMap { $0 }
         return Card {
             Label("Auto-move", systemImage: "wand.and.stars").font(.headline)
-            Text("Your rules match \(videos.count) video\(videos.count == 1 ? "" : "s") (\(ByteFormatting.string(videos.reduce(0) { $0 + $1.sizeBytes }))). They'll move overnight while charging, or you can move them now.")
+            Text("Your rules match \(videos.count) videos (\(ByteFormatting.string(videos.reduce(0) { $0 + $1.sizeBytes }))). They'll move overnight while charging, or you can move them now.")
                 .foregroundStyle(.secondary)
             Button("Move Now") {
                 for (destination, batch) in autoMovePlan.sorted(by: { $0.value.count > $1.value.count }).prefix(1) {
@@ -328,7 +325,7 @@ struct DashboardView: View {
                 Text(shrunkFreedMessage)
                 Text("To free the space now, empty Photos › Recently Deleted.").font(.footnote).foregroundStyle(.secondary)
             } else {
-                Text("\(items.count) video\(items.count == 1 ? " was" : "s were") shrunk overnight. The smaller copies are in Photos; delete the originals to free the space.")
+                Text("\(items.count) videos were shrunk overnight. The smaller copies are in Photos; delete the originals to free the space.")
                     .foregroundStyle(.secondary)
                 Button {
                     Task { await freeShrunkOriginals() }
@@ -353,7 +350,7 @@ struct DashboardView: View {
         defer { isFreeingShrunk = false }
         do {
             let bytes = try await autoShrink.freeOriginals(in: scanner.videos)
-            shrunkFreedMessage = "Deleted the originals of your shrunk videos, \(ByteFormatting.string(bytes))."
+            shrunkFreedMessage = String(localized: "Deleted the originals of your shrunk videos, \(ByteFormatting.string(bytes)).")
             await scanner.scan()
         } catch {
             // The user declined the iOS confirmation; nothing changed.
@@ -366,7 +363,7 @@ struct DashboardView: View {
         let bytes = pendingCleanup.reduce(0) { $0 + $1.sizeBytes }
         do {
             _ = try await transfers.freeUpVerifiedOriginals(context: context, onDevice: scanner.videos)
-            freedMessage = "Deleted \(ByteFormatting.string(bytes)) of videos that are safe in your cloud."
+            freedMessage = String(localized: "Deleted \(ByteFormatting.string(bytes)) of videos that are safe in your cloud.")
             await scanner.scan()
         } catch {
             // The user declined the iOS confirmation; nothing changed.
@@ -428,7 +425,7 @@ struct DashboardView: View {
                 HStack {
                     VStack(alignment: .leading) {
                         Text(ByteFormatting.string(free)).font(.title2.bold())
-                        Text("free across \(connected.count) account\(connected.count == 1 ? "" : "s")")
+                        Text("free across \(connected.count) accounts")
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -438,7 +435,7 @@ struct DashboardView: View {
                     }
                 }
                 if linkedAccounts.count > connected.count {
-                    Button("Reconnect \(linkedAccounts.count - connected.count) account(s)") { selectedTab = .clouds }
+                    Button("Reconnect \(linkedAccounts.count - connected.count) Accounts") { selectedTab = .clouds }
                         .font(.subheadline)
                 }
             }

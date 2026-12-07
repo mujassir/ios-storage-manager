@@ -41,20 +41,20 @@ nonisolated enum ShrinkEligibility {
     /// Reasons that don't depend on the file: the kind of video. (An earlier shrink is found from the file's
     /// label, by the sheet for videos on the iPhone and by the encoder for the rest.)
     static func reason(for video: VideoAsset) -> String? {
-        if video.isHighFrameRate { return "Slow-motion videos aren't shrunk yet: the copy would lose the slow-motion effect." }
-        if video.isCinematic { return "Cinematic videos aren't shrunk: the copy would lose the focus changes." }
-        if video.durationSeconds <= 0 || video.pixelWidth <= 0 || video.pixelHeight <= 0 { return "This video can't be read." }
+        if video.isHighFrameRate { return String(localized: "Slow-motion videos aren't shrunk yet: the copy would lose the slow-motion effect.") }
+        if video.isCinematic { return String(localized: "Cinematic videos aren't shrunk: the copy would lose the focus changes.") }
+        if video.durationSeconds <= 0 || video.pixelWidth <= 0 || video.pixelHeight <= 0 { return String(localized: "This video can't be read.") }
         return nil
     }
 
     /// The short version for a list row, including "already small" from the estimate.
     static func shortReason(for video: VideoAsset, preset: ShrinkPreset, copyPreset: ShrinkPreset? = nil,
                             estimate: ShrinkEstimate?) -> String? {
-        if video.isHighFrameRate { return "Slow-motion, skipped" }
-        if video.isCinematic { return "Cinematic, skipped" }
-        if video.durationSeconds <= 0 || video.pixelWidth <= 0 || video.pixelHeight <= 0 { return "Can't be read" }
+        if video.isHighFrameRate { return String(localized: "Slow-motion, skipped") }
+        if video.isCinematic { return String(localized: "Cinematic, skipped") }
+        if video.durationSeconds <= 0 || video.pixelWidth <= 0 || video.pixelHeight <= 0 { return String(localized: "Can't be read") }
         if let repeated = ShrinkMarker.repeatReason(copyPreset: copyPreset, requested: preset) { return repeated.shortMessage }
-        if let estimate, !estimate.isWorthwhile { return "Already small, skipped" }
+        if let estimate, !estimate.isWorthwhile { return String(localized: "Already small, skipped") }
         return nil
     }
 }

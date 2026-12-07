@@ -9,9 +9,9 @@ nonisolated enum ShrinkPauseReason: Equatable, Sendable {
 
     var message: String {
         switch self {
-        case .hot: "Paused while your iPhone cools down."
-        case .lowBattery: "Paused: battery below 20%. Plug in to continue."
-        case .lowPowerMode: "Paused while Low Power Mode is on."
+        case .hot: String(localized: "Paused while your iPhone cools down.")
+        case .lowBattery: String(localized: "Paused: battery below \(Percent.string(0.2)). Plug in to continue.")
+        case .lowPowerMode: String(localized: "Paused while Low Power Mode is on.")
         }
     }
 
@@ -62,13 +62,14 @@ final class VideoShrinkService {
 
         var label: String {
             switch self {
-            case .waiting: "Waiting"
-            case .downloading(let p): p > 0 ? "Downloading from iCloud \(Int(p * 100))%" : "Preparing"
-            case .encoding(let p): "Shrinking \(Int(p * 100))%"
-            case .saving: "Saving to Photos"
-            case .shrunk(let saved): "Saves \(ByteFormatting.string(saved))"
+            case .waiting: String(localized: "Waiting")
+            case .downloading(let p):
+                p > 0 ? String(localized: "Downloading from iCloud \(Percent.string(p))") : String(localized: "Preparing")
+            case .encoding(let p): String(localized: "Shrinking \(Percent.string(p))")
+            case .saving: String(localized: "Saving to Photos")
+            case .shrunk(let saved): String(localized: "Saves \(ByteFormatting.string(saved))")
             case .skipped(let reason), .failed(let reason): reason
-            case .cancelled: "Cancelled"
+            case .cancelled: String(localized: "Cancelled")
             }
         }
     }
@@ -275,7 +276,7 @@ final class VideoShrinkService {
         let monitor = Task { [weak self] in await self?.monitorConditions() }
         defer { monitor.cancel() }
         if !isUnattended {
-            background.begin(title: "Shrinking \(jobs.count) video\(jobs.count == 1 ? "" : "s")", subtitle: "Starting…") { [weak self] in
+            background.begin(title: String(localized: "Shrinking \(jobs.count) videos"), subtitle: String(localized: "Starting…")) { [weak self] in
                 self?.cancelAll()
             }
         }
@@ -306,9 +307,9 @@ final class VideoShrinkService {
                     // Shrinking is done; only the user's approval is left. End the background task now, as done,
                     // so iOS doesn't time it out while it waits and call it failed.
                     let count = originalsToDelete.count
-                    let ready = "\(count) original\(count == 1 ? "" : "s") ready to delete"
-                    background.complete(title: "Shrunk \(count) video\(count == 1 ? "" : "s")",
-                                        subtitle: "Awaiting approval: open Offload to delete the originals")
+                    let ready = String(localized: "\(count) originals ready to delete")
+                    background.complete(title: String(localized: "Shrunk \(count) videos"),
+                                        subtitle: String(localized: "Awaiting approval: open Offload to delete the originals"))
                     notifyAwaitingApproval(title: ready, bytes: savedBytesSoFar)
                 }
                 while UIApplication.shared.applicationState != .active {
@@ -351,7 +352,7 @@ final class VideoShrinkService {
             case .skipped(let reason):
                 if job.isCopy { record.finished(job.id) } else { record.skipped(job.id, reason: reason) }
             case .failed(let reason): record.stopped(job.id, reason: reason)
-            case .cancelled: record.stopped(job.id, reason: "Stopped before it was shrunk")
+            case .cancelled: record.stopped(job.id, reason: String(localized: "Stopped before it was shrunk"))
             default: break
             }
         }
@@ -373,7 +374,7 @@ final class VideoShrinkService {
     private func notifyAwaitingApproval(title: String, bytes: Int64) {
         let content = UNMutableNotificationContent()
         content.title = title
-        content.body = "Shrinking is done. Open Offload and approve deleting the originals to free \(ByteFormatting.string(bytes))."
+        content.body = String(localized: "Shrinking is done. Open Offload and approve deleting the originals to free \(ByteFormatting.string(bytes)).")
         content.sound = .default
         let request = UNNotificationRequest(identifier: Self.approvalReminderID, content: content,
                                             trigger: UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false))

@@ -14,7 +14,7 @@ final class AppLock {
             case .faceID: "Face ID"
             case .touchID: "Touch ID"
             case .opticID: "Optic ID"
-            case .passcode, .none: "Passcode"
+            case .passcode, .none: String(localized: "Passcode")
             }
         }
 
@@ -73,13 +73,13 @@ final class AppLock {
 
     func unlock() async {
         guard isLocked, !isAuthenticating else { return }
-        if await authenticate(reason: "Unlock Offload") { isLocked = false }
+        if await authenticate(reason: String(localized: "Unlock Offload")) { isLocked = false }
     }
 
     /// Turning the lock on or off asks for Face ID first, so someone else can't change it.
     func setEnabled(_ enabled: Bool) async {
         guard enabled != settings.requireBiometricUnlock else { return }
-        let reason = enabled ? "Turn on \(method.title) for Offload" : "Turn off \(method.title) for Offload"
+        let reason = enabled ? String(localized: "Turn on \(method.title) for Offload") : String(localized: "Turn off \(method.title) for Offload")
         guard await authenticate(reason: reason) else { return }
         settings.requireBiometricUnlock = enabled
     }

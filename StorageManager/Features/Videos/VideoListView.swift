@@ -82,7 +82,7 @@ struct VideoListView: View {
                         )
                     }
                     if filter == .shrunk && shrinkLabels.remainingCount > 0 {
-                        Label("Still checking \(shrinkLabels.remainingCount) video\(shrinkLabels.remainingCount == 1 ? "" : "s"). More may appear.",
+                        Label("Still checking \(shrinkLabels.remainingCount) videos. More may appear.",
                               systemImage: "magnifyingglass")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
@@ -93,7 +93,7 @@ struct VideoListView: View {
                             .foregroundStyle(.secondary)
                     }
                     if !searchText.isEmpty && sceneIndex.remainingCount > 0 {
-                        Label("Still looking through \(sceneIndex.remainingCount) video\(sceneIndex.remainingCount == 1 ? "" : "s"). More results may appear.",
+                        Label("Still looking through \(sceneIndex.remainingCount) videos. More results may appear.",
                               systemImage: "sparkle.magnifyingglass")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
