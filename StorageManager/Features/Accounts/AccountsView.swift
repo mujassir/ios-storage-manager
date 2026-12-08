@@ -143,6 +143,7 @@ struct AccountsView: View {
                 }
             }
             }
+            .readableContentWidth()
             .navigationTitle("Clouds")
             .refreshable { await accounts.refreshAllQuotas(linkedAccounts) }
             .alert("Couldn't Connect", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {

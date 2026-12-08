@@ -125,3 +125,32 @@ extension Error {
 extension Date {
     var monthYearTitle: String { formatted(.dateTime.month(.wide).year()) }
 }
+
+/// On a full-width iPad, keeps lists and cards to a comfortable width in the middle of the screen
+/// instead of stretching rows edge to edge. iPhone and narrow iPad windows are unchanged.
+struct ReadableContentWidth: ViewModifier {
+    /// Widest the content gets, in points.
+    static let maxWidth: CGFloat = 820
+
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @State private var width: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .contentMargins(.horizontal, margin, for: .scrollContent)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+    }
+
+    /// nil keeps the system's own margins.
+    private var margin: CGFloat? {
+        guard horizontalSizeClass == .regular else { return nil }
+        let side = (width - Self.maxWidth) / 2
+        return side > 20 ? side : nil
+    }
+}
+
+extension View {
+    func readableContentWidth() -> some View {
+        modifier(ReadableContentWidth())
+    }
+}

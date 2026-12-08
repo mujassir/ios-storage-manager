@@ -217,6 +217,7 @@ struct SettingsView: View {
             } message: {
                 Text(updateAlertMessage)
             }
+            .readableContentWidth()
             .navigationTitle("Settings")
             .sheet(isPresented: $showingWhatsNew) {
                 WhatsNewView { showingWhatsNew = false }

@@ -246,6 +246,7 @@ struct DashboardView: View {
                 }
                 .padding()
             }
+            .readableContentWidth()
             .navigationTitle("Storage")
             .refreshable { await refresh() }
             .task { if scanner.lastScan == nil { await refresh() } }

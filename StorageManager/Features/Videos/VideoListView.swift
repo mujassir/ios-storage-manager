@@ -119,6 +119,7 @@ struct VideoListView: View {
                     selectAllHeader
                 }
             }
+            .readableContentWidth()
             .navigationTitle("Phone Videos")
             .searchable(text: $searchText, prompt: "Search “beach”, “dog” or a date")
             .refreshable { await scanner.scan() }
@@ -147,6 +148,8 @@ struct VideoListView: View {
                         .buttonStyle(.glass)
                         .keyboardShortcut("r", modifiers: .command)
                     }
+                    // As wide as the list above it on iPad, not the whole screen.
+                    .frame(maxWidth: ReadableContentWidth.maxWidth)
                     .padding()
                 } else if shrinker.hasActivity {
                     Button {

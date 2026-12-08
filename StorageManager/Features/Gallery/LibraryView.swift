@@ -87,6 +87,7 @@ struct LibraryView: View {
                     }
                 }
             }
+            .readableContentWidth()
             .navigationTitle("Cloud Library")
             .navigationDestination(for: MovedVideo.self) { video in
                 CloudVideoDetailView(video: video, selectedTab: $selectedTab)
