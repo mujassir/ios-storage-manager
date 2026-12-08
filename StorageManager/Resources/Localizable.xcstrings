@@ -3589,6 +3589,16 @@
         }
       }
     },
+    "At the top, the tabs can open as a sidebar. At the bottom, they're within reach of your thumbs.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في الأعلى، يمكن فتح التبويبات كشريط جانبي. وفي الأسفل، تكون في متناول إبهاميك."
+          }
+        }
+      }
+    },
     "Auto-Move": {
       "localizations": {
         "ar": {
@@ -3749,6 +3759,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "أكبر الفيديوهات"
+          }
+        }
+      }
+    },
+    "Bottom": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أسفل"
           }
         }
       }
@@ -9987,6 +10007,16 @@
         }
       }
     },
+    "Tab Bar": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شريط التبويبات"
+          }
+        }
+      }
+    },
     "Tap a video to see the move progress.": {
       "localizations": {
         "ar": {
@@ -10405,6 +10435,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "لتحرير المساحة الآن، أفرغ الصور ‹ المحذوفة مؤخرًا."
+          }
+        }
+      }
+    },
+    "Top": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعلى"
           }
         }
       }

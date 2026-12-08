@@ -71,6 +71,23 @@ struct SettingsView: View {
                     Text("System follows your iPhone's Light or Dark setting.")
                 }
 
+                if UIDevice.current.userInterfaceIdiom == .pad {
+                    Section {
+                        Picker("Tab Bar", selection: $settings.tabBarPosition) {
+                            ForEach(TabBarPosition.allCases) { option in
+                                Text(option.title).tag(option)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .controlSize(.large)
+                        .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
+                    } header: {
+                        Text("Tab Bar")
+                    } footer: {
+                        Text("At the top, the tabs can open as a sidebar. At the bottom, they're within reach of your thumbs.")
+                    }
+                }
+
                 Section {
                     Button {
                         if let url = URL(string: UIApplication.openSettingsURLString) {
