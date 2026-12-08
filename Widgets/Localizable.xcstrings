@@ -303,6 +303,30 @@
             "state": "translated",
             "value": "اعرف المساحة المتاحة على جهازك وكم يحرر نقل الفيديوهات."
           }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "See free space on your iPad and how much moving videos can free."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "See free space on your iPhone and how much moving videos can free."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "See free space on your iPhone and how much moving videos can free."
+                }
+              }
+            }
+          }
         }
       }
     },

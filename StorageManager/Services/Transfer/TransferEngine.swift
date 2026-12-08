@@ -571,7 +571,7 @@ final class TransferEngine {
             filename: filename,
             mimeType: CloudPaths.mimeType(forFilename: filename),
             createdAt: video.creationDate,
-            description: "Moved from iPhone by Offload. Original file: \(video.filename)"
+            description: "Moved from \(UIDevice.current.model) by Offload. Original file: \(video.filename)"
         )
         var remote = try await uploadWhenConnected(fileURL: fileURL, size: localSize, metadata: metadata,
                                                    provider: provider, at: index)

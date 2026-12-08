@@ -66,7 +66,7 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: $(APP_BUNDLE_ID)
             CFBundleURLSchemes: [offload]
-        NSPhotoLibraryUsageDescription: Offload scans your videos to show what uses space, uploads the ones you choose to your own cloud, and can delete them from your iPhone after the upload is verified, if you ask it to.
+        NSPhotoLibraryUsageDescription: Offload scans your videos to show what uses space, uploads the ones you choose to your own cloud, and can delete them from this device after the upload is verified, if you ask it to.
         NSPhotoLibraryAddUsageDescription: Offload saves restored videos back to your Photos library.
         NSFaceIDUsageDescription: Offload uses Face ID to unlock the app when you turn on the lock in Settings.
         ITSAppUsesNonExemptEncryption: false

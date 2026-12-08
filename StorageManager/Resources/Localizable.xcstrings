@@ -40,9 +40,51 @@
     "%@ free in total. Sign-in tokens stay on this iPhone only; they are never synced or sent to us.": {
       "localizations": {
         "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المساحة المتاحة كلها %@. رموز تسجيل الدخول تبقى على هذا الـ iPhone فقط، ولا تُزامن ولا تُرسل إلينا أبدًا."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "المساحة المتاحة كلها %@. رموز تسجيل الدخول تبقى على هذا الـ iPad فقط، ولا تُزامن ولا تُرسل إلينا أبدًا."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "المساحة المتاحة كلها %@. رموز تسجيل الدخول تبقى على هذا الـ iPhone فقط، ولا تُزامن ولا تُرسل إلينا أبدًا."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "المساحة المتاحة كلها %@. رموز تسجيل الدخول تبقى على هذا الـ iPhone فقط، ولا تُزامن ولا تُرسل إلينا أبدًا."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%@ free in total. Sign-in tokens stay on this iPad only; they are never synced or sent to us."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%@ free in total. Sign-in tokens stay on this iPhone only; they are never synced or sent to us."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%@ free in total. Sign-in tokens stay on this iPhone only; they are never synced or sent to us."
+                }
+              }
+            }
           }
         }
       }
@@ -230,10 +272,6 @@
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%#@n@"
-          },
           "substitutions": {
             "n": {
               "argNum": 1,
@@ -252,6 +290,42 @@
                       "value": "%arg couldn't be moved and are still on your iPhone."
                     }
                   }
+                }
+              }
+            },
+            "n_ipad": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg couldn't be moved and is still on your iPad."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg couldn't be moved and are still on your iPad."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%#@n_ipad@"
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%#@n@"
                 }
               }
             }
@@ -450,10 +524,6 @@
     "%lld of these videos are in iCloud Photos, not on this iPhone. They'll be downloaded first, and shrinking them frees iCloud space rather than space here.": {
       "localizations": {
         "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "من هذه الفيديوهات %#@n@ في صور iCloud وليست على هذا الـ iPhone. ستُنزّل أولًا، وتصغيرها يحرر مساحة في iCloud وليس هنا."
-          },
           "substitutions": {
             "n": {
               "argNum": 1,
@@ -499,13 +569,25 @@
                 }
               }
             }
+          },
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "من هذه الفيديوهات %#@n@ في صور iCloud وليست على هذا الـ iPad. ستُنزّل أولًا، وتصغيرها يحرر مساحة في iCloud وليس هنا."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "من هذه الفيديوهات %#@n@ في صور iCloud وليست على هذا الـ iPhone. ستُنزّل أولًا، وتصغيرها يحرر مساحة في iCloud وليس هنا."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%#@n@"
-          },
           "substitutions": {
             "n": {
               "argNum": 1,
@@ -526,6 +608,42 @@
                   }
                 }
               }
+            },
+            "n_ipad": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg of these videos is in iCloud Photos, not on this iPad. It'll be downloaded first, and shrinking it frees iCloud space rather than space here."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg of these videos are in iCloud Photos, not on this iPad. They'll be downloaded first, and shrinking them frees iCloud space rather than space here."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%#@n_ipad@"
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%#@n@"
+                }
+              }
             }
           }
         }
@@ -534,10 +652,6 @@
     "%lld of these videos are stored in iCloud Photos, not on this iPhone. They'll be downloaded first, and moving them frees little space here.": {
       "localizations": {
         "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "من هذه الفيديوهات %#@n@ محفوظة في صور iCloud وليست على هذا الـ iPhone. ستُنزّل أولًا، ونقلها يحرر مساحة قليلة هنا."
-          },
           "substitutions": {
             "n": {
               "argNum": 1,
@@ -583,13 +697,25 @@
                 }
               }
             }
+          },
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "من هذه الفيديوهات %#@n@ محفوظة في صور iCloud وليست على هذا الـ iPad. ستُنزّل أولًا، ونقلها يحرر مساحة قليلة هنا."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "من هذه الفيديوهات %#@n@ محفوظة في صور iCloud وليست على هذا الـ iPhone. ستُنزّل أولًا، ونقلها يحرر مساحة قليلة هنا."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%#@n@"
-          },
           "substitutions": {
             "n": {
               "argNum": 1,
@@ -608,6 +734,42 @@
                       "value": "%arg of these videos are stored in iCloud Photos, not on this iPhone. They'll be downloaded first, and moving them frees little space here."
                     }
                   }
+                }
+              }
+            },
+            "n_ipad": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg of these videos is stored in iCloud Photos, not on this iPad. It'll be downloaded first, and moving it frees little space here."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg of these videos are stored in iCloud Photos, not on this iPad. They'll be downloaded first, and moving them frees little space here."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%#@n_ipad@"
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%#@n@"
                 }
               }
             }
@@ -1006,10 +1168,6 @@
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%#@n@"
-          },
           "substitutions": {
             "n": {
               "argNum": 1,
@@ -1028,6 +1186,42 @@
                       "value": "%arg uploaded but kept on your iPhone because the cloud copy couldn't be verified."
                     }
                   }
+                }
+              }
+            },
+            "n_ipad": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg uploaded but kept on your iPad because the cloud copy couldn't be verified."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg uploaded but kept on your iPad because the cloud copy couldn't be verified."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%#@n_ipad@"
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%#@n@"
                 }
               }
             }
@@ -1090,10 +1284,6 @@
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%#@n@"
-          },
           "substitutions": {
             "n": {
               "argNum": 1,
@@ -1112,6 +1302,42 @@
                       "value": "%arg uploaded, but no smaller copy could be made, so the originals were kept on your iPhone."
                     }
                   }
+                }
+              }
+            },
+            "n_ipad": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg uploaded, but no smaller copy could be made, so the original was kept on your iPad."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg uploaded, but no smaller copy could be made, so the originals were kept on your iPad."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%#@n_ipad@"
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%#@n@"
                 }
               }
             }
@@ -1206,10 +1432,6 @@
     "%lld videos (%@) are safe in your clouds. Reconnect each account to watch and restore them on this iPhone.": {
       "localizations": {
         "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "في سحاباتك %#@n@ (%2$@) محفوظة بأمان. أعد ربط كل حساب لمشاهدتها واسترجاعها على هذا الـ iPhone."
-          },
           "substitutions": {
             "n": {
               "argNum": 1,
@@ -1255,13 +1477,25 @@
                 }
               }
             }
+          },
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "في سحاباتك %#@n@ (%2$@) محفوظة بأمان. أعد ربط كل حساب لمشاهدتها واسترجاعها على هذا الـ iPad."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "في سحاباتك %#@n@ (%2$@) محفوظة بأمان. أعد ربط كل حساب لمشاهدتها واسترجاعها على هذا الـ iPhone."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%#@n@ (%2$@) safe in your clouds. Reconnect each account to watch and restore them on this iPhone."
-          },
           "substitutions": {
             "n": {
               "argNum": 1,
@@ -1283,6 +1517,22 @@
                 }
               }
             }
+          },
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%#@n@ (%2$@) safe in your clouds. Reconnect each account to watch and restore them on this iPad."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%#@n@ (%2$@) safe in your clouds. Reconnect each account to watch and restore them on this iPhone."
+                }
+              }
+            }
           }
         }
       }
@@ -1290,10 +1540,6 @@
     "%lld videos are safely in your cloud and verified, but still on this iPhone.": {
       "localizations": {
         "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "محفوظ بأمان في سحابتك وتم التحقق منه، لكنه ما زال على هذا الـ iPhone: ‏%#@n@."
-          },
           "substitutions": {
             "n": {
               "argNum": 1,
@@ -1339,13 +1585,25 @@
                 }
               }
             }
+          },
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "محفوظ بأمان في سحابتك وتم التحقق منه، لكنه ما زال على هذا الـ iPad: ‏%#@n@."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "محفوظ بأمان في سحابتك وتم التحقق منه، لكنه ما زال على هذا الـ iPhone: ‏%#@n@."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%#@n@"
-          },
           "substitutions": {
             "n": {
               "argNum": 1,
@@ -1364,6 +1622,42 @@
                       "value": "%arg videos are safely in your cloud and verified, but still on this iPhone."
                     }
                   }
+                }
+              }
+            },
+            "n_ipad": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg video is safely in your cloud and verified, but still on this iPad."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg videos are safely in your cloud and verified, but still on this iPad."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%#@n_ipad@"
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%#@n@"
                 }
               }
             }
@@ -2202,10 +2496,6 @@
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%#@n@"
-          },
           "substitutions": {
             "n": {
               "argNum": 1,
@@ -2224,6 +2514,42 @@
                       "value": "%arg videos that haven't finished will stay on your iPhone."
                     }
                   }
+                }
+              }
+            },
+            "n_ipad": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg video that hasn't finished will stay on your iPad."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg videos that haven't finished will stay on your iPad."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%#@n_ipad@"
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%#@n@"
                 }
               }
             }
@@ -3620,9 +3946,51 @@
     "Confirm deleting the uploaded videos from your iPhone.": {
       "localizations": {
         "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أكّد حذف الفيديوهات المرفوعة من جهاز iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "أكّد حذف الفيديوهات المرفوعة من جهاز iPad."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "أكّد حذف الفيديوهات المرفوعة من جهاز iPhone."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "أكّد حذف الفيديوهات المرفوعة من جهاز iPhone."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Confirm deleting the uploaded videos from your iPad."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Confirm deleting the uploaded videos from your iPhone."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Confirm deleting the uploaded videos from your iPhone."
+                }
+              }
+            }
           }
         }
       }
@@ -3680,9 +4048,51 @@
     "Copies made by Shrink. Videos only in iCloud are listed once they're on this iPhone.": {
       "localizations": {
         "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "نسخ صنعها التصغير. الفيديوهات الموجودة في iCloud فقط تظهر عندما تصبح على هذا الـ iPhone."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "نسخ صنعها التصغير. الفيديوهات الموجودة في iCloud فقط تظهر عندما تصبح على هذا الـ iPad."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "نسخ صنعها التصغير. الفيديوهات الموجودة في iCloud فقط تظهر عندما تصبح على هذا الـ iPhone."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "نسخ صنعها التصغير. الفيديوهات الموجودة في iCloud فقط تظهر عندما تصبح على هذا الـ iPhone."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Copies made by Shrink. Videos only in iCloud are listed once they're on this iPad."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Copies made by Shrink. Videos only in iCloud are listed once they're on this iPhone."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Copies made by Shrink. Videos only in iCloud are listed once they're on this iPhone."
+                }
+              }
+            }
           }
         }
       }
@@ -4156,9 +4566,51 @@
     "Delete from iPhone after upload": {
       "localizations": {
         "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الحذف من iPhone بعد الرفع"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "الحذف من iPad بعد الرفع"
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "الحذف من iPhone بعد الرفع"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "الحذف من iPhone بعد الرفع"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Delete from iPad after upload"
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Delete from iPhone after upload"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Delete from iPhone after upload"
+                }
+              }
+            }
           }
         }
       }
@@ -4612,6 +5064,30 @@
             "state": "translated",
             "value": "يُرفع كل أصلي بجودته الكاملة ويُتحقق منه أولًا، ثم يُصغّر؛ تبقى النسخة الأصغر في الصور ويُحذف الأصلي من جهازك. لا يضيع شيء."
           }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Each full-quality original is uploaded and verified first, then shrunk; the smaller copy stays in Photos and the original is deleted from your iPad. Nothing is lost."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Each full-quality original is uploaded and verified first, then shrunk; the smaller copy stays in Photos and the original is deleted from your iPhone. Nothing is lost."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Each full-quality original is uploaded and verified first, then shrunk; the smaller copy stays in Photos and the original is deleted from your iPhone. Nothing is lost."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -4722,6 +5198,30 @@
             "state": "translated",
             "value": "حرّر مساحة جهازك"
           }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Free up your iPad"
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Free up your iPhone"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Free up your iPhone"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -4741,6 +5241,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "الجودة الكاملة في %@، ونسخة أصغر على الجهاز"
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Full quality in %@, smaller copy on iPad"
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Full quality in %@, smaller copy on iPhone"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Full quality in %@, smaller copy on iPhone"
+                }
+              }
+            }
           }
         }
       }
@@ -4862,6 +5386,30 @@
             "state": "translated",
             "value": "لم يعد على جهازك، لذلك هذا يحذف النسخة الوحيدة التي يعرفها Offload."
           }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "It's no longer on your iPad, so this deletes the only copy Offload knows about."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "It's no longer on your iPhone, so this deletes the only copy Offload knows about."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "It's no longer on your iPhone, so this deletes the only copy Offload knows about."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -4918,9 +5466,51 @@
     "Keep a smaller copy on iPhone": {
       "localizations": {
         "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إبقاء نسخة أصغر على iPhone"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "إبقاء نسخة أصغر على iPad"
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "إبقاء نسخة أصغر على iPhone"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "إبقاء نسخة أصغر على iPhone"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Keep a smaller copy on iPad"
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Keep a smaller copy on iPhone"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Keep a smaller copy on iPhone"
+                }
+              }
+            }
           }
         }
       }
@@ -4931,6 +5521,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "احفظ الأصليات بجودتها الكاملة في سحابتك بينما تبقى النسخ الأصغر على جهازك."
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Keep the full-quality originals safe in your cloud while the smaller copies stay on your iPad."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Keep the full-quality originals safe in your cloud while the smaller copies stay on your iPhone."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Keep the full-quality originals safe in your cloud while the smaller copies stay on your iPhone."
+                }
+              }
+            }
           }
         }
       }
@@ -5226,15 +5840,81 @@
             "state": "translated",
             "value": "اصنع نسخًا أصغر من الفيديوهات الكبيرة على جهازك مباشرة، بدون حساب سحابي. عاين الجودة أولًا، واحفظ الأصلي بجودته الكاملة في سحابتك إن أردت."
           }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Make smaller copies of big videos right on your iPad, no cloud account needed. Preview the quality first, and keep the full-quality original in your cloud if you like."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Make smaller copies of big videos right on your iPhone, no cloud account needed. Preview the quality first, and keep the full-quality original in your cloud if you like."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Make smaller copies of big videos right on your iPhone, no cloud account needed. Preview the quality first, and keep the full-quality original in your cloud if you like."
+                }
+              }
+            }
+          }
         }
       }
     },
     "Make smaller copies of large videos on this iPhone and keep them in Photos.": {
       "localizations": {
         "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اصنع نسخًا أصغر من الفيديوهات الكبيرة على هذا الـ iPhone واحفظها في الصور."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "اصنع نسخًا أصغر من الفيديوهات الكبيرة على هذا الـ iPad واحفظها في الصور."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "اصنع نسخًا أصغر من الفيديوهات الكبيرة على هذا الـ iPhone واحفظها في الصور."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "اصنع نسخًا أصغر من الفيديوهات الكبيرة على هذا الـ iPhone واحفظها في الصور."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Make smaller copies of large videos on this iPad and keep them in Photos."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Make smaller copies of large videos on this iPhone and keep them in Photos."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Make smaller copies of large videos on this iPhone and keep them in Photos."
+                }
+              }
+            }
           }
         }
       }
@@ -5245,6 +5925,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "اصنع نسخًا أصغر من الفيديوهات الكبيرة على جهازك مباشرة واحفظها في الصور. يبقى التاريخ والمكان والألبومات كما هي."
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Make smaller copies of large videos right on your iPad and keep them in Photos. Date, place and albums stay the same."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Make smaller copies of large videos right on your iPhone and keep them in Photos. Date, place and albums stay the same."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Make smaller copies of large videos right on your iPhone and keep them in Photos. Date, place and albums stay the same."
+                }
+              }
+            }
           }
         }
       }
@@ -5265,6 +5969,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "تُرفع الفيديوهات المطابقة ليلًا أثناء شحن جهازك واتصاله بالإنترنت. تبقى على جهازك حتى تضغط «تحرير» في تبويب «التخزين»، لأن نظام iOS يطلب تأكيد الحذف."
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Matching videos upload overnight while your iPad is charging and online. They stay on your iPad until you tap Free on the Storage tab, because iOS asks you to confirm deletions."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Matching videos upload overnight while your iPhone is charging and online. They stay on your iPhone until you tap Free on the Storage tab, because iOS asks you to confirm deletions."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Matching videos upload overnight while your iPhone is charging and online. They stay on your iPhone until you tap Free on the Storage tab, because iOS asks you to confirm deletions."
+                }
+              }
+            }
           }
         }
       }
@@ -5355,6 +6083,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "انقل الفيديوهات المطابقة إلى سحابتك، أو صغّرها على جهازك، ليلًا أثناء الشحن."
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Move matching videos to your cloud, or shrink them on your iPad, overnight while it's charging."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Move matching videos to your cloud, or shrink them on your iPhone, overnight while it's charging."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Move matching videos to your cloud, or shrink them on your iPhone, overnight while it's charging."
+                }
+              }
+            }
           }
         }
       }
@@ -5942,9 +6694,51 @@
     "No videos on this iPhone match right now.": {
       "localizations": {
         "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لا توجد فيديوهات مطابقة على هذا الـ iPhone الآن."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا توجد فيديوهات مطابقة على هذا الـ iPad الآن."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا توجد فيديوهات مطابقة على هذا الـ iPhone الآن."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا توجد فيديوهات مطابقة على هذا الـ iPhone الآن."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "No videos on this iPad match right now."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "No videos on this iPhone match right now."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "No videos on this iPhone match right now."
+                }
+              }
+            }
           }
         }
       }
@@ -5952,9 +6746,51 @@
     "No videos on this iPhone would get much smaller. Shrunk copies, slow-motion, Cinematic and iCloud-only videos are left out.": {
       "localizations": {
         "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لا يوجد فيديو على هذا الـ iPhone سيصغر كثيرًا. النسخ المصغّرة وفيديوهات الحركة البطيئة والسينمائية والموجودة في iCloud فقط مستبعدة."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا يوجد فيديو على هذا الـ iPad سيصغر كثيرًا. النسخ المصغّرة وفيديوهات الحركة البطيئة والسينمائية والموجودة في iCloud فقط مستبعدة."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا يوجد فيديو على هذا الـ iPhone سيصغر كثيرًا. النسخ المصغّرة وفيديوهات الحركة البطيئة والسينمائية والموجودة في iCloud فقط مستبعدة."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا يوجد فيديو على هذا الـ iPhone سيصغر كثيرًا. النسخ المصغّرة وفيديوهات الحركة البطيئة والسينمائية والموجودة في iCloud فقط مستبعدة."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "No videos on this iPad would get much smaller. Shrunk copies, slow-motion, Cinematic and iCloud-only videos are left out."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "No videos on this iPhone would get much smaller. Shrunk copies, slow-motion, Cinematic and iCloud-only videos are left out."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "No videos on this iPhone would get much smaller. Shrunk copies, slow-motion, Cinematic and iCloud-only videos are left out."
+                }
+              }
+            }
           }
         }
       }
@@ -5986,6 +6822,30 @@
             "state": "translated",
             "value": "قد لا تتسع كل الفيديوهات. ما لا يتسع سيبقى على جهازك."
           }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Not all videos may fit. Ones that don't will stay on your iPad."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Not all videos may fit. Ones that don't will stay on your iPhone."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Not all videos may fit. Ones that don't will stay on your iPhone."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -6012,9 +6872,51 @@
     "Not supported on this iPhone": {
       "localizations": {
         "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "غير مدعوم على هذا الـ iPhone"
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "غير مدعوم على هذا الـ iPad"
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "غير مدعوم على هذا الـ iPhone"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "غير مدعوم على هذا الـ iPhone"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Not supported on this iPad"
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Not supported on this iPhone"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Not supported on this iPhone"
+                }
+              }
+            }
           }
         }
       }
@@ -6182,9 +7084,51 @@
     "Offload signs out of %@ on this iPhone. Files in %@ aren't touched.": {
       "localizations": {
         "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يسجّل تطبيق Offload الخروج من %1$@ على هذا الـ iPhone. لا تُمس الملفات في %2$@."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يسجّل تطبيق Offload الخروج من %1$@ على هذا الـ iPad. لا تُمس الملفات في %2$@."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يسجّل تطبيق Offload الخروج من %1$@ على هذا الـ iPhone. لا تُمس الملفات في %2$@."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يسجّل تطبيق Offload الخروج من %1$@ على هذا الـ iPhone. لا تُمس الملفات في %2$@."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Offload signs out of %@ on this iPad. Files in %@ aren't touched."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Offload signs out of %@ on this iPhone. Files in %@ aren't touched."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Offload signs out of %@ on this iPhone. Files in %@ aren't touched."
+                }
+              }
+            }
           }
         }
       }
@@ -6192,9 +7136,51 @@
     "Offload signs out of %@ on this iPhone. Your videos stay in %@ either way. Keep them in your library to play and restore them again after reconnecting.": {
       "localizations": {
         "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يسجّل تطبيق Offload الخروج من %1$@ على هذا الـ iPhone. تبقى فيديوهاتك في %2$@ في كل الأحوال. أبقِها في مكتبتك لتشغيلها واسترجاعها بعد إعادة الربط."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يسجّل تطبيق Offload الخروج من %1$@ على هذا الـ iPad. تبقى فيديوهاتك في %2$@ في كل الأحوال. أبقِها في مكتبتك لتشغيلها واسترجاعها بعد إعادة الربط."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يسجّل تطبيق Offload الخروج من %1$@ على هذا الـ iPhone. تبقى فيديوهاتك في %2$@ في كل الأحوال. أبقِها في مكتبتك لتشغيلها واسترجاعها بعد إعادة الربط."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يسجّل تطبيق Offload الخروج من %1$@ على هذا الـ iPhone. تبقى فيديوهاتك في %2$@ في كل الأحوال. أبقِها في مكتبتك لتشغيلها واسترجاعها بعد إعادة الربط."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Offload signs out of %@ on this iPad. Your videos stay in %@ either way. Keep them in your library to play and restore them again after reconnecting."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Offload signs out of %@ on this iPhone. Your videos stay in %@ either way. Keep them in your library to play and restore them again after reconnecting."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Offload signs out of %@ on this iPhone. Your videos stay in %@ either way. Keep them in your library to play and restore them again after reconnecting."
+                }
+              }
+            }
           }
         }
       }
@@ -6205,6 +7191,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "يرفع تطبيق Offload الفيديوهات من جهازك مباشرة إلى الحسابات السحابية التي تربطها. لا يوجد خادم لتطبيق Offload، ولا يستلم المطوّر فيديوهاتك أو صورك أو بيانات حساباتك أبدًا."
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Offload uploads videos directly from your iPad to the cloud accounts you connect. There is no Offload server, and the developer never receives your videos, photos, or account details."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Offload uploads videos directly from your iPhone to the cloud accounts you connect. There is no Offload server, and the developer never receives your videos, photos, or account details."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Offload uploads videos directly from your iPhone to the cloud accounts you connect. There is no Offload server, and the developer never receives your videos, photos, or account details."
+                }
+              }
+            }
           }
         }
       }
@@ -6382,9 +7392,51 @@
     "Opens Offload in iPhone Settings. Tap Language there to pick English or Arabic.": {
       "localizations": {
         "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يفتح صفحة Offload في إعدادات iPhone. اضغط «اللغة» هناك لاختيار الإنجليزية أو العربية."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يفتح صفحة Offload في إعدادات iPad. اضغط «اللغة» هناك لاختيار الإنجليزية أو العربية."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يفتح صفحة Offload في إعدادات iPhone. اضغط «اللغة» هناك لاختيار الإنجليزية أو العربية."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يفتح صفحة Offload في إعدادات iPhone. اضغط «اللغة» هناك لاختيار الإنجليزية أو العربية."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Opens Offload in iPad Settings. Tap Language there to pick English or Arabic."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Opens Offload in iPhone Settings. Tap Language there to pick English or Arabic."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Opens Offload in iPhone Settings. Tap Language there to pick English or Arabic."
+                }
+              }
+            }
           }
         }
       }
@@ -6586,6 +7638,30 @@
             "state": "translated",
             "value": "متوقف مؤقتًا حتى يبرد جهازك."
           }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Paused while your iPad cools down."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Paused while your iPhone cools down."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Paused while your iPhone cools down."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -6605,6 +7681,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "فيديوهات الجهاز"
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "iPad Videos"
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Phone Videos"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Phone Videos"
+                }
+              }
+            }
           }
         }
       }
@@ -7832,9 +8932,51 @@
     "Shrinking happens on this iPhone. Date, place, favorites and albums are kept, and smaller copies get a dot in your video list. Estimates get more accurate as you shrink.": {
       "localizations": {
         "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يتم التصغير على هذا الـ iPhone. يبقى التاريخ والمكان والمفضلة والألبومات، وتظهر النسخ الأصغر بنقطة في قائمة الفيديوهات. التقديرات تصير أدق كلما صغّرت أكثر."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يتم التصغير على هذا الـ iPad. يبقى التاريخ والمكان والمفضلة والألبومات، وتظهر النسخ الأصغر بنقطة في قائمة الفيديوهات. التقديرات تصير أدق كلما صغّرت أكثر."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يتم التصغير على هذا الـ iPhone. يبقى التاريخ والمكان والمفضلة والألبومات، وتظهر النسخ الأصغر بنقطة في قائمة الفيديوهات. التقديرات تصير أدق كلما صغّرت أكثر."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يتم التصغير على هذا الـ iPhone. يبقى التاريخ والمكان والمفضلة والألبومات، وتظهر النسخ الأصغر بنقطة في قائمة الفيديوهات. التقديرات تصير أدق كلما صغّرت أكثر."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Shrinking happens on this iPad. Date, place, favorites and albums are kept, and smaller copies get a dot in your video list. Estimates get more accurate as you shrink."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Shrinking happens on this iPhone. Date, place, favorites and albums are kept, and smaller copies get a dot in your video list. Estimates get more accurate as you shrink."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Shrinking happens on this iPhone. Date, place, favorites and albums are kept, and smaller copies get a dot in your video list. Estimates get more accurate as you shrink."
+                }
+              }
+            }
           }
         }
       }
@@ -7842,9 +8984,51 @@
     "Shrinking happens on this iPhone. Date, place, favorites and albums are kept, and smaller copies get a dot in your video list. The estimate is adjusted from your past shrinks.": {
       "localizations": {
         "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يتم التصغير على هذا الـ iPhone. يبقى التاريخ والمكان والمفضلة والألبومات، وتظهر النسخ الأصغر بنقطة في قائمة الفيديوهات. التقدير معدّل بناءً على تصغيراتك السابقة."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يتم التصغير على هذا الـ iPad. يبقى التاريخ والمكان والمفضلة والألبومات، وتظهر النسخ الأصغر بنقطة في قائمة الفيديوهات. التقدير معدّل بناءً على تصغيراتك السابقة."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يتم التصغير على هذا الـ iPhone. يبقى التاريخ والمكان والمفضلة والألبومات، وتظهر النسخ الأصغر بنقطة في قائمة الفيديوهات. التقدير معدّل بناءً على تصغيراتك السابقة."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يتم التصغير على هذا الـ iPhone. يبقى التاريخ والمكان والمفضلة والألبومات، وتظهر النسخ الأصغر بنقطة في قائمة الفيديوهات. التقدير معدّل بناءً على تصغيراتك السابقة."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Shrinking happens on this iPad. Date, place, favorites and albums are kept, and smaller copies get a dot in your video list. The estimate is adjusted from your past shrinks."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Shrinking happens on this iPhone. Date, place, favorites and albums are kept, and smaller copies get a dot in your video list. The estimate is adjusted from your past shrinks."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Shrinking happens on this iPhone. Date, place, favorites and albums are kept, and smaller copies get a dot in your video list. The estimate is adjusted from your past shrinks."
+                }
+              }
+            }
           }
         }
       }
@@ -7865,6 +9049,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "التصغير أسرع وتطبيق Offload مفتوح. أبقِ جهازك على الشاحن للفيديوهات الطويلة."
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Shrinking is fastest with Offload open. Keep your iPad plugged in for long videos."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Shrinking is fastest with Offload open. Keep your iPhone plugged in for long videos."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Shrinking is fastest with Offload open. Keep your iPhone plugged in for long videos."
+                }
+              }
+            }
           }
         }
       }
@@ -8080,9 +9288,51 @@
     "Sign in to iCloud in Settings so your cloud library is backed up and appears on your other devices. Until then it's saved on this iPhone and in each cloud account.": {
       "localizations": {
         "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "سجّل الدخول إلى iCloud من الإعدادات ليُنسخ احتياطيًا مكتبتك السحابية وتظهر على أجهزتك الأخرى. حتى ذلك الحين تُحفظ على هذا الـ iPhone وفي كل حساب سحابي."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "سجّل الدخول إلى iCloud من الإعدادات ليُنسخ احتياطيًا مكتبتك السحابية وتظهر على أجهزتك الأخرى. حتى ذلك الحين تُحفظ على هذا الـ iPad وفي كل حساب سحابي."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "سجّل الدخول إلى iCloud من الإعدادات ليُنسخ احتياطيًا مكتبتك السحابية وتظهر على أجهزتك الأخرى. حتى ذلك الحين تُحفظ على هذا الـ iPhone وفي كل حساب سحابي."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "سجّل الدخول إلى iCloud من الإعدادات ليُنسخ احتياطيًا مكتبتك السحابية وتظهر على أجهزتك الأخرى. حتى ذلك الحين تُحفظ على هذا الـ iPhone وفي كل حساب سحابي."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sign in to iCloud in Settings so your cloud library is backed up and appears on your other devices. Until then it's saved on this iPad and in each cloud account."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sign in to iCloud in Settings so your cloud library is backed up and appears on your other devices. Until then it's saved on this iPhone and in each cloud account."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sign in to iCloud in Settings so your cloud library is backed up and appears on your other devices. Until then it's saved on this iPhone and in each cloud account."
+                }
+              }
+            }
           }
         }
       }
@@ -8124,15 +9374,81 @@
             "state": "translated",
             "value": "تسجيل الدخول يبقى على جهازك"
           }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sign-in stays on your iPad"
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sign-in stays on your iPhone"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sign-in stays on your iPhone"
+                }
+              }
+            }
+          }
         }
       }
     },
     "Sign-in tokens are stored in this iPhone's Keychain, marked “this device only”. They are not synced to iCloud, not included in backups, and never leave the device. Disconnecting an account deletes them.": {
       "localizations": {
         "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تُحفظ رموز تسجيل الدخول في سلسلة مفاتيح هذا الـ iPhone بعلامة «هذا الجهاز فقط». لا تُزامن مع iCloud ولا تدخل في النسخ الاحتياطية ولا تغادر الجهاز أبدًا. فصل الحساب يحذفها."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تُحفظ رموز تسجيل الدخول في سلسلة مفاتيح هذا الـ iPad بعلامة «هذا الجهاز فقط». لا تُزامن مع iCloud ولا تدخل في النسخ الاحتياطية ولا تغادر الجهاز أبدًا. فصل الحساب يحذفها."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تُحفظ رموز تسجيل الدخول في سلسلة مفاتيح هذا الـ iPhone بعلامة «هذا الجهاز فقط». لا تُزامن مع iCloud ولا تدخل في النسخ الاحتياطية ولا تغادر الجهاز أبدًا. فصل الحساب يحذفها."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تُحفظ رموز تسجيل الدخول في سلسلة مفاتيح هذا الـ iPhone بعلامة «هذا الجهاز فقط». لا تُزامن مع iCloud ولا تدخل في النسخ الاحتياطية ولا تغادر الجهاز أبدًا. فصل الحساب يحذفها."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sign-in tokens are stored in this iPad's Keychain, marked “this device only”. They are not synced to iCloud, not included in backups, and never leave the device. Disconnecting an account deletes them."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sign-in tokens are stored in this iPhone's Keychain, marked “this device only”. They are not synced to iCloud, not included in backups, and never leave the device. Disconnecting an account deletes them."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sign-in tokens are stored in this iPhone's Keychain, marked “this device only”. They are not synced to iCloud, not included in backups, and never leave the device. Disconnecting an account deletes them."
+                }
+              }
+            }
           }
         }
       }
@@ -8200,9 +9516,51 @@
     "Smaller HEVC copies stay in Photos, made on this iPhone. No cloud account needed.": {
       "localizations": {
         "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "نسخ أصغر بصيغة HEVC تبقى في الصور، تُصنع على هذا الـ iPhone. بدون حساب سحابي."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "نسخ أصغر بصيغة HEVC تبقى في الصور، تُصنع على هذا الـ iPad. بدون حساب سحابي."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "نسخ أصغر بصيغة HEVC تبقى في الصور، تُصنع على هذا الـ iPhone. بدون حساب سحابي."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "نسخ أصغر بصيغة HEVC تبقى في الصور، تُصنع على هذا الـ iPhone. بدون حساب سحابي."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Smaller HEVC copies stay in Photos, made on this iPad. No cloud account needed."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Smaller HEVC copies stay in Photos, made on this iPhone. No cloud account needed."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Smaller HEVC copies stay in Photos, made on this iPhone. No cloud account needed."
+                }
+              }
+            }
           }
         }
       }
@@ -8602,6 +9960,30 @@
             "state": "translated",
             "value": "خيار «النظام» يتبع إعداد المظهر الفاتح أو الداكن في جهازك."
           }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "System follows your iPad's Light or Dark setting."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "System follows your iPhone's Light or Dark setting."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "System follows your iPhone's Light or Dark setting."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -8632,6 +10014,30 @@
             "state": "translated",
             "value": "تعذّر التحقق من نسخة السحابة، لذلك بقي الأصلي على جهازك."
           }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The cloud copy couldn't be verified, so the original was kept on your iPad."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The cloud copy couldn't be verified, so the original was kept on your iPhone."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The cloud copy couldn't be verified, so the original was kept on your iPhone."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -8651,6 +10057,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "النسخة على جهازك لن تتأثر."
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The copy on your iPad isn't affected."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The copy on your iPhone isn't affected."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The copy on your iPhone isn't affected."
+                }
+              }
+            }
           }
         }
       }
@@ -8762,6 +10192,30 @@
             "state": "translated",
             "value": "الفيديوهات محفوظة بأمان في سحابتك، لكنها لم تُحذف من جهازك لأن الحذف لم يُؤكَّد."
           }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The videos are safe in your cloud, but weren't deleted from your iPad because deletion wasn't confirmed."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The videos are safe in your cloud, but weren't deleted from your iPhone because deletion wasn't confirmed."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The videos are safe in your cloud, but weren't deleted from your iPhone because deletion wasn't confirmed."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -8792,15 +10246,81 @@
             "state": "translated",
             "value": "إنها محفوظة بأمان في سحابتك. افتح Offload لتحرير %@ على جهازك."
           }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "They're safe in your cloud. Open Offload to free %@ on your iPad."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "They're safe in your cloud. Open Offload to free %@ on your iPhone."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "They're safe in your cloud. Open Offload to free %@ on your iPhone."
+                }
+              }
+            }
+          }
         }
       }
     },
     "This iPhone can't encode this video in HEVC.": {
       "localizations": {
         "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "هذا الـ iPhone لا يستطيع ترميز هذا الفيديو بصيغة HEVC."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "هذا الـ iPad لا يستطيع ترميز هذا الفيديو بصيغة HEVC."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "هذا الـ iPhone لا يستطيع ترميز هذا الفيديو بصيغة HEVC."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "هذا الـ iPhone لا يستطيع ترميز هذا الفيديو بصيغة HEVC."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "This iPad can't encode this video in HEVC."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "This iPhone can't encode this video in HEVC."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "This iPhone can't encode this video in HEVC."
+                }
+              }
+            }
           }
         }
       }
@@ -8851,6 +10371,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "العناوين والبحث تعمل بالكامل على جهازك بواسطة Apple Intelligence. لا يُرسل شيء إلى أي خادم."
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Titles and search run entirely on your iPad with Apple Intelligence. Nothing is sent to a server."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Titles and search run entirely on your iPhone with Apple Intelligence. Nothing is sent to a server."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Titles and search run entirely on your iPhone with Apple Intelligence. Nothing is sent to a server."
+                }
+              }
+            }
           }
         }
       }
@@ -8941,6 +10485,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "فعّل «التصغير الليلي» من الإعدادات وسيصغّر Offload الفيديوهات المطابقة أثناء شحن جهازك. حرّر المساحة بضغطة في الصباح."
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Turn on Overnight Shrink in Settings and Offload shrinks matching videos while your iPad charges. Free the space with one tap in the morning."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Turn on Overnight Shrink in Settings and Offload shrinks matching videos while your iPhone charges. Free the space with one tap in the morning."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Turn on Overnight Shrink in Settings and Offload shrinks matching videos while your iPhone charges. Free the space with one tap in the morning."
+                }
+              }
+            }
           }
         }
       }
@@ -9222,6 +10790,30 @@
             "state": "translated",
             "value": "تذهب الفيديوهات من جهازك مباشرة إلى حساباتك السحابية. لا تمر أبدًا عبر خوادمنا، ولا نستطيع رؤيتها."
           }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Videos go straight from your iPad to your own cloud accounts. They never pass through our servers, and we can't see them."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Videos go straight from your iPhone to your own cloud accounts. They never pass through our servers, and we can't see them."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Videos go straight from your iPhone to your own cloud accounts. They never pass through our servers, and we can't see them."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -9241,6 +10833,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "ستُنسخ الفيديوهات إلى السحابة وتبقى على جهازك."
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Videos will be copied to the cloud and kept on your iPad."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Videos will be copied to the cloud and kept on your iPhone."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Videos will be copied to the cloud and kept on your iPhone."
+                }
+              }
+            }
           }
         }
       }
@@ -9322,6 +10938,30 @@
             "state": "translated",
             "value": "عندما ينتهي التصغير والجهاز مقفل، يخبرك Offload أن الأصليات تنتظر موافقتك على حذفها، بدلًا من عرض خطأ."
           }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "When shrinking finishes on a locked iPad, Offload tells you the originals are waiting for your approval to delete, instead of showing an error."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "When shrinking finishes on a locked iPhone, Offload tells you the originals are waiting for your approval to delete, instead of showing an error."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "When shrinking finishes on a locked iPhone, Offload tells you the originals are waiting for your approval to delete, instead of showing an error."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -9351,6 +10991,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "أثناء شحن جهازك، غالبًا في الليل، يحفظ Offload نسخًا أصغر من الفيديوهات المطابقة في الصور. تبقى الأصليات حتى تضغط «تحرير» في تبويب «التخزين»، لأن iOS يطلب تأكيد الحذف."
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "While your iPad is charging, usually at night, Offload saves smaller copies of matching videos in Photos. The originals stay until you tap Free on the Storage tab, because iOS asks you to confirm deletions."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "While your iPhone is charging, usually at night, Offload saves smaller copies of matching videos in Photos. The originals stay until you tap Free on the Storage tab, because iOS asks you to confirm deletions."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "While your iPhone is charging, usually at night, Offload saves smaller copies of matching videos in Photos. The originals stay until you tap Free on the Storage tab, because iOS asks you to confirm deletions."
+                }
+              }
+            }
           }
         }
       }
@@ -9736,9 +11400,51 @@
     "iCloud is restricted on this iPhone, so your cloud library is saved on this iPhone and in each cloud account only.": {
       "localizations": {
         "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "خدمة iCloud مقيّدة على هذا الـ iPhone، لذلك تُحفظ مكتبتك السحابية على هذا الجهاز وفي كل حساب سحابي فقط."
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "خدمة iCloud مقيّدة على هذا الـ iPad، لذلك تُحفظ مكتبتك السحابية على هذا الجهاز وفي كل حساب سحابي فقط."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "خدمة iCloud مقيّدة على هذا الـ iPhone، لذلك تُحفظ مكتبتك السحابية على هذا الجهاز وفي كل حساب سحابي فقط."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "خدمة iCloud مقيّدة على هذا الـ iPhone، لذلك تُحفظ مكتبتك السحابية على هذا الجهاز وفي كل حساب سحابي فقط."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "iCloud is restricted on this iPad, so your cloud library is saved on this iPad and in each cloud account only."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "iCloud is restricted on this iPhone, so your cloud library is saved on this iPhone and in each cloud account only."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "iCloud is restricted on this iPhone, so your cloud library is saved on this iPhone and in each cloud account only."
+                }
+              }
+            }
           }
         }
       }
@@ -9779,6 +11485,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "مزامنة iCloud مقفلة في هذا الإصدار، لذلك تُحفظ مكتبتك السحابية على هذا الجهاز وفي كل حساب سحابي فقط."
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "iCloud sync is off in this build, so your cloud library is saved on this iPad and in each cloud account only."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "iCloud sync is off in this build, so your cloud library is saved on this iPhone and in each cloud account only."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "iCloud sync is off in this build, so your cloud library is saved on this iPhone and in each cloud account only."
+                }
+              }
+            }
           }
         }
       }
