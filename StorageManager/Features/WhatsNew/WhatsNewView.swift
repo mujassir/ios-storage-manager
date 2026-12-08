@@ -10,13 +10,22 @@ enum WhatsNew {
         let symbol: String
         let title: String
         let text: String
+        /// Shown only on iPad, for iPad-only changes.
+        var iPadOnly = false
         var id: String { title }
     }
 
-    static let edition = 4
+    static let edition = 5
 
     /// Newest first.
     static let features: [Feature] = [
+        // 1.4.1
+        Feature(edition: 5, symbol: "ipad.landscape", title: String(localized: "Made for the big screen"),
+                text: String(localized: "Lists and cards now sit at a comfortable width on iPad instead of stretching edge to edge, and Offload talks about your iPad, not an iPhone."),
+                iPadOnly: true),
+        Feature(edition: 5, symbol: "dock.rectangle", title: String(localized: "Tabs where you want them"),
+                text: String(localized: "Keep the tabs at the top, or move them to the bottom within reach of your thumbs, in Settings › Tab Bar."),
+                iPadOnly: true),
         // 1.3.0
         Feature(edition: 4, symbol: "arrow.clockwise", title: String(localized: "Pick up where Shrink stopped"),
                 text: String(localized: "If iOS stops a shrink, or Offload closes before it ends, the Storage tab lists the videos that weren't shrunk and why, and resumes them with one tap. No original is left behind without a reason.")),
@@ -33,9 +42,20 @@ enum WhatsNew {
                 text: String(localized: "Ask Siri to shrink your large videos, and find originals kept next to their smaller copies on the Storage tab.")),
     ]
 
-    /// What to show someone who last saw `seen`: everything added since, newest first.
+    /// What to show someone who last saw `seen`: everything added since for this device, newest first.
     static func features(since seen: Int) -> [Feature] {
-        features.filter { $0.edition > seen }
+        onThisDevice.filter { $0.edition > seen }
+    }
+
+    /// The newest edition's features for this device, for the What's New row in Settings.
+    static var latest: [Feature] {
+        guard let newest = onThisDevice.first?.edition else { return [] }
+        return onThisDevice.filter { $0.edition == newest }
+    }
+
+    private static var onThisDevice: [Feature] {
+        let isPad = UIDevice.current.userInterfaceIdiom == .pad
+        return features.filter { isPad || !$0.iPadOnly }
     }
 }
 
@@ -44,7 +64,7 @@ struct WhatsNewView: View {
     @State private var features: [WhatsNew.Feature]
     let onContinue: () -> Void
 
-    init(features: [WhatsNew.Feature] = WhatsNew.features(since: WhatsNew.edition - 1), onContinue: @escaping () -> Void) {
+    init(features: [WhatsNew.Feature] = WhatsNew.latest, onContinue: @escaping () -> Void) {
         _features = State(initialValue: features)
         self.onContinue = onContinue
     }

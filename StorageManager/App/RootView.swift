@@ -200,6 +200,8 @@ struct RootView: View {
         Binding(
             get: {
                 settings.lastSeenWhatsNewEdition < WhatsNew.edition
+                    // An iPad-only edition has nothing to show on iPhone.
+                    && !WhatsNew.features(since: settings.lastSeenWhatsNewEdition).isEmpty
                     && !appLock.isLocked
                     && !welcomeBackBinding.wrappedValue
             },

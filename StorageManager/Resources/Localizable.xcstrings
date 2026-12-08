@@ -5569,6 +5569,16 @@
         }
       }
     },
+    "Keep the tabs at the top, or move them to the bottom within reach of your thumbs, in Settings › Tab Bar.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أبقِ التبويبات في الأعلى، أو انقلها إلى الأسفل في متناول إبهاميك، من الإعدادات ‹ شريط التبويبات."
+          }
+        }
+      }
+    },
     "Keeps this copy and deletes the others": {
       "localizations": {
         "ar": {
@@ -5813,6 +5823,16 @@
         }
       }
     },
+    "Lists and cards now sit at a comfortable width on iPad instead of stretching edge to edge, and Offload talks about your iPad, not an iPhone.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القوائم والبطاقات صارت بعرض مريح على الـ iPad بدل أن تمتد من طرف لطرف، ويتحدث Offload عن الـ iPad وليس الـ iPhone."
+          }
+        }
+      }
+    },
     "Loading video": {
       "localizations": {
         "ar": {
@@ -5849,6 +5869,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "جارٍ البحث في مكتبتك."
+          }
+        }
+      }
+    },
+    "Made for the big screen": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مصمم للشاشة الكبيرة"
           }
         }
       }
@@ -10013,6 +10043,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "شريط التبويبات"
+          }
+        }
+      }
+    },
+    "Tabs where you want them": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التبويبات في المكان الذي تريده"
           }
         }
       }
