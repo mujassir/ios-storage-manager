@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Offload</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>Offload</string>
+	<key>CFBundlePackageType</key>
+	<string>XPC!</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>NSExtension</key>
+	<dict>
+		<key>NSExtensionPointIdentifier</key>
+		<string>com.apple.widgetkit-extension</string>
+	</dict>
+	<key>SMAppBundleID</key>
+	<string>$(APP_BUNDLE_ID)</string>
+	<key>SMAppGroupID</key>
+	<string>$(APP_GROUP_ID)</string>
+	<key>SMCloudKitContainer</key>
+	<string>$(CLOUDKIT_CONTAINER)</string>
+	<key>SMCloudKitEnabled</key>
+	<string>$(CLOUDKIT_ENABLED)</string>
+	<key>SMDropboxAppKey</key>
+	<string>$(DROPBOX_APP_KEY)</string>
+	<key>SMGoogleClientID</key>
+	<string>$(GOOGLE_CLIENT_ID)</string>
+	<key>SMKeychainAccessGroup</key>
+	<string>$(AppIdentifierPrefix)$(APP_BUNDLE_ID).shared</string>
+	<key>SMMicrosoftClientID</key>
+	<string>$(MICROSOFT_CLIENT_ID)</string>
+	<key>SMPCloudClientID</key>
+	<string>$(PCLOUD_CLIENT_ID)</string>
+</dict>
+</plist>

@@ -1,0 +1,173 @@
+name: StorageManager
+options:
+  bundleIdPrefix: com.yourco
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: "1.4.0"
+    CURRENT_PROJECT_VERSION: "1"
+    LOCALIZATION_PREFERS_STRING_CATALOGS: "YES"
+    SWIFT_EMIT_LOC_STRINGS: "YES"
+configFiles:
+  Debug: StorageManager/Config/App.xcconfig
+  Release: StorageManager/Config/App.xcconfig
+
+targets:
+  StorageManager:
+    type: application
+    platform: iOS
+    sources:
+      - path: StorageManager
+        excludes:
+          - "Config/*.xcconfig"
+    dependencies:
+      - target: StorageManagerFiles
+      - target: StorageManagerWidgets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_ENTITLEMENTS: StorageManager/Resources/StorageManager.entitlements
+    info:
+      path: StorageManager/Resources/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        SMAppBundleID: $(APP_BUNDLE_ID)
+        SMAppGroupID: $(APP_GROUP_ID)
+        SMKeychainAccessGroup: $(AppIdentifierPrefix)$(APP_BUNDLE_ID).shared
+        SMGoogleClientID: $(GOOGLE_CLIENT_ID)
+        SMMicrosoftClientID: $(MICROSOFT_CLIENT_ID)
+        SMDropboxAppKey: $(DROPBOX_APP_KEY)
+        SMPCloudClientID: $(PCLOUD_CLIENT_ID)
+        SMCloudKitContainer: $(CLOUDKIT_CONTAINER)
+        SMCloudKitEnabled: $(CLOUDKIT_ENABLED)
+        CFBundleName: Offload
+        CFBundleDisplayName: Offload
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIBackgroundModes: [remote-notification, processing, audio]
+        BGTaskSchedulerPermittedIdentifiers: [$(APP_BUNDLE_ID).move, $(APP_BUNDLE_ID).shrink, $(APP_BUNDLE_ID).automove, $(APP_BUNDLE_ID).autoshrink]
+        CFBundleURLTypes:
+          - CFBundleURLName: $(APP_BUNDLE_ID)
+            CFBundleURLSchemes: [offload]
+        NSPhotoLibraryUsageDescription: Offload scans your videos to show what uses space, uploads the ones you choose to your own cloud, and can delete them from your iPhone after the upload is verified, if you ask it to.
+        NSPhotoLibraryAddUsageDescription: Offload saves restored videos back to your Photos library.
+        NSFaceIDUsageDescription: Offload uses Face ID to unlock the app when you turn on the lock in Settings.
+        ITSAppUsesNonExemptEncryption: false
+    entitlements:
+      path: StorageManager/Resources/StorageManager.entitlements
+      properties:
+        aps-environment: development
+        com.apple.developer.icloud-services: [CloudKit]
+        com.apple.developer.icloud-container-identifiers: [$(CLOUDKIT_CONTAINER)]
+        com.apple.security.application-groups: [$(APP_GROUP_ID)]
+        keychain-access-groups: [$(AppIdentifierPrefix)$(APP_BUNDLE_ID).shared]
+
+  # "Offload" location in the Files app (read-only, downloads on demand).
+  StorageManagerFiles:
+    type: app-extension
+    platform: iOS
+    sources:
+      - FileProvider
+      - StorageManager/Core
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).files
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_ENTITLEMENTS: FileProvider/StorageManagerFiles.entitlements
+    info:
+      path: FileProvider/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        SMAppBundleID: $(APP_BUNDLE_ID)
+        SMAppGroupID: $(APP_GROUP_ID)
+        SMKeychainAccessGroup: $(AppIdentifierPrefix)$(APP_BUNDLE_ID).shared
+        SMGoogleClientID: $(GOOGLE_CLIENT_ID)
+        SMMicrosoftClientID: $(MICROSOFT_CLIENT_ID)
+        SMDropboxAppKey: $(DROPBOX_APP_KEY)
+        SMPCloudClientID: $(PCLOUD_CLIENT_ID)
+        SMCloudKitContainer: $(CLOUDKIT_CONTAINER)
+        SMCloudKitEnabled: $(CLOUDKIT_ENABLED)
+        CFBundleName: Offload
+        CFBundleDisplayName: Offload
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.fileprovider-nonui
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).FileProviderExtension
+          NSExtensionFileProviderSupportsEnumeration: true
+          NSExtensionFileProviderDocumentGroup: $(APP_GROUP_ID)
+    entitlements:
+      path: FileProvider/StorageManagerFiles.entitlements
+      properties:
+        com.apple.security.application-groups: [$(APP_GROUP_ID)]
+        keychain-access-groups: [$(AppIdentifierPrefix)$(APP_BUNDLE_ID).shared]
+
+  # Home Screen and Lock Screen widgets.
+  StorageManagerWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widgets
+      - path: StorageManager/Core
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).widgets
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_ENTITLEMENTS: Widgets/StorageManagerWidgets.entitlements
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        SMAppBundleID: $(APP_BUNDLE_ID)
+        SMAppGroupID: $(APP_GROUP_ID)
+        SMKeychainAccessGroup: $(AppIdentifierPrefix)$(APP_BUNDLE_ID).shared
+        SMGoogleClientID: $(GOOGLE_CLIENT_ID)
+        SMMicrosoftClientID: $(MICROSOFT_CLIENT_ID)
+        SMDropboxAppKey: $(DROPBOX_APP_KEY)
+        SMPCloudClientID: $(PCLOUD_CLIENT_ID)
+        SMCloudKitContainer: $(CLOUDKIT_CONTAINER)
+        SMCloudKitEnabled: $(CLOUDKIT_ENABLED)
+        CFBundleName: Offload
+        CFBundleDisplayName: Offload
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Widgets/StorageManagerWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [$(APP_GROUP_ID)]
+
+  StorageManagerTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [StorageManagerTests]
+    dependencies:
+      - target: StorageManager
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  StorageManager:
+    build:
+      targets:
+        StorageManager: all
+        StorageManagerTests: [test]
+    test:
+      targets: [StorageManagerTests]

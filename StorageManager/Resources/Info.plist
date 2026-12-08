@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>$(APP_BUNDLE_ID).move</string>
+		<string>$(APP_BUNDLE_ID).shrink</string>
+		<string>$(APP_BUNDLE_ID).automove</string>
+		<string>$(APP_BUNDLE_ID).autoshrink</string>
+	</array>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Offload</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>Offload</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$(APP_BUNDLE_ID)</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>offload</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Offload uses Face ID to unlock the app when you turn on the lock in Settings.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Offload saves restored videos back to your Photos library.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Offload scans your videos to show what uses space, uploads the ones you choose to your own cloud, and can delete them from your iPhone after the upload is verified, if you ask it to.</string>
+	<key>SMAppBundleID</key>
+	<string>$(APP_BUNDLE_ID)</string>
+	<key>SMAppGroupID</key>
+	<string>$(APP_GROUP_ID)</string>
+	<key>SMCloudKitContainer</key>
+	<string>$(CLOUDKIT_CONTAINER)</string>
+	<key>SMCloudKitEnabled</key>
+	<string>$(CLOUDKIT_ENABLED)</string>
+	<key>SMDropboxAppKey</key>
+	<string>$(DROPBOX_APP_KEY)</string>
+	<key>SMGoogleClientID</key>
+	<string>$(GOOGLE_CLIENT_ID)</string>
+	<key>SMKeychainAccessGroup</key>
+	<string>$(AppIdentifierPrefix)$(APP_BUNDLE_ID).shared</string>
+	<key>SMMicrosoftClientID</key>
+	<string>$(MICROSOFT_CLIENT_ID)</string>
+	<key>SMPCloudClientID</key>
+	<string>$(PCLOUD_CLIENT_ID)</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+		<string>processing</string>
+		<string>audio</string>
+	</array>
+	<key>UILaunchScreen</key>
+	<dict/>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+</dict>
+</plist>

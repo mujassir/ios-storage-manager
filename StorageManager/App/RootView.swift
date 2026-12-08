@@ -1,0 +1,203 @@
+import SwiftUI
+import SwiftData
+import StoreKit
+
+enum AppTab: Hashable {
+    case storage, videos, library, clouds, settings
+}
+
+/// Opened from widgets, notifications and the Files app: `offload://videos?filter=large`.
+enum DeepLink: Equatable {
+    case storage, cleanup, library, clouds, settings
+    case videos(VideoFilter?)
+    /// Opens the Shrink sheet with suggested videos selected.
+    case shrink(ShrinkCriteria)
+
+    init?(url: URL) {
+        guard url.scheme == AppConfig.urlScheme else { return nil }
+        let filter = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+            .queryItems?.first { $0.name == "filter" }?.value.flatMap(VideoFilter.init(rawValue:))
+        switch url.host() {
+        case "storage", nil: self = .storage
+        case "cleanup": self = .cleanup
+        case "library": self = .library
+        case "clouds": self = .clouds
+        case "settings": self = .settings
+        case "videos": self = .videos(filter)
+        case "shrink":
+            self = .shrink(ShrinkCriteria(queryItems: URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []))
+        default: return nil
+        }
+    }
+
+    var tab: AppTab {
+        switch self {
+        case .storage, .cleanup, .shrink: .storage
+        case .library: .library
+        case .clouds: .clouds
+        case .settings: .settings
+        case .videos: .videos
+        }
+    }
+}
+
+struct RootView: View {
+    let refreshExtensions: () -> Void
+
+    @Environment(AppSettings.self) private var settings
+    @Environment(ReviewPromptTracker.self) private var reviewPrompt
+    @Environment(LibraryScanner.self) private var scanner
+    @Environment(SceneIndex.self) private var sceneIndex
+    @Environment(TransferEngine.self) private var transfers
+    @Environment(ShrinkLabels.self) private var shrinkLabels
+    @Environment(VideoShrinkService.self) private var shrinker
+    @Environment(AccountManager.self) private var accounts
+    @Environment(AppLock.self) private var appLock
+    @Environment(\.modelContext) private var context
+    @Environment(\.requestReview) private var requestReview
+    @Query(sort: \LinkedAccount.linkedAt) private var linkedAccounts: [LinkedAccount]
+    @Query private var movedVideos: [MovedVideo]
+    @AppStorage("videos.filter") private var videoFilter: VideoFilter = .all
+
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var selectedTab: AppTab = .storage
+    @State private var welcomeBackDismissed = false
+    @State private var lockWindow = LockWindowPresenter()
+    @State private var iCloudStatus: ICloudStatus = .checking
+    @State private var shrinkRouter = ShrinkRouter()
+
+    private var accountsNeedingReconnect: [LinkedAccount] {
+        linkedAccounts.filter { !accounts.isConnected($0) }
+    }
+
+    private var shouldRequestReview: Bool {
+        reviewPrompt.isPromptPending && settings.hasCompletedOnboarding
+    }
+
+    /// Shows Apple's own rating prompt (no custom pre-prompt, Guideline 5.6.1).
+    /// iOS decides whether it actually appears; either way this version counts as asked.
+    private func requestReviewIfPending() {
+        guard shouldRequestReview else { return }
+        reviewPrompt.markAskedThisVersion()
+        requestReview()
+    }
+
+    var body: some View {
+        Group {
+            if settings.hasCompletedOnboarding {
+                mainTabs
+            } else {
+                OnboardingView()
+            }
+        }
+        // Covers the app, its sheets and its app-switcher snapshot until Face ID succeeds.
+        .onChange(of: appLock.isLocked, initial: true) { _, locked in
+            lockWindow.update(isLocked: locked, appLock: appLock, appearance: settings.appearance)
+        }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .active { Task { await appLock.unlockOnActivate() } }
+        }
+        // Applies to the whole window, including sheets and full-screen players.
+        .preferredColorScheme(settings.appearance.colorScheme)
+        // Fires after an eligible upload, or on launch if one was pending when the app closed.
+        .onChange(of: shouldRequestReview, initial: true) { _, pending in
+            if pending { requestReviewIfPending() }
+        }
+    }
+
+    private var mainTabs: some View {
+        TabView(selection: $selectedTab) {
+            Tab("Storage", systemImage: "internaldrive", value: AppTab.storage) {
+                DashboardView(selectedTab: $selectedTab, iCloudStatus: iCloudStatus)
+            }
+            Tab("Videos", systemImage: "video", value: AppTab.videos) {
+                VideoListView(selectedTab: $selectedTab)
+            }
+            Tab("Library", systemImage: "play.rectangle.on.rectangle", value: AppTab.library) {
+                LibraryView(selectedTab: $selectedTab)
+            }
+            Tab("Clouds", systemImage: "cloud", value: AppTab.clouds) {
+                AccountsView()
+            }
+            Tab("Settings", systemImage: "gearshape", value: AppTab.settings) {
+                SettingsView(iCloudStatus: iCloudStatus)
+            }
+        }
+        // Tab bar on iPhone, sidebar on iPad and Mac.
+        .tabViewStyle(.sidebarAdaptable)
+        .tabBarMinimizeBehavior(.onScrollDown)
+        .environment(shrinkRouter)
+        .onChange(of: shrinkRouter.pending) { _, pending in
+            if pending != nil { selectedTab = .storage }
+        }
+        .onOpenURL { url in
+            guard let link = DeepLink(url: url) else { return }
+            if case .videos(let filter?) = link { videoFilter = filter }
+            if case .shrink(let criteria) = link { shrinkRouter.open(criteria) }
+            selectedTab = link.tab
+        }
+        // Keep the Files app and widgets in step with the library.
+        .onChange(of: movedVideos.count) { refreshExtensions() }
+        .onChange(of: linkedAccounts.count) { refreshExtensions() }
+        .onChange(of: scanner.lastScan) {
+            refreshExtensions()
+            // Continue a move that was still queued when the app was closed.
+            transfers.resumeSavedQueue(from: scanner.videos, context: context)
+            // Learn what's in new videos so the Videos tab can search them ("beach", "water").
+            sceneIndex.update(for: scanner.videos)
+            // Read Shrink labels in the background for the Shrunk filter.
+            shrinkLabels.checkAll(scanner.videos)
+            // Forget shrink records of videos no longer in Photos.
+            shrinker.pruneRecord(existing: Set(scanner.videos.map(\.id)))
+        }
+        .onChange(of: transfers.isRunning) { refreshExtensions() }
+        .onChange(of: accounts.connectionRevision) { refreshExtensions() }
+        // Coming back to the app: quietly rescan Photos and cloud space. The old list stays on screen until it finishes.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await refreshInBackground() } }
+        }
+        .sheet(isPresented: whatsNewBinding) {
+            WhatsNewView(features: WhatsNew.features(since: settings.lastSeenWhatsNewEdition)) {
+                settings.lastSeenWhatsNewEdition = WhatsNew.edition
+            }
+        }
+        .sheet(isPresented: welcomeBackBinding) {
+            WelcomeBackView(accounts: accountsNeedingReconnect) {
+                welcomeBackDismissed = true
+            }
+        }
+        .task {
+            accounts.removeDuplicateAccounts(context: context)
+            refreshExtensions()
+            iCloudStatus = await ICloudStatus.check()
+        }
+    }
+
+    /// Skipped right after launch, when the first scan is still running or just finished.
+    private func refreshInBackground() async {
+        guard let last = scanner.lastScan, Date.now.timeIntervalSince(last) > 30, !scanner.isScanning else { return }
+        await scanner.scan()
+        await accounts.refreshAllQuotas(linkedAccounts)
+    }
+
+    /// After an update with new highlights; waits for the lock screen and the reconnect sheet.
+    private var whatsNewBinding: Binding<Bool> {
+        Binding(
+            get: {
+                settings.lastSeenWhatsNewEdition < WhatsNew.edition
+                    && !appLock.isLocked
+                    && !welcomeBackBinding.wrappedValue
+            },
+            set: { if !$0 { settings.lastSeenWhatsNewEdition = WhatsNew.edition } }
+        )
+    }
+
+    /// On a new iPhone, accounts arrive from iCloud without tokens: offer to reconnect them.
+    private var welcomeBackBinding: Binding<Bool> {
+        Binding(
+            get: { !welcomeBackDismissed && !accountsNeedingReconnect.isEmpty },
+            set: { if !$0 { welcomeBackDismissed = true } }
+        )
+    }
+}
+
