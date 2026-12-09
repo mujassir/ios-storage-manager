@@ -6,6 +6,8 @@
 # Paths read right to left, so the separator is "‹" (الصور ‹ المحذوفة مؤخرًا), and arrows between sizes are "←".
 # Wording: clear, friendly Arabic that reads naturally in Saudi Arabia and the Gulf; labels stay short.
 # Apple's own Arabic names are used for its features: الصور، المحذوفة مؤخرًا، الإعدادات، صور iCloud.
+# Text naming the iPhone gets an iPad variation by itself ("iPhone" becomes "iPad"); put wording that
+# doesn't follow that rule in IPAD below.
 # Run scripts/localization/build_catalogs.py after editing to rewrite the string catalogs.
 
 
@@ -678,6 +680,18 @@ STRINGS = {
     "iOS keeps deleted videos for 30 days. To free the space now, open Photos › Collections › Recently Deleted, tap Select, then Delete All.":
         "يحتفظ نظام iOS بالفيديوهات المحذوفة ٣٠ يومًا. لتحرير المساحة الآن، افتح الصور ‹ المجموعات ‹ المحذوفة مؤخرًا، واضغط «تحديد» ثم «حذف الكل».",
     "your cloud": "سحابتك",
+    # iPad (1.4.1)
+    "At the top, the tabs can open as a sidebar. At the bottom, they're within reach of your thumbs.":
+        "في الأعلى، يمكن فتح التبويبات كشريط جانبي. وفي الأسفل، تكون في متناول إبهاميك.",
+    "Bottom": "أسفل",
+    "Keep the tabs at the top, or move them to the bottom within reach of your thumbs, in Settings › Tab Bar.":
+        "أبقِ التبويبات في الأعلى، أو انقلها إلى الأسفل في متناول إبهاميك، من الإعدادات ‹ شريط التبويبات.",
+    "Lists and cards now sit at a comfortable width on iPad instead of stretching edge to edge, and Offload talks about your iPad, not an iPhone.":
+        "القوائم والبطاقات صارت بعرض مريح على الـ iPad بدل أن تمتد من طرف لطرف، ويتحدث Offload عن الـ iPad وليس الـ iPhone.",
+    "Made for the big screen": "مصمم للشاشة الكبيرة",
+    "Tab Bar": "شريط التبويبات",
+    "Tabs where you want them": "التبويبات في المكان الذي تريده",
+    "Top": "أعلى",
 }
 
 
@@ -883,3 +897,6 @@ PLURALS = {
         "ar": ("تم نقل %#@n@، وبقيت النسخ الأصغر", {"n": (1, ORIGINALS)}),
     },
 }
+
+# iPad wording where it isn't the iPhone text with "iPad" swapped in. Keys are the English source text.
+IPAD = {}
