@@ -15,10 +15,13 @@ enum WhatsNew {
         var id: String { title }
     }
 
-    static let edition = 5
+    static let edition = 6
 
     /// Newest first.
     static let features: [Feature] = [
+        // Duplicates
+        Feature(edition: 6, symbol: "square.on.square.dashed", title: String(localized: "Find duplicate videos"),
+                text: String(localized: "Offload finds exact copies and look-alikes, like trimmed, re-saved or re-downloaded videos, and keeps the best one. Review them on the Storage tab; nothing is deleted until you confirm.")),
         // 1.4.1
         Feature(edition: 5, symbol: "ipad.landscape", title: String(localized: "Made for the big screen"),
                 text: String(localized: "Lists and cards now sit at a comfortable width on iPad instead of stretching edge to edge, and Offload talks about your iPad, not an iPhone."),

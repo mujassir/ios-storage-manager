@@ -75,7 +75,8 @@ final class PhotoLibraryService {
             isFavorite: asset.isFavorite,
             isLocallyAvailable: local,
             isHighFrameRate: asset.mediaSubtypes.contains(.videoHighFrameRate),
-            isCinematic: asset.mediaSubtypes.contains(.videoCinematic)
+            isCinematic: asset.mediaSubtypes.contains(.videoCinematic),
+            modificationDate: asset.modificationDate
         )
     }
 
@@ -130,6 +131,25 @@ final class PhotoLibraryService {
         guard let urlAsset = box.value as? AVURLAsset,
               let metadata = try? await urlAsset.load(.metadata) else { return nil }
         return await VideoReencoder.shrinkLabel(in: metadata)
+    }
+
+    // MARK: Local file
+
+    /// The file of the version shown in Photos, when it's stored on this iPhone (no download). Nil for
+    /// iCloud-only videos and for videos Photos plays from edit data (slow-motion), which have no single file.
+    func localFileURL(for identifier: String) async -> URL? {
+        guard let asset = asset(for: identifier) else { return nil }
+        let options = PHVideoRequestOptions()
+        options.isNetworkAccessAllowed = false
+        options.version = .current
+        options.deliveryMode = .highQualityFormat
+        let once = OnceFlag()
+        return await withCheckedContinuation { continuation in
+            imageManager.requestAVAsset(forVideo: asset, options: options) { @Sendable avAsset, _, _ in
+                guard once.claim() else { return }
+                continuation.resume(returning: (avAsset as? AVURLAsset)?.url)
+            }
+        }
     }
 
     // MARK: Playback

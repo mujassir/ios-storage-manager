@@ -22,6 +22,8 @@ nonisolated struct VideoAsset: Identifiable, Hashable, Sendable {
     var isHighFrameRate = false
     /// Cinematic mode: the depth and focus track can't be carried over to a re-encoded copy.
     var isCinematic = false
+    /// Changes when the video is edited in Photos; cached analysis (duplicates) is redone when it does.
+    var modificationDate: Date?
 
     var location: CLLocation? {
         guard let latitude, let longitude else { return nil }

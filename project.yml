@@ -62,7 +62,7 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         UIBackgroundModes: [remote-notification, processing, audio]
-        BGTaskSchedulerPermittedIdentifiers: [$(APP_BUNDLE_ID).move, $(APP_BUNDLE_ID).shrink, $(APP_BUNDLE_ID).automove, $(APP_BUNDLE_ID).autoshrink]
+        BGTaskSchedulerPermittedIdentifiers: [$(APP_BUNDLE_ID).move, $(APP_BUNDLE_ID).shrink, $(APP_BUNDLE_ID).automove, $(APP_BUNDLE_ID).autoshrink, $(APP_BUNDLE_ID).duplicates]
         CFBundleURLTypes:
           - CFBundleURLName: $(APP_BUNDLE_ID)
             CFBundleURLSchemes: [offload]

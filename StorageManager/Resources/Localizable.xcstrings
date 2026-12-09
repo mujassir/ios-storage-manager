@@ -152,6 +152,16 @@
     "%@ · %@": {
       "shouldTranslate": false
     },
+    "%@ · %@ · %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ · %3$@"
+          }
+        }
+      }
+    },
     "%@ → %@": {
       "comment": "Resolution before and after shrinking",
       "localizations": {
@@ -213,6 +223,90 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld م.ب"
+          }
+        }
+      }
+    },
+    "%lld copies": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg نسخ"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg نسخة"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "نسخة واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg نسخة"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "نسختان"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg نسخة"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg copy"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg copies"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -492,6 +586,90 @@
                     "stringUnit": {
                       "state": "translated",
                       "value": "%arg days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld extra copies of your videos. Delete the extras to free %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توجد %#@n@ من فيديوهاتك. احذفها لتحرير %2$@."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg نسخ إضافية"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg نسخة إضافية"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "نسخة إضافية واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg نسخة إضافية"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "نسختان إضافيتان"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg نسخة إضافية"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@n@ of your videos. Delete the extras to free %2$@."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg extra copy"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg extra copies"
                     }
                   }
                 }
@@ -3893,6 +4071,26 @@
         }
       }
     },
+    "Checking video %lld of %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ فحص الفيديو %1$lld من %2$lld"
+          }
+        }
+      }
+    },
+    "Checking your videos": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ فحص فيديوهاتك"
+          }
+        }
+      }
+    },
     "Cinematic videos aren't shrunk: the copy would lose the focus changes.": {
       "localizations": {
         "ar": {
@@ -3949,6 +4147,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "مطوي"
+          }
+        }
+      }
+    },
+    "Comparing videos…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ مقارنة الفيديوهات…"
           }
         }
       }
@@ -4563,6 +4771,258 @@
         }
       }
     },
+    "Delete %lld Videos": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف %#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقاطع"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقطعًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "مقطعًا واحدًا"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقطع"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "مقطعين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقطع"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Delete %arg Video"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Delete %arg Videos"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Delete %lld Videos (Free %@)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف %#@n@ (تحرير %2$@)"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقاطع"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقطعًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "مقطعًا واحدًا"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقطع"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "مقطعين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقطع"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete %#@n@ (Free %2$@)"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Video"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Videos"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Delete %lld videos?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف %#@n@؟"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقاطع"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقطعًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "مقطعًا واحدًا"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقطع"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "مقطعين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقطع"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete %#@n@?"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg video"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg videos"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Delete This Video?": {
       "localizations": {
         "ar": {
@@ -4937,6 +5397,90 @@
         }
       }
     },
+    "Deleted %lld videos, %@. Empty Photos › Recently Deleted to free it now.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم حذف %#@n@، %2$@. أفرغ الصور ‹ المحذوفة مؤخرًا لتحريرها الآن."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقاطع"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقطعًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "مقطع واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقطع"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "مقطعان"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقطع"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleted %#@n@, %2$@. Empty Photos › Recently Deleted to free it now."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg video"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg videos"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Deleted the originals of your shrunk videos, %@.": {
       "localizations": {
         "ar": {
@@ -5017,6 +5561,16 @@
         }
       }
     },
+    "Done. Open Offload to review them.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم. افتح Offload لمراجعتها."
+          }
+        }
+      }
+    },
     "Download failed": {
       "localizations": {
         "ar": {
@@ -5073,6 +5627,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "خدمة Dropbox تحتفظ بالملفات المحذوفة فترة، فيمكن استرجاعه من dropbox.com."
+          }
+        }
+      }
+    },
+    "Duplicates": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المقاطع المكررة"
           }
         }
       }
@@ -5171,6 +5735,16 @@
         }
       }
     },
+    "Exact copies": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخ مطابقة"
+          }
+        }
+      }
+    },
     "Expanded": {
       "localizations": {
         "ar": {
@@ -5187,6 +5761,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "مفضّل"
+          }
+        }
+      }
+    },
+    "Find Duplicates": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البحث عن المكرر"
+          }
+        }
+      }
+    },
+    "Find copies of the same video, including trimmed, re-saved and re-downloaded ones. Everything is checked on this device.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اعثر على نسخ الفيديو نفسه، ومنها النسخ المقصوصة أو المحفوظة من جديد أو المنزّلة مرة أخرى. يتم الفحص كله على هذا الجهاز."
+          }
+        }
+      }
+    },
+    "Find duplicate videos": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اعثر على الفيديوهات المكررة"
+          }
+        }
+      }
+    },
+    "Finding duplicates": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البحث عن المقاطع المكررة"
           }
         }
       }
@@ -5589,6 +6203,16 @@
         }
       }
     },
+    "Keeps this video and deletes the other copies": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُبقي هذا الفيديو ويحذف النسخ الأخرى"
+          }
+        }
+      }
+    },
     "Kept": {
       "localizations": {
         "ar": {
@@ -5859,6 +6483,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "الأطول أولًا"
+          }
+        }
+      }
+    },
+    "Look alike": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متشابهة"
           }
         }
       }
@@ -6661,6 +7295,16 @@
         }
       }
     },
+    "No Duplicates": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد مقاطع مكررة"
+          }
+        }
+      }
+    },
     "No Videos": {
       "localizations": {
         "ar": {
@@ -6841,6 +7485,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "None of your videos look like copies of each other.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يبدو أي من فيديوهاتك نسخة من فيديو آخر."
           }
         }
       }
@@ -7067,6 +7721,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "تابع تطبيق Offload النقل في الخلفية. افتح Offload لإكمال الباقي."
+          }
+        }
+      }
+    },
+    "Offload finds exact copies and look-alikes, like trimmed, re-saved or re-downloaded videos, and keeps the best one. Review them on the Storage tab; nothing is deleted until you confirm.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يجد تطبيق Offload النسخ المطابقة والمتشابهة، مثل الفيديوهات المقصوصة أو المحفوظة من جديد أو المنزّلة مرة أخرى، ويُبقي أفضلها. راجعها في تبويب «التخزين»؛ لا يُحذف شيء قبل أن تؤكد."
           }
         }
       }
@@ -7349,12 +8013,32 @@
         }
       }
     },
+    "One video of each group is kept. The others stay in Photos › Recently Deleted for 30 days.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يبقى فيديو واحد من كل مجموعة، أما البقية فتبقى في الصور ‹ المحذوفة مؤخرًا ٣٠ يومًا."
+          }
+        }
+      }
+    },
     "OneDrive keeps it in its recycle bin for a while.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "خدمة OneDrive تحتفظ به في سلة المحذوفات فترة."
+          }
+        }
+      }
+    },
+    "Only new or edited videos are read again next time.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في المرة القادمة تُقرأ الفيديوهات الجديدة أو المعدّلة فقط."
           }
         }
       }
@@ -8277,6 +8961,16 @@
         }
       }
     },
+    "Same length, resolution and content. The copy with the best quality is kept; tap another to keep it instead.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نفس المدة والدقة والمحتوى. تبقى النسخة الأعلى جودة؛ اضغط على نسخة أخرى لإبقائها بدلًا منها."
+          }
+        }
+      }
+    },
     "Same resolution": {
       "localizations": {
         "ar": {
@@ -8343,6 +9037,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "جارٍ الحفظ في الصور…"
+          }
+        }
+      }
+    },
+    "Scan Again": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعادة الفحص"
           }
         }
       }
@@ -10509,6 +11213,16 @@
         }
       }
     },
+    "Trimmed, re-saved or re-downloaded copies. Tap a thumbnail to play it and check before selecting. Deleted videos stay in Recently Deleted for 30 days.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخ مقصوصة أو محفوظة من جديد أو منزّلة مرة أخرى. اضغط على الصورة المصغّرة لتشغيل الفيديو وتأكد قبل التحديد. تبقى الفيديوهات المحذوفة في «المحذوفة مؤخرًا» ٣٠ يومًا."
+          }
+        }
+      }
+    },
     "Try Again": {
       "localizations": {
         "ar": {
@@ -10829,6 +11543,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "فيديو"
+          }
+        }
+      }
+    },
+    "Video %lld of %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفيديو %1$lld من %2$lld"
           }
         }
       }

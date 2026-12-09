@@ -33,6 +33,7 @@ struct StorageManagerApp: App {
                 .environment(environment.autoMove)
                 .environment(environment.autoShrink)
                 .environment(environment.appLock)
+                .environment(environment.duplicates)
         }
         .modelContainer(environment.container)
         .onChange(of: scenePhase) { _, phase in

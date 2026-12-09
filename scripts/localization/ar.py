@@ -26,6 +26,8 @@ DAYS = forms("يوم واحد", "يومين", "%arg أيام", "%arg يومًا"
 # "a video that has a shrunk copy": the pronoun agrees with the count.
 WITH_SHRUNK_COPY = forms("مقطع واحد له نسخة مصغّرة", "مقطعان لهما نسخ مصغّرة", "%arg مقاطع لها نسخ مصغّرة",
                          "%arg مقطعًا لها نسخ مصغّرة", "%arg مقطع لها نسخ مصغّرة")
+COPIES_NOM = forms("نسخة واحدة", "نسختان", "%arg نسخ", "%arg نسخة", "%arg نسخة")
+EXTRA_COPIES = forms("نسخة إضافية واحدة", "نسختان إضافيتان", "%arg نسخ إضافية", "%arg نسخة إضافية", "%arg نسخة إضافية")
 SECONDS = forms("ثانية واحدة", "ثانيتين", "%arg ثوانٍ", "%arg ثانية", "%arg ثانية")
 
 
@@ -692,6 +694,35 @@ STRINGS = {
     "Tab Bar": "شريط التبويبات",
     "Tabs where you want them": "التبويبات في المكان الذي تريده",
     "Top": "أعلى",
+
+    # Duplicates
+    "%@ · %@ · %@": "%1$@ · %2$@ · %3$@",
+    "Checking video %lld of %lld": "جارٍ فحص الفيديو %1$lld من %2$lld",
+    "Checking your videos": "جارٍ فحص فيديوهاتك",
+    "Comparing videos…": "جارٍ مقارنة الفيديوهات…",
+    "Done. Open Offload to review them.": "تم. افتح Offload لمراجعتها.",
+    "Duplicates": "المقاطع المكررة",
+    "Exact copies": "نسخ مطابقة",
+    "Find Duplicates": "البحث عن المكرر",
+    "Find copies of the same video, including trimmed, re-saved and re-downloaded ones. Everything is checked on this device.":
+        "اعثر على نسخ الفيديو نفسه، ومنها النسخ المقصوصة أو المحفوظة من جديد أو المنزّلة مرة أخرى. يتم الفحص كله على هذا الجهاز.",
+    "Find duplicate videos": "اعثر على الفيديوهات المكررة",
+    "Finding duplicates": "البحث عن المقاطع المكررة",
+    "Keeps this video and deletes the other copies": "يُبقي هذا الفيديو ويحذف النسخ الأخرى",
+    "Look alike": "متشابهة",
+    "No Duplicates": "لا توجد مقاطع مكررة",
+    "None of your videos look like copies of each other.": "لا يبدو أي من فيديوهاتك نسخة من فيديو آخر.",
+    "Offload finds exact copies and look-alikes, like trimmed, re-saved or re-downloaded videos, and keeps the best one. Review them on the Storage tab; nothing is deleted until you confirm.":
+        "يجد تطبيق Offload النسخ المطابقة والمتشابهة، مثل الفيديوهات المقصوصة أو المحفوظة من جديد أو المنزّلة مرة أخرى، ويُبقي أفضلها. راجعها في تبويب «التخزين»؛ لا يُحذف شيء قبل أن تؤكد.",
+    "One video of each group is kept. The others stay in Photos › Recently Deleted for 30 days.":
+        "يبقى فيديو واحد من كل مجموعة، أما البقية فتبقى في الصور ‹ المحذوفة مؤخرًا ٣٠ يومًا.",
+    "Only new or edited videos are read again next time.": "في المرة القادمة تُقرأ الفيديوهات الجديدة أو المعدّلة فقط.",
+    "Same length, resolution and content. The copy with the best quality is kept; tap another to keep it instead.":
+        "نفس المدة والدقة والمحتوى. تبقى النسخة الأعلى جودة؛ اضغط على نسخة أخرى لإبقائها بدلًا منها.",
+    "Scan Again": "إعادة الفحص",
+    "Trimmed, re-saved or re-downloaded copies. Tap a thumbnail to play it and check before selecting. Deleted videos stay in Recently Deleted for 30 days.":
+        "نسخ مقصوصة أو محفوظة من جديد أو منزّلة مرة أخرى. اضغط على الصورة المصغّرة لتشغيل الفيديو وتأكد قبل التحديد. تبقى الفيديوهات المحذوفة في «المحذوفة مؤخرًا» ٣٠ يومًا.",
+    "Video %lld of %lld": "الفيديو %1$lld من %2$lld",
 }
 
 
@@ -895,6 +926,27 @@ PLURALS = {
     "Moved %lld originals, kept smaller copies": {
         "en": ("Moved %#@n@, kept smaller copies", {"n": (1, en("%arg original", "%arg originals"))}),
         "ar": ("تم نقل %#@n@، وبقيت النسخ الأصغر", {"n": (1, ORIGINALS)}),
+    },
+    # Duplicates
+    "%lld copies": single("%arg copy", "%arg copies", COPIES_NOM),
+    "%lld extra copies of your videos. Delete the extras to free %@.": {
+        "en": ("%#@n@ of your videos. Delete the extras to free %2$@.",
+               {"n": (1, en("%arg extra copy", "%arg extra copies"))}),
+        "ar": ("توجد %#@n@ من فيديوهاتك. احذفها لتحرير %2$@.", {"n": (1, EXTRA_COPIES)}),
+    },
+    "Delete %lld Videos": single("Delete %arg Video", "Delete %arg Videos", CLIPS_OBJ, ar_format="حذف %#@n@"),
+    "Delete %lld Videos (Free %@)": {
+        "en": ("Delete %#@n@ (Free %2$@)", {"n": (1, en("%arg Video", "%arg Videos"))}),
+        "ar": ("حذف %#@n@ (تحرير %2$@)", {"n": (1, CLIPS_OBJ)}),
+    },
+    "Delete %lld videos?": {
+        "en": ("Delete %#@n@?", {"n": (1, en("%arg video", "%arg videos"))}),
+        "ar": ("حذف %#@n@؟", {"n": (1, CLIPS_OBJ)}),
+    },
+    "Deleted %lld videos, %@. Empty Photos › Recently Deleted to free it now.": {
+        "en": ("Deleted %#@n@, %2$@. Empty Photos › Recently Deleted to free it now.",
+               {"n": (1, en("%arg video", "%arg videos"))}),
+        "ar": ("تم حذف %#@n@، %2$@. أفرغ الصور ‹ المحذوفة مؤخرًا لتحريرها الآن.", {"n": (1, CLIPS)}),
     },
 }
 
