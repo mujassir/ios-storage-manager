@@ -45,6 +45,14 @@ struct LocalizationTests {
         #expect(try arabic("\(11) videos") == "11 مقطعًا")
         #expect(try arabic("\(100) videos") == "100 مقطع")
         #expect(try arabic("Delete \(1) Originals + \(2) Copies (Free \("1 GB"))") == "حذف المقطع الأصلي + نسختين (تحرير 1 GB)")
+        #expect(try arabic("Delete \(2) Videos (Free \("1 GB"))") == "حذف مقطعين (تحرير 1 GB)")
+        #expect(try arabic("\(2) copies") == "نسختان")
+    }
+
+    @Test func duplicatesPlurals() throws {
+        #expect(try english("Delete \(1) Videos (Free \("1 GB"))") == "Delete 1 Video (Free 1 GB)")
+        #expect(try english("\(1) extra copies of your videos. Delete the extras to free \("2 GB").")
+                == "1 extra copy of your videos. Delete the extras to free 2 GB.")
     }
 
     @Test func arabicKeepsArgumentOrder() throws {

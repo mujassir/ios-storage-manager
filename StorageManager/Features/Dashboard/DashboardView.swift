@@ -14,6 +14,7 @@ struct DashboardView: View {
     @Environment(ShrinkLabels.self) private var shrinkLabels
     @Environment(ShrinkRouter.self) private var shrinkRouter
     @Environment(AppSettings.self) private var settings
+    @Environment(DuplicateFinder.self) private var duplicates
     @Environment(\.modelContext) private var context
     @Query private var linkedAccounts: [LinkedAccount]
     @Query private var movedVideos: [MovedVideo]
@@ -142,6 +143,54 @@ struct DashboardView: View {
         }
     }
 
+    /// Duplicate groups whose videos are all still in the library.
+    private var duplicateGroups: [DuplicateGroup] {
+        let ids = Set(scanner.videos.map(\.id))
+        return duplicates.groups.filter { $0.videos.allSatisfy { ids.contains($0.id) } }
+    }
+
+    /// Before the first search (once there are videos), while searching, and when copies were found.
+    private var showsDuplicatesCard: Bool {
+        duplicates.isRunning || !duplicateGroups.isEmpty || (!duplicates.hasRun && scanner.videos.count > 1)
+    }
+
+    private func findDuplicates() {
+        duplicates.run(videos: scanner.videos, excluding: DuplicateFinder.shrunkCopyIDs(labels: shrinkLabels, shrinker: shrinker),
+                       userInitiated: true)
+    }
+
+    private var duplicatesCard: some View {
+        let groups = duplicateGroups
+        let extras = groups.reduce(0) { $0 + $1.videos.count - 1 }
+        let bytes = groups.reduce(Int64(0)) { $0 + $1.savedBytes }
+        return Card {
+            Label("Duplicates", systemImage: "square.on.square.dashed").font(.headline)
+            if duplicates.isRunning {
+                Text(duplicates.isComparing ? String(localized: "Comparing videos…")
+                     : String(localized: "Checking video \(duplicates.current) of \(duplicates.total)"))
+                    .foregroundStyle(.secondary)
+                ProgressView(value: duplicates.isComparing ? 1 : duplicates.fractionCompleted)
+            } else if groups.isEmpty {
+                Text("Find copies of the same video, including trimmed, re-saved and re-downloaded ones. Everything is checked on this device.")
+                    .foregroundStyle(.secondary)
+                Button(action: findDuplicates) {
+                    Text("Find Duplicates").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.glass)
+            }
+            if !groups.isEmpty {
+                Text("\(extras) extra copies of your videos. Delete the extras to free \(ByteFormatting.string(bytes)).")
+                    .foregroundStyle(.secondary)
+                NavigationLink {
+                    DuplicatesView()
+                } label: {
+                    Text("Review").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.glass)
+            }
+        }
+    }
+
     /// Videos an earlier Shrink queued but didn't shrink (stopped, failed, or the app closed).
     private var unfinishedShrinks: [(video: VideoAsset, reason: String?)] {
         shrinker.unfinished(in: scanner.videos)
@@ -235,6 +284,9 @@ struct DashboardView: View {
                     }
                     if !shrunkPairs.isEmpty {
                         shrunkPairsCard
+                    }
+                    if showsDuplicatesCard {
+                        duplicatesCard
                     }
                     if !autoMovePlan.isEmpty {
                         autoMoveCard

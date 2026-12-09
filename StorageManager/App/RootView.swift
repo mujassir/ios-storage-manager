@@ -48,6 +48,7 @@ struct RootView: View {
     @Environment(ReviewPromptTracker.self) private var reviewPrompt
     @Environment(LibraryScanner.self) private var scanner
     @Environment(SceneIndex.self) private var sceneIndex
+    @Environment(DuplicateFinder.self) private var duplicates
     @Environment(TransferEngine.self) private var transfers
     @Environment(ShrinkLabels.self) private var shrinkLabels
     @Environment(VideoShrinkService.self) private var shrinker
@@ -66,6 +67,10 @@ struct RootView: View {
     @State private var lockWindow = LockWindowPresenter()
     @State private var iCloudStatus: ICloudStatus = .checking
     @State private var shrinkRouter = ShrinkRouter()
+
+    private var shrunkCopyIDs: Set<String> {
+        DuplicateFinder.shrunkCopyIDs(labels: shrinkLabels, shrinker: shrinker)
+    }
 
     private var accountsNeedingReconnect: [LinkedAccount] {
         linkedAccounts.filter { !accounts.isConnected($0) }
@@ -164,6 +169,10 @@ struct RootView: View {
             shrinkLabels.checkAll(scanner.videos)
             // Forget shrink records of videos no longer in Photos.
             shrinker.pruneRecord(existing: Set(scanner.videos.map(\.id)))
+            // Keep duplicates up to date once the user has looked for them (only new videos are read).
+            if duplicates.hasRun {
+                duplicates.run(videos: scanner.videos, excluding: shrunkCopyIDs, userInitiated: false)
+            }
         }
         .onChange(of: transfers.isRunning) { refreshExtensions() }
         .onChange(of: accounts.connectionRevision) { refreshExtensions() }
