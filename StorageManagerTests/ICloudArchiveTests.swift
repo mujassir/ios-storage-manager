@@ -210,5 +210,9 @@ struct ArchiveCopyTests {
         #expect(VideoFilter.inICloud.matches(video(local: false)))
         #expect(!VideoFilter.inICloud.matches(video(local: true)))
         #expect(VideoFilter(rawValue: "inICloud") == .inICloud)
+        #expect(VideoPlace.inICloud.contains(video(local: false)))
+        #expect(!VideoPlace.inICloud.contains(video(local: true)))
+        #expect(VideoPlace.onPhone.contains(video(local: true)))
+        #expect(!VideoPlace.onPhone.contains(video(local: false)))
     }
 }

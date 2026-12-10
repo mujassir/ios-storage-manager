@@ -83,6 +83,27 @@ nonisolated enum VideoSort: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
+/// The two halves of the Videos tab: videos stored on this iPhone, and videos only in iCloud Photos.
+nonisolated enum VideoPlace: String, CaseIterable, Identifiable, Sendable {
+    case onPhone, inICloud
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .onPhone: String(localized: "On iPhone")
+        case .inICloud: String(localized: "In iCloud")
+        }
+    }
+
+    func contains(_ video: VideoAsset) -> Bool {
+        switch self {
+        case .onPhone: video.isLocallyAvailable
+        case .inICloud: !video.isLocallyAvailable
+        }
+    }
+}
+
 nonisolated enum VideoFilter: String, CaseIterable, Identifiable, Sendable {
     case all, large, old, screenRecordings, onPhoneOnly
     /// Only in iCloud Photos, not stored on this iPhone: these can be archived (copied) to another cloud.

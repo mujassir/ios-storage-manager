@@ -11,6 +11,7 @@ struct VideoListView: View {
     @Environment(ShrinkLabels.self) private var shrinkLabels
     @AppStorage("videos.filter") private var filter: VideoFilter = .all
     @AppStorage("videos.sort") private var sort: VideoSort = .largest
+    @AppStorage("videos.place") private var place: VideoPlace = .onPhone
     @Query private var movedVideos: [MovedVideo]
 
     @State private var selection = Set<String>()
@@ -31,7 +32,7 @@ struct VideoListView: View {
     }
     private var availableVideos: [VideoAsset] {
         let hidden = hiddenIDs
-        return scanner.videos.filter { !hidden.contains($0.id) }
+        return scanner.videos.filter { !hidden.contains($0.id) && place.contains($0) }
     }
     private var visibleVideos: [VideoAsset] {
         let shrunkIDs = shrinkLabels.shrunkIDs
@@ -69,12 +70,22 @@ struct VideoListView: View {
         NavigationStack {
             List {
                 Section {
+                    PlaceSwitcher(selection: $place)
+                        .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                     filterChips
                         .listRowInsets(EdgeInsets())
                         .listRowBackground(Color.clear)
                 }
                 Section {
-                    if visibleVideos.isEmpty {
+                    if visibleVideos.isEmpty && place == .inICloud && !scanner.isScanning && searchText.isEmpty && filter == .all {
+                        ContentUnavailableView(
+                            "No Videos Only in iCloud",
+                            systemImage: "icloud",
+                            description: Text("Videos stored only in iCloud Photos, not on this iPhone, appear here. You can copy them to another cloud without deleting them.")
+                        )
+                    } else if visibleVideos.isEmpty {
                         ContentUnavailableView(
                             scanner.isScanning ? "Scanning…" : "No Videos",
                             systemImage: "video.slash",
@@ -120,7 +131,7 @@ struct VideoListView: View {
                 }
             }
             .readableContentWidth()
-            .navigationTitle("Phone Videos")
+            .navigationTitle(place == .inICloud ? "In iCloud" : "Phone Videos")
             .searchable(text: $searchText, prompt: "Search “beach”, “dog” or a date")
             .refreshable { await scanner.scan() }
             .task { if scanner.lastScan == nil { await scanner.scan() } }
@@ -130,7 +141,10 @@ struct VideoListView: View {
                         Button {
                             showMoveSheet = true
                         } label: {
-                            Label("Move \(selection.count) · \(ByteFormatting.string(selectedBytes))", systemImage: "icloud.and.arrow.up")
+                            Label(place == .inICloud
+                                  ? "Copy \(selection.count) · \(ByteFormatting.string(selectedBytes))"
+                                  : "Move \(selection.count) · \(ByteFormatting.string(selectedBytes))",
+                                  systemImage: "icloud.and.arrow.up")
                                 .font(.headline)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 6)
@@ -188,6 +202,14 @@ struct VideoListView: View {
             }
             .fullScreenCover(item: $playing) { video in
                 LocalVideoPlayerView(video: video)
+            }
+            // Links and older settings may still name the place as a filter.
+            .onChange(of: filter, initial: true) { _, newFilter in
+                switch newFilter {
+                case .inICloud: place = .inICloud; filter = .all
+                case .onPhoneOnly: place = .onPhone; filter = .all
+                default: break
+                }
             }
             .onChange(of: availableVideos.map(\.id)) { _, ids in
                 // Drop selections for videos that are gone or now moving.
@@ -256,7 +278,11 @@ struct VideoListView: View {
 
     /// The Shrunk chip appears once there's a shrunk copy (or it's the chosen filter, e.g. from a link).
     private var chipFilters: [VideoFilter] {
-        VideoFilter.allCases.filter { $0 != .shrunk || filter == .shrunk || count(matching: .shrunk) > 0 }
+        VideoFilter.allCases.filter { option in
+            // The switcher above the chips already splits the iPhone from iCloud.
+            guard option != .inICloud && option != .onPhoneOnly else { return false }
+            return option != .shrunk || filter == .shrunk || count(matching: .shrunk) > 0
+        }
     }
 
     private func count(matching option: VideoFilter) -> Int {
@@ -325,9 +351,6 @@ private struct VideoRow: View {
                     Text(DurationFormatting.string(video.durationSeconds))
                     if video.isScreenRecording { Image(systemName: "record.circle").accessibilityLabel("Screen recording") }
                     if video.isFavorite { Image(systemName: "heart.fill").accessibilityLabel("Favorite") }
-                    if !video.isLocallyAvailable {
-                        Label("iCloud only", systemImage: "icloud").labelStyle(.titleAndIcon)
-                    }
                     Spacer(minLength: 8)
                     Text(ByteFormatting.string(video.sizeBytes))
                         .monospacedDigit()
@@ -345,6 +368,54 @@ private struct VideoRow: View {
         .accessibilityValue(shrunkWith.map { "Shrunk with \($0.title)" } ?? "")
         .accessibilityAction(named: "Play", onPlay)
     }
+}
+
+/// "On iPhone | In iCloud", drawn to match the search field above it: the same height, width and fill.
+/// (A segmented Picker can't be made exactly as tall as the search field.)
+private struct PlaceSwitcher: View {
+    @Binding var selection: VideoPlace
+    @Namespace private var thumb
+
+    /// The search field's height on iOS 26.
+    private static let height: CGFloat = 44
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(VideoPlace.allCases) { place in
+                Button {
+                    withAnimation(.snappy(duration: 0.25)) { selection = place }
+                } label: {
+                    Text(place.title)
+                        .font(.body.weight(selection == place ? .semibold : .regular))
+                        .foregroundStyle(Color.primary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background {
+                            if selection == place {
+                                Capsule()
+                                    .fill(Self.thumbColor)
+                                    .shadow(color: .black.opacity(0.08), radius: 3, y: 1)
+                                    .matchedGeometryEffect(id: "thumb", in: thumb)
+                            }
+                        }
+                        .contentShape(.capsule)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selection == place ? .isSelected : [])
+            }
+        }
+        .padding(3)
+        .frame(height: Self.height)
+        .background(Color(.tertiarySystemFill), in: .capsule)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Videos")
+    }
+
+    /// White in light mode, like a segmented control's thumb; a lifted gray in dark mode.
+    private static let thumbColor = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark ? .systemGray3 : .white
+    })
 }
 
 /// The dot on a thumbnail that marks a copy made by Shrink.

@@ -4469,6 +4469,16 @@
         }
       }
     },
+    "Copy %lld · %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخ %1$lld · %2$@"
+          }
+        }
+      }
+    },
     "Copy quality": {
       "localizations": {
         "ar": {
@@ -7593,6 +7603,16 @@
         }
       }
     },
+    "No Videos Only in iCloud": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد فيديوهات في iCloud فقط"
+          }
+        }
+      }
+    },
     "No Videos in the Cloud Yet": {
       "localizations": {
         "ar": {
@@ -8267,6 +8287,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "في OneDrive وDropbox وpCloud يستخدم التطبيق مجلده الخاص فقط. وفي Google Drive لا يرى إلا الملفات التي أنشأها."
+          }
+        }
+      }
+    },
+    "On iPhone": {
+      "localizations": {
+        "ar": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "على iPad"
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "على iPhone"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "على iPhone"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "On iPad"
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "On iPhone"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "On iPhone"
+                }
+              }
+            }
           }
         }
       }
@@ -11949,6 +12021,58 @@
         }
       }
     },
+    "Videos stored only in iCloud Photos, not on this iPhone, appear here. You can copy them to another cloud without deleting them.": {
+      "localizations": {
+        "ar": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تظهر هنا الفيديوهات المحفوظة في صور iCloud فقط وليست على هذا الـ iPad. يمكنك نسخها إلى سحابة أخرى دون حذفها."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تظهر هنا الفيديوهات المحفوظة في صور iCloud فقط وليست على هذا الـ iPhone. يمكنك نسخها إلى سحابة أخرى دون حذفها."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "تظهر هنا الفيديوهات المحفوظة في صور iCloud فقط وليست على هذا الـ iPhone. يمكنك نسخها إلى سحابة أخرى دون حذفها."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Videos stored only in iCloud Photos, not on this iPad, appear here. You can copy them to another cloud without deleting them."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Videos stored only in iCloud Photos, not on this iPhone, appear here. You can copy them to another cloud without deleting them."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Videos stored only in iCloud Photos, not on this iPhone, appear here. You can copy them to another cloud without deleting them."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Videos will be copied to the cloud and kept on your iPhone.": {
       "localizations": {
         "ar": {
@@ -12587,16 +12711,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "خدمة iCloud غير متاحة مؤقتًا. ستتزامن مكتبتك عند عودتها."
-          }
-        }
-      }
-    },
-    "iCloud only": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "في iCloud فقط"
           }
         }
       }

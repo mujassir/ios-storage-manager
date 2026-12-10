@@ -71,6 +71,11 @@ STRINGS = {
     "Server error %lld: %@": "خطأ في الخادم %1$lld: %2$@",
     "pCloud error %lld": "خطأ من pCloud رقم %lld",
     "Move %lld · %@": "نقل %1$lld · %2$@",
+    "Copy %lld · %@": "نسخ %1$lld · %2$@",
+    "On iPhone": "على iPhone",
+    "No Videos Only in iCloud": "لا توجد فيديوهات في iCloud فقط",
+    "Videos stored only in iCloud Photos, not on this iPhone, appear here. You can copy them to another cloud without deleting them.":
+        "تظهر هنا الفيديوهات المحفوظة في صور iCloud فقط وليست على هذا الـ iPhone. يمكنك نسخها إلى سحابة أخرى دون حذفها.",
     "Shrinking %lld of %lld": "جارٍ تصغير %1$lld من %2$lld",
     "Moving · %lld": "قيد النقل · %lld",
     "Preview a %lld-Second Clip": "معاينة مقطع مدته %lld ثوانٍ",
@@ -692,7 +697,6 @@ STRINGS = {
         "خدمة iCloud مقيّدة على هذا الـ iPhone، لذلك تُحفظ مكتبتك السحابية على هذا الجهاز وفي كل حساب سحابي فقط.",
     "iCloud is temporarily unavailable. Your library will sync when it's back.":
         "خدمة iCloud غير متاحة مؤقتًا. ستتزامن مكتبتك عند عودتها.",
-    "iCloud only": "في iCloud فقط",
     "iCloud sync": "مزامنة iCloud",
     "iCloud sync is off in this build, so your cloud library is saved on this iPhone and in each cloud account only.":
         "مزامنة iCloud مقفلة في هذا الإصدار، لذلك تُحفظ مكتبتك السحابية على هذا الجهاز وفي كل حساب سحابي فقط.",
