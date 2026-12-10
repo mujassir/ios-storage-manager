@@ -71,6 +71,11 @@ STRINGS = {
     "Server error %lld: %@": "خطأ في الخادم %1$lld: %2$@",
     "pCloud error %lld": "خطأ من pCloud رقم %lld",
     "Move %lld · %@": "نقل %1$lld · %2$@",
+    "Copy %lld · %@": "نسخ %1$lld · %2$@",
+    "On iPhone": "على iPhone",
+    "No Videos Only in iCloud": "لا توجد فيديوهات في iCloud فقط",
+    "Videos stored only in iCloud Photos, not on this iPhone, appear here. You can copy them to another cloud without deleting them.":
+        "تظهر هنا الفيديوهات المحفوظة في صور iCloud فقط وليست على هذا الـ iPhone. يمكنك نسخها إلى سحابة أخرى دون حذفها.",
     "Shrinking %lld of %lld": "جارٍ تصغير %1$lld من %2$lld",
     "Moving · %lld": "قيد النقل · %lld",
     "Preview a %lld-Second Clip": "معاينة مقطع مدته %lld ثوانٍ",
@@ -616,6 +621,26 @@ STRINGS = {
     "Uploaded · kept on phone": "تم الرفع · بقي على الجهاز",
     "Uploaded. No smaller copy (%@), so the original was kept.": "تم الرفع. لا توجد نسخة أصغر (%@)، لذلك بقي الأصلي.",
     "Uploading %@": "جارٍ الرفع %@",
+    "Copying from iCloud %@": "جارٍ النسخ من iCloud ‏%@",
+    "Copy videos from iCloud": "انسخ الفيديوهات من iCloud",
+    "Videos stored only in iCloud Photos now have their own list on the Videos tab. Copy them to your other cloud as an archive; nothing is deleted from Photos or iCloud.":
+        "أصبح للفيديوهات المحفوظة في صور iCloud فقط قائمة خاصة في تبويب الفيديوهات. انسخها إلى سحابتك الأخرى كأرشيف، ولن يُحذف شيء من الصور أو iCloud.",
+    "In iCloud": "في iCloud",
+    "Archive from iCloud": "أرشفة من iCloud",
+    "Copy": "نسخ",
+    "Needs up to %@ free on your iPhone to copy from iCloud.":
+        "يلزم توفر مساحة تصل إلى %@ على جهاز iPhone للنسخ من iCloud.",
+    "Needs up to %@ free on your iPhone temporarily.":
+        "يلزم توفر مساحة تصل إلى %@ على جهاز iPhone مؤقتًا.",
+    "These videos are only in iCloud Photos. They're copied to your cloud, and nothing is deleted from Photos or iCloud, so this doesn't free iCloud storage.":
+        "هذه الفيديوهات موجودة في صور iCloud فقط. ستُنسخ إلى سحابتك، ولن يُحذف شيء من الصور أو iCloud، لذا لن تتحرر مساحة في iCloud.",
+    "Copying from iCloud uses data twice: a download from iCloud and an upload to your cloud.":
+        "النسخ من iCloud يستهلك البيانات مرتين: تنزيل من iCloud ثم رفع إلى سحابتك.",
+    "Uploads use Wi-Fi only. Downloads from iCloud follow your Photos settings. You can change this in Settings.":
+        "الرفع عبر Wi-Fi فقط. أما التنزيل من iCloud فيتبع إعدادات الصور. يمكنك تغيير ذلك من الإعدادات.",
+    "The upload had to start again.": "اضطر الرفع إلى البدء من جديد.",
+    "iCloud Photos sent a different file size than expected.": "أرسلت صور iCloud ملفًا بحجم مختلف عن المتوقع.",
+    "The download from iCloud Photos stopped before it finished.": "توقف التنزيل من صور iCloud قبل أن يكتمل.",
     "Uploads use Wi-Fi only. You can change this in Settings.": "الرفع عبر Wi-Fi فقط. يمكنك تغيير ذلك من الإعدادات.",
 
     # V
@@ -675,7 +700,6 @@ STRINGS = {
         "خدمة iCloud مقيّدة على هذا الـ iPhone، لذلك تُحفظ مكتبتك السحابية على هذا الجهاز وفي كل حساب سحابي فقط.",
     "iCloud is temporarily unavailable. Your library will sync when it's back.":
         "خدمة iCloud غير متاحة مؤقتًا. ستتزامن مكتبتك عند عودتها.",
-    "iCloud only": "في iCloud فقط",
     "iCloud sync": "مزامنة iCloud",
     "iCloud sync is off in this build, so your cloud library is saved on this iPhone and in each cloud account only.":
         "مزامنة iCloud مقفلة في هذا الإصدار، لذلك تُحفظ مكتبتك السحابية على هذا الجهاز وفي كل حساب سحابي فقط.",
@@ -790,11 +814,17 @@ PLURALS = {
         "%arg of these videos are in iCloud Photos, not on this iPhone. They'll be downloaded first, and shrinking them frees iCloud space rather than space here.",
         CLIPS,
         ar_format="من هذه الفيديوهات %#@n@ في صور iCloud وليست على هذا الـ iPhone. ستُنزّل أولًا، وتصغيرها يحرر مساحة في iCloud وليس هنا."),
-    "%lld of these videos are stored in iCloud Photos, not on this iPhone. They'll be downloaded first, and moving them frees little space here.": single(
-        "%arg of these videos is stored in iCloud Photos, not on this iPhone. It'll be downloaded first, and moving it frees little space here.",
-        "%arg of these videos are stored in iCloud Photos, not on this iPhone. They'll be downloaded first, and moving them frees little space here.",
+    "%lld of these videos are only in iCloud Photos. They're copied to your cloud and stay in Photos and iCloud: nothing is deleted.": single(
+        "%arg of these videos is only in iCloud Photos. It's copied to your cloud and stays in Photos and iCloud: nothing is deleted.",
+        "%arg of these videos are only in iCloud Photos. They're copied to your cloud and stay in Photos and iCloud: nothing is deleted.",
         CLIPS,
-        ar_format="من هذه الفيديوهات %#@n@ محفوظة في صور iCloud وليست على هذا الـ iPhone. ستُنزّل أولًا، ونقلها يحرر مساحة قليلة هنا."),
+        ar_format="من هذه الفيديوهات %#@n@ في صور iCloud فقط. ستُنسخ إلى سحابتك وتبقى في الصور وiCloud، ولن يُحذف شيء."),
+    "%lld videos copied from iCloud": single("%arg video copied from iCloud", "%arg videos copied from iCloud", CLIPS,
+                                             ar_format="تم نسخ %#@n@ من iCloud"),
+    "%lld were only in iCloud Photos. They were copied and are still in Photos and iCloud.": single(
+        "%arg was only in iCloud Photos. It was copied and is still in Photos and iCloud.",
+        "%arg were only in iCloud Photos. They were copied and are still in Photos and iCloud.",
+        CLIPS, ar_format="كان %#@n@ في صور iCloud فقط، فنُسخت وما زالت في الصور وiCloud."),
     "%lld couldn't be moved and are still on your iPhone.": single(
         "%arg couldn't be moved and is still on your iPhone.", "%arg couldn't be moved and are still on your iPhone.",
         CLIPS, ar_format="تعذّر نقل %#@n@، وما زالت على جهازك."),

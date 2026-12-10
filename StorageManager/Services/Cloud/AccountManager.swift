@@ -209,6 +209,7 @@ extension MovedVideo {
         movedAt = entry.movedAt
         deletedFromDevice = true
         isVerified = true
+        isArchiveCopy = entry.isArchiveCopy ?? false
     }
 
     var manifestEntry: CatalogManifest.Entry {
@@ -217,7 +218,8 @@ extension MovedVideo {
             keywords: keywords, sizeBytes: sizeBytes, durationSeconds: durationSeconds,
             pixelWidth: pixelWidth, pixelHeight: pixelHeight, createdAt: createdAt,
             latitude: latitude, longitude: longitude, remoteFileID: remoteFileID,
-            remotePath: remotePath, checksum: checksum, movedAt: movedAt
+            remotePath: remotePath, checksum: checksum, movedAt: movedAt,
+            isArchiveCopy: isArchiveCopy ? true : nil
         )
     }
 }

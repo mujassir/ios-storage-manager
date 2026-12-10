@@ -64,8 +64,8 @@ final class GoogleDriveProvider: CloudProvider {
 
     // MARK: Upload (resumable protocol)
 
-    func upload(fileURL: URL, metadata: UploadMetadata, progress: @escaping (Int64) -> Void) async throws -> RemoteFile {
-        let totalSize = try FileHasher.fileSize(of: fileURL)
+    func upload(source: UploadSource, metadata: UploadMetadata, progress: @escaping (Int64) -> Void) async throws -> RemoteFile {
+        let totalSize = source.size
         let parentID = try await folderID(forPath: "\(AppConfig.cloudRootFolderName)/\(metadata.folderPath)")
 
         // 1. Start a resumable session.
@@ -99,7 +99,7 @@ final class GoogleDriveProvider: CloudProvider {
             do {
                 let length = Int(min(Int64(Self.chunkSize), totalSize - offset))
                 let chunkStart = offset
-                let chunk = try await Task.detached { try FileHasher.readChunk(of: fileURL, offset: chunkStart, length: length) }.value
+                let chunk = try await source.read(offset: chunkStart, length: length)
                 var request = URLRequest(url: sessionURL)
                 request.httpMethod = "PUT"
                 request.setValue(String(chunk.count), forHTTPHeaderField: "Content-Length")
@@ -116,7 +116,7 @@ final class GoogleDriveProvider: CloudProvider {
                 }
                 progress(totalSize)
                 return try Self.remoteFile(from: data, folderPath: metadata.folderPath)
-            } catch let error where !(error is CancellationError) && !(error is WiFiRequiredError) && failures < 5 {
+            } catch let error where !(error is CancellationError) && !(error is WiFiRequiredError) && !(error is UploadSourceError) && failures < 5 {
                 failures += 1
                 try await Task.sleep(for: .seconds(pow(2, Double(failures))))
                 offset = try await uploadedBytes(sessionURL: sessionURL, totalSize: totalSize)

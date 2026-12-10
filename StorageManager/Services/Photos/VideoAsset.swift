@@ -83,8 +83,31 @@ nonisolated enum VideoSort: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
+/// The two halves of the Videos tab: videos stored on this iPhone, and videos only in iCloud Photos.
+nonisolated enum VideoPlace: String, CaseIterable, Identifiable, Sendable {
+    case onPhone, inICloud
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .onPhone: String(localized: "On iPhone")
+        case .inICloud: String(localized: "In iCloud")
+        }
+    }
+
+    func contains(_ video: VideoAsset) -> Bool {
+        switch self {
+        case .onPhone: video.isLocallyAvailable
+        case .inICloud: !video.isLocallyAvailable
+        }
+    }
+}
+
 nonisolated enum VideoFilter: String, CaseIterable, Identifiable, Sendable {
     case all, large, old, screenRecordings, onPhoneOnly
+    /// Only in iCloud Photos, not stored on this iPhone: these can be archived (copied) to another cloud.
+    case inICloud
     /// Copies made by Shrink (from the label in their files; see `ShrinkLabels`).
     case shrunk
 
@@ -99,6 +122,7 @@ nonisolated enum VideoFilter: String, CaseIterable, Identifiable, Sendable {
         case .old: String(localized: "Over 1 Year")
         case .screenRecordings: String(localized: "Screen Recordings")
         case .onPhoneOnly: String(localized: "Frees Space")
+        case .inICloud: String(localized: "In iCloud")
         case .shrunk: String(localized: "Shrunk")
         }
     }
@@ -116,6 +140,7 @@ nonisolated enum VideoFilter: String, CaseIterable, Identifiable, Sendable {
         case .old: video.isOlder(thanYears: 1)
         case .screenRecordings: video.isScreenRecording
         case .onPhoneOnly: video.isLocallyAvailable
+        case .inICloud: !video.isLocallyAvailable
         case .shrunk: false
         }
     }

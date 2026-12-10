@@ -63,17 +63,17 @@ final class OneDriveProvider: CloudProvider {
 
     // MARK: Upload (upload session)
 
-    func upload(fileURL: URL, metadata: UploadMetadata, progress: @escaping (Int64) -> Void) async throws -> RemoteFile {
+    func upload(source: UploadSource, metadata: UploadMetadata, progress: @escaping (Int64) -> Void) async throws -> RemoteFile {
         do {
-            return try await uploadSession(fileURL: fileURL, metadata: metadata, progress: progress)
+            return try await uploadSession(source: source, metadata: metadata, progress: progress)
         } catch let error as HTTPError where error.statusCode == 507 {
             // 507 Insufficient Storage: the OneDrive is full.
             throw CloudProviderError.notEnoughSpace
         }
     }
 
-    private func uploadSession(fileURL: URL, metadata: UploadMetadata, progress: @escaping (Int64) -> Void) async throws -> RemoteFile {
-        let totalSize = try FileHasher.fileSize(of: fileURL)
+    private func uploadSession(source: UploadSource, metadata: UploadMetadata, progress: @escaping (Int64) -> Void) async throws -> RemoteFile {
+        let totalSize = source.size
         let path = "\(metadata.folderPath)/\(metadata.filename)"
 
         var item: [String: Any] = ["@microsoft.graph.conflictBehavior": "rename"]
@@ -94,7 +94,7 @@ final class OneDriveProvider: CloudProvider {
             do {
                 let length = Int(min(Int64(Self.chunkSize), totalSize - offset))
                 let chunkStart = offset
-                let chunk = try await Task.detached { try FileHasher.readChunk(of: fileURL, offset: chunkStart, length: length) }.value
+                let chunk = try await source.read(offset: chunkStart, length: length)
                 var request = URLRequest(url: uploadURL)
                 request.httpMethod = "PUT"
                 request.setValue(String(chunk.count), forHTTPHeaderField: "Content-Length")
@@ -110,7 +110,7 @@ final class OneDriveProvider: CloudProvider {
                 }
                 progress(totalSize)
                 return try Self.remoteFile(from: data, folderPath: metadata.folderPath)
-            } catch let error where !(error is CancellationError) && !(error is WiFiRequiredError) && (error as? HTTPError)?.statusCode != 507 && failures < 5 {
+            } catch let error where !(error is CancellationError) && !(error is WiFiRequiredError) && !(error is UploadSourceError) && (error as? HTTPError)?.statusCode != 507 && failures < 5 {
                 failures += 1
                 try await Task.sleep(for: .seconds(pow(2, Double(failures))))
                 let (data, _) = try await http.data(for: URLRequest(url: uploadURL), authorized: false)

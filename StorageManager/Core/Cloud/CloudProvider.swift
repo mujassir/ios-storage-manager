@@ -18,8 +18,8 @@ protocol CloudProvider: AnyObject {
     func fetchIdentity() async throws -> AccountIdentity
     func fetchQuota() async throws -> StorageQuota
 
-    /// Uploads a local file with a resumable, chunked upload. `progress` reports total bytes sent.
-    func upload(fileURL: URL, metadata: UploadMetadata, progress: @escaping (Int64) -> Void) async throws -> RemoteFile
+    /// Uploads with a resumable, chunked upload, reading the source in order. `progress` reports total bytes sent.
+    func upload(source: UploadSource, metadata: UploadMetadata, progress: @escaping (Int64) -> Void) async throws -> RemoteFile
     func fileInfo(for file: RemoteFile) async throws -> RemoteFile
     func download(_ file: RemoteFile, to destination: URL) async throws
     func delete(_ file: RemoteFile) async throws

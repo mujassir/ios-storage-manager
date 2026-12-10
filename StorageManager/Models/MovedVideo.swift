@@ -43,6 +43,9 @@ final class MovedVideo {
     var shareURLString: String = ""
     /// Provider permission ID backing the share link, used to stop sharing.
     var sharePermissionID: String = ""
+    /// Archived from iCloud Photos: the video was only in iCloud when it was copied, so the original is never
+    /// deleted from Photos by Offload (copy only).
+    var isArchiveCopy: Bool = false
 
     /// Small JPEG (~30 KB) so the gallery works on a new device before any account is reconnected.
     @Attribute(.externalStorage) var thumbnailJPEG: Data?
@@ -103,8 +106,9 @@ final class MovedVideo {
 
     var shareURL: URL? { shareURLString.isEmpty ? nil : URL(string: shareURLString) }
 
-    /// Verified in the cloud but still taking space on this phone.
-    var isPendingCleanup: Bool { isVerified && !deletedFromDevice && !originalAssetIdentifier.isEmpty }
+    /// Verified in the cloud but still taking space on this phone. Never true for archive copies, whose
+    /// originals Offload doesn't delete.
+    var isPendingCleanup: Bool { isVerified && !deletedFromDevice && !isArchiveCopy && !originalAssetIdentifier.isEmpty }
 
     var remoteFile: RemoteFile {
         RemoteFile(id: remoteFileID, path: remotePath, sizeBytes: sizeBytes, checksum: checksum)

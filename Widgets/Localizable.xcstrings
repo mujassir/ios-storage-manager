@@ -410,6 +410,16 @@
         }
       }
     },
+    "The download from iCloud Photos stopped before it finished.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توقف التنزيل من صور iCloud قبل أن يكتمل."
+          }
+        }
+      }
+    },
     "The server sent an unexpected response.": {
       "localizations": {
         "ar": {
@@ -426,6 +436,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "لم يكتمل الرفع. ستتم إعادة المحاولة."
+          }
+        }
+      }
+    },
+    "The upload had to start again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضطر الرفع إلى البدء من جديد."
           }
         }
       }
@@ -486,6 +506,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "متاحة"
+          }
+        }
+      }
+    },
+    "iCloud Photos sent a different file size than expected.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أرسلت صور iCloud ملفًا بحجم مختلف عن المتوقع."
           }
         }
       }

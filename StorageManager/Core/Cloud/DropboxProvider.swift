@@ -69,16 +69,16 @@ final class DropboxProvider: CloudProvider {
 
     // MARK: Upload (upload sessions)
 
-    func upload(fileURL: URL, metadata: UploadMetadata, progress: @escaping (Int64) -> Void) async throws -> RemoteFile {
+    func upload(source: UploadSource, metadata: UploadMetadata, progress: @escaping (Int64) -> Void) async throws -> RemoteFile {
         do {
-            return try await uploadSession(fileURL: fileURL, metadata: metadata, progress: progress)
+            return try await uploadSession(source: source, metadata: metadata, progress: progress)
         } catch let error as HTTPError where error.isDropbox("insufficient_space") {
             throw CloudProviderError.notEnoughSpace
         }
     }
 
-    private func uploadSession(fileURL: URL, metadata: UploadMetadata, progress: @escaping (Int64) -> Void) async throws -> RemoteFile {
-        let totalSize = try FileHasher.fileSize(of: fileURL)
+    private func uploadSession(source: UploadSource, metadata: UploadMetadata, progress: @escaping (Int64) -> Void) async throws -> RemoteFile {
+        let totalSize = source.size
         struct Started: Decodable { let session_id: String }
         let started = try await withRetry {
             try await self.contentCall(Started.self, "files/upload_session/start", arg: ["close": false], body: Data())
@@ -93,7 +93,7 @@ final class DropboxProvider: CloudProvider {
             do {
                 let length = Int(min(Int64(Self.chunkSize), totalSize - offset))
                 let chunkStart = offset
-                let chunk = try await Task.detached { try FileHasher.readChunk(of: fileURL, offset: chunkStart, length: length) }.value
+                let chunk = try await source.read(offset: chunkStart, length: length)
                 let arg: [String: Any] = ["cursor": ["session_id": sessionID, "offset": offset], "close": false]
                 _ = try await contentData("files/upload_session/append_v2", arg: arg, body: chunk, isUpload: true)
                 offset += Int64(chunk.count)
@@ -103,7 +103,7 @@ final class DropboxProvider: CloudProvider {
                 // The server already has more (or less) than we thought; continue from its offset.
                 offset = error.dropboxCorrectOffset ?? offset
                 progress(offset)
-            } catch let error where !(error is CancellationError) && !(error is WiFiRequiredError)
+            } catch let error where !(error is CancellationError) && !(error is WiFiRequiredError) && !(error is UploadSourceError)
                         && !((error as? HTTPError)?.isDropbox("insufficient_space") ?? false) && failures < 5 {
                 failures += 1
                 try await Task.sleep(for: .seconds(pow(2, Double(failures))))
