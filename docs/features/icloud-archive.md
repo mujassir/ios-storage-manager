@@ -1,6 +1,9 @@
 # Archive iCloud-only videos to another cloud
 
-**Status:** on hold (design agreed November 26, 2026; no code written yet).
+**Status:** implemented on `feature/icloud-archive` (December 10, 2026), not yet tested on a device. Step 1
+(the device test) is still open: PhotoKit's streaming behaviour hasn't been confirmed on a physical iPhone. Look
+for the `Offload / ICloudStream` log lines ("peak on disk") while archiving a large iCloud-only video.
+Koofr isn't covered yet because there's no Koofr provider in the app.
 
 ## Goal
 

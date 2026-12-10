@@ -827,9 +827,13 @@
         }
       }
     },
-    "%lld of these videos are stored in iCloud Photos, not on this iPhone. They'll be downloaded first, and moving them frees little space here.": {
+    "%lld of these videos are only in iCloud Photos. They're copied to your cloud and stay in Photos and iCloud: nothing is deleted.": {
       "localizations": {
         "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من هذه الفيديوهات %#@n@ في صور iCloud فقط. ستُنسخ إلى سحابتك وتبقى في الصور وiCloud، ولن يُحذف شيء."
+          },
           "substitutions": {
             "n": {
               "argNum": 1,
@@ -875,25 +879,13 @@
                 }
               }
             }
-          },
-          "variations": {
-            "device": {
-              "ipad": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "من هذه الفيديوهات %#@n@ محفوظة في صور iCloud وليست على هذا الـ iPad. ستُنزّل أولًا، ونقلها يحرر مساحة قليلة هنا."
-                }
-              },
-              "iphone": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "من هذه الفيديوهات %#@n@ محفوظة في صور iCloud وليست على هذا الـ iPhone. ستُنزّل أولًا، ونقلها يحرر مساحة قليلة هنا."
-                }
-              }
-            }
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@n@"
+          },
           "substitutions": {
             "n": {
               "argNum": 1,
@@ -903,51 +895,15 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg of these videos is stored in iCloud Photos, not on this iPhone. It'll be downloaded first, and moving it frees little space here."
+                      "value": "%arg of these videos is only in iCloud Photos. It's copied to your cloud and stays in Photos and iCloud: nothing is deleted."
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg of these videos are stored in iCloud Photos, not on this iPhone. They'll be downloaded first, and moving them frees little space here."
+                      "value": "%arg of these videos are only in iCloud Photos. They're copied to your cloud and stay in Photos and iCloud: nothing is deleted."
                     }
                   }
-                }
-              }
-            },
-            "n_ipad": {
-              "argNum": 1,
-              "formatSpecifier": "lld",
-              "variations": {
-                "plural": {
-                  "one": {
-                    "stringUnit": {
-                      "state": "translated",
-                      "value": "%arg of these videos is stored in iCloud Photos, not on this iPad. It'll be downloaded first, and moving it frees little space here."
-                    }
-                  },
-                  "other": {
-                    "stringUnit": {
-                      "state": "translated",
-                      "value": "%arg of these videos are stored in iCloud Photos, not on this iPad. They'll be downloaded first, and moving them frees little space here."
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "variations": {
-            "device": {
-              "ipad": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%#@n_ipad@"
-                }
-              },
-              "iphone": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%#@n@"
                 }
               }
             }
@@ -1918,6 +1874,90 @@
                     "stringUnit": {
                       "state": "translated",
                       "value": "%arg videos backed up"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld videos copied from iCloud": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم نسخ %#@n@ من iCloud"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقاطع"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقطعًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "مقطع واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقطع"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "مقطعان"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقطع"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg video copied from iCloud"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg videos copied from iCloud"
                     }
                   }
                 }
@@ -3343,6 +3383,90 @@
         }
       }
     },
+    "%lld were only in iCloud Photos. They were copied and are still in Photos and iCloud.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كان %#@n@ في صور iCloud فقط، فنُسخت وما زالت في الصور وiCloud."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقاطع"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقطعًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "مقطع واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقطع"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "مقطعان"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقطع"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg was only in iCloud Photos. It was copied and is still in Photos and iCloud."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg were only in iCloud Photos. They were copied and are still in Photos and iCloud."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld · %@": {
       "shouldTranslate": false
     },
@@ -3736,6 +3860,16 @@
     },
     "Apple Intelligence": {
       "shouldTranslate": false
+    },
+    "Archive from iCloud": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أرشفة من iCloud"
+          }
+        }
+      }
     },
     "Ask Siri to shrink your large videos, and find originals kept next to their smaller copies on the Storage tab.": {
       "localizations": {
@@ -4325,6 +4459,16 @@
         }
       }
     },
+    "Copy": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخ"
+          }
+        }
+      }
+    },
     "Copy quality": {
       "localizations": {
         "ar": {
@@ -4341,6 +4485,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "النسخة التي تبقى"
+          }
+        }
+      }
+    },
+    "Copying from iCloud %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ النسخ من iCloud ‏%@"
+          }
+        }
+      }
+    },
+    "Copying from iCloud uses data twice: a download from iCloud and an upload to your cloud.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النسخ من iCloud يستهلك البيانات مرتين: تنزيل من iCloud ثم رفع إلى سحابتك."
           }
         }
       }
@@ -5993,6 +6157,16 @@
         }
       }
     },
+    "In iCloud": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في iCloud"
+          }
+        }
+      }
+    },
     "In queue": {
       "localizations": {
         "ar": {
@@ -7271,6 +7445,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "الاسم"
+          }
+        }
+      }
+    },
+    "Needs up to %@ free on your iPhone temporarily.": {
+      "localizations": {
+        "ar": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يلزم توفر مساحة تصل إلى %@ على جهاز iPad مؤقتًا."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يلزم توفر مساحة تصل إلى %@ على جهاز iPhone مؤقتًا."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يلزم توفر مساحة تصل إلى %@ على جهاز iPhone مؤقتًا."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Needs up to %@ free on your iPad temporarily."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Needs up to %@ free on your iPhone temporarily."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Needs up to %@ free on your iPhone temporarily."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Needs up to %@ free on your iPhone to copy from iCloud.": {
+      "localizations": {
+        "ar": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يلزم توفر مساحة تصل إلى %@ على جهاز iPad للنسخ من iCloud."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يلزم توفر مساحة تصل إلى %@ على جهاز iPhone للنسخ من iCloud."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "يلزم توفر مساحة تصل إلى %@ على جهاز iPhone للنسخ من iCloud."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Needs up to %@ free on your iPad to copy from iCloud."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Needs up to %@ free on your iPhone to copy from iCloud."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Needs up to %@ free on your iPhone to copy from iCloud."
+                }
+              }
+            }
           }
         }
       }
@@ -10859,6 +11137,16 @@
         }
       }
     },
+    "The download from iCloud Photos stopped before it finished.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توقف التنزيل من صور iCloud قبل أن يكتمل."
+          }
+        }
+      }
+    },
     "The full-quality original goes to your cloud and a smaller HEVC copy stays in Photos in its place. Each original is deleted only after its upload is verified and its copy is saved; iOS asks you to confirm once.": {
       "localizations": {
         "ar": {
@@ -10959,6 +11247,16 @@
         }
       }
     },
+    "The upload had to start again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضطر الرفع إلى البدء من جديد."
+          }
+        }
+      }
+    },
     "The videos are safe in your cloud, but weren't deleted from your iPhone because deletion wasn't confirmed.": {
       "localizations": {
         "ar": {
@@ -11009,6 +11307,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "هذه الفيديوهات مصغّرة أو حجمها مناسب أصلًا، أو لا يمكن تصغيرها حاليًا."
+          }
+        }
+      }
+    },
+    "These videos are only in iCloud Photos. They're copied to your cloud, and nothing is deleted from Photos or iCloud, so this doesn't free iCloud storage.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه الفيديوهات موجودة في صور iCloud فقط. ستُنسخ إلى سحابتك، ولن يُحذف شيء من الصور أو iCloud، لذا لن تتحرر مساحة في iCloud."
           }
         }
       }
@@ -11493,6 +11801,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "جارٍ الرفع %@"
+          }
+        }
+      }
+    },
+    "Uploads use Wi-Fi only. Downloads from iCloud follow your Photos settings. You can change this in Settings.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الرفع عبر Wi-Fi فقط. أما التنزيل من iCloud فيتبع إعدادات الصور. يمكنك تغيير ذلك من الإعدادات."
           }
         }
       }
@@ -12197,6 +12515,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "iCloud Photos sent a different file size than expected.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أرسلت صور iCloud ملفًا بحجم مختلف عن المتوقع."
           }
         }
       }

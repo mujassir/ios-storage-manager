@@ -67,8 +67,8 @@ final class PCloudProvider: CloudProvider {
 
     // MARK: Upload (upload_create / upload_write / upload_save)
 
-    func upload(fileURL: URL, metadata: UploadMetadata, progress: @escaping (Int64) -> Void) async throws -> RemoteFile {
-        let totalSize = try FileHasher.fileSize(of: fileURL)
+    func upload(source: UploadSource, metadata: UploadMetadata, progress: @escaping (Int64) -> Void) async throws -> RemoteFile {
+        let totalSize = source.size
         let folderID = try await createFolders(metadata.folderPath)
 
         struct Created: Decodable { let uploadid: Int64 }
@@ -82,14 +82,14 @@ final class PCloudProvider: CloudProvider {
             do {
                 let length = Int(min(Int64(Self.chunkSize), totalSize - offset))
                 let chunkStart = offset
-                let chunk = try await Task.detached { try FileHasher.readChunk(of: fileURL, offset: chunkStart, length: length) }.value
+                let chunk = try await source.read(offset: chunkStart, length: length)
                 _ = try await call(Empty.self, "upload_write",
                                    ["uploadid": String(uploadID), "uploadoffset": String(offset)],
                                    method: "PUT", body: chunk, isUpload: true)
                 offset += Int64(chunk.count)
                 progress(offset)
                 failures = 0
-            } catch let error where !(error is CancellationError) && !(error is WiFiRequiredError)
+            } catch let error where !(error is CancellationError) && !(error is WiFiRequiredError) && !(error is UploadSourceError)
                         && !(error is CloudProviderError) && !(error is OAuthError) && failures < 5 {
                 failures += 1
                 try await Task.sleep(for: .seconds(pow(2, Double(failures))))

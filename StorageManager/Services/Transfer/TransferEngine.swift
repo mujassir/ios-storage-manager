@@ -9,7 +9,7 @@ import Observation
 /// → one batch delete from Photos → update each account's manifest.
 ///
 /// Safety rule: a video is only deleted from the phone if the cloud reports the same size and checksum
-/// as the exported original.
+/// as the exported original. Videos that are only in iCloud Photos are archived: copied, never deleted.
 @Observable
 final class TransferEngine {
     enum Destination: Hashable {
@@ -27,6 +27,8 @@ final class TransferEngine {
         case preparing(Double)
         case analyzing
         case uploading(Double)
+        /// Downloading from iCloud Photos and uploading at the same time (an archive copy).
+        case copyingFromICloud(Double)
         /// The upload is held back or retrying because of the connection; the reason says why.
         case waitingForNetwork(NetworkWaitReason)
         case verifying
@@ -56,6 +58,7 @@ final class TransferEngine {
                 p > 0 ? String(localized: "Downloading from iCloud \(Percent.string(p))") : String(localized: "Preparing")
             case .analyzing: String(localized: "Analyzing")
             case .uploading(let p): String(localized: "Uploading \(Percent.string(p))")
+            case .copyingFromICloud(let p): String(localized: "Copying from iCloud \(Percent.string(p))")
             case .waitingForNetwork(let reason): reason.message
             case .verifying: String(localized: "Verifying")
             case .shrinking(let p): String(localized: "Making a smaller copy \(Percent.string(p))")
@@ -80,7 +83,12 @@ final class TransferEngine {
         var uploadedBytes: Int64 = 0
         /// Allowed to upload over mobile data even with "Upload on Wi-Fi only" on.
         var usesMobileData = false
+        /// The upload reads straight from a download from iCloud Photos.
+        var isStreamingFromICloud = false
         var id: String { video.id }
+
+        /// Only in iCloud Photos: archived (copied) without deleting it or making a smaller copy.
+        var isArchive: Bool { !video.isLocallyAvailable }
     }
 
     struct Summary: Equatable {
@@ -96,6 +104,8 @@ final class TransferEngine {
         var copiesNotMade = 0
         /// The cloud everything went to, when it was one.
         var destinationName: String?
+        /// Moved videos that were only in iCloud Photos: copied, and left in Photos.
+        var archivedCount = 0
     }
 
     private(set) var jobs: [Job] = []
@@ -417,7 +427,7 @@ final class TransferEngine {
             let video = jobs[index].video
             if let existing = alreadyInCloud[video.id] {
                 jobs[index].account = existing.accountKey
-                if jobs[index].shrinkPreset != nil && existing.shrunkCopyIdentifier.isEmpty {
+                if jobs[index].shrinkPreset != nil && existing.shrunkCopyIdentifier.isEmpty && !existing.isArchiveCopy {
                     // Already safe in the cloud: only the smaller copy is left to make.
                     do {
                         try await keepCopyOfCloudVideo(video, entry: existing, at: index, workDirectory: workDirectory, context: context)
@@ -431,7 +441,7 @@ final class TransferEngine {
                     }
                 }
                 movedEntries.append(existing)
-                if jobs[index].deleteAfterMove { entriesToDelete.append(existing) }
+                if jobs[index].deleteAfterMove && !existing.isArchiveCopy { entriesToDelete.append(existing) }
                 jobs[index].state = .moved
                 continue
             }
@@ -460,7 +470,8 @@ final class TransferEngine {
                 guard let entry = finishedEntry else { throw CancellationError() }
                 touchedAccounts.insert(key)
                 movedEntries.append(entry)
-                if jobs[index].deleteAfterMove { entriesToDelete.append(entry) }
+                // Archive copies (iCloud-only videos) are never deleted from Photos.
+                if jobs[index].deleteAfterMove && !entry.isArchiveCopy { entriesToDelete.append(entry) }
                 jobs[index].state = .moved
                 reviewPrompt.recordSuccessfulUpload()
             } catch let error as CopyNotMade {
@@ -512,6 +523,7 @@ final class TransferEngine {
         try? FileManager.default.removeItem(at: workDirectory)
 
         result.movedCount = movedEntries.count
+        result.archivedCount = movedEntries.filter(\.isArchiveCopy).count
         result.keptCount = jobs.filter(\.state.isKeptOnPhone).count - copiesNotMade
         result.copiesNotMade = copiesNotMade
         result.copiesKept = jobs.filter { $0.copyBytes != nil && $0.state == .moved }.count
@@ -537,23 +549,32 @@ final class TransferEngine {
 
     private func move(_ video: VideoAsset, at index: Int, to key: AccountKey, workDirectory: URL, context: ModelContext) async throws -> MovedVideo {
         let provider = try accounts.requireProvider(for: key)
-
-        // 1. Export the original bytes (downloads from iCloud first if needed).
-        jobs[index].state = .preparing(0)
+        let checksumKind = provider.checksumKind
+        let isArchive = jobs[index].isArchive
         let videoDirectory = workDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: videoDirectory) }
-        let fileURL = try await photos.exportOriginal(video, to: videoDirectory) { [weak self] fraction in
-            Task { @MainActor in self?.setState(.preparing(fraction), at: index) }
-        }
-        try Task.checkCancellation()
-        let localSize = try FileHasher.fileSize(of: fileURL)
 
-        // Hash while uploading; both read the same file.
-        let checksumKind = provider.checksumKind
-        let hashTask = Task.detached(priority: .utility) {
-            try FileHasher.checksum(of: fileURL, kind: checksumKind)
+        // 1. Where the bytes come from. A video only in iCloud Photos streams from iCloud straight into the
+        //    upload when PhotoKit reports its exact size; anything else is exported to a file first
+        //    (which downloads it from iCloud if needed).
+        jobs[index].state = .preparing(0)
+        let streamSize = isArchive ? photos.exactOriginalSize(of: video) : nil
+        var fileURL: URL?
+        var hashTask: Task<String, Error>?
+        defer { hashTask?.cancel() }
+        if let streamSize {
+            try Self.checkSpaceToStream(streamSize)
+        } else {
+            let exported = try await photos.exportOriginal(video, to: videoDirectory) { [weak self] fraction in
+                Task { @MainActor in self?.setState(.preparing(fraction), at: index) }
+            }
+            try Task.checkCancellation()
+            fileURL = exported
+            // Hash while uploading; both read the same file.
+            hashTask = Task.detached(priority: .utility) {
+                try FileHasher.checksum(of: exported, kind: checksumKind)
+            }
         }
-        defer { hashTask.cancel() }
 
         // 2. Analyze on-device: thumbnail, scene labels, place, title.
         jobs[index].state = .analyzing
@@ -573,12 +594,40 @@ final class TransferEngine {
             createdAt: video.creationDate,
             description: "Moved from \(UIDevice.current.model) by Offload. Original file: \(video.filename)"
         )
-        var remote = try await uploadWhenConnected(fileURL: fileURL, size: localSize, metadata: metadata,
-                                                   provider: provider, at: index)
+        var remote: RemoteFile
+        let localSize: Int64
+        let localChecksum: String
+        if let fileURL, let hashTask {
+            let source = try FileUploadSource(url: fileURL)
+            localSize = source.size
+            remote = try await uploadWhenConnected(size: localSize, metadata: metadata, provider: provider, at: index) { source }
+            jobs[index].state = .verifying
+            localChecksum = try await hashTask.value
+        } else if let streamSize {
+            // Each attempt (after a network failure, or if a provider asks for bytes already discarded)
+            // starts a fresh download, because a stream can't go back.
+            var spool: SegmentSpool?
+            defer { spool?.close() }
+            jobs[index].isStreamingFromICloud = true
+            defer { if jobs.indices.contains(index) { jobs[index].isStreamingFromICloud = false } }
+            localSize = streamSize
+            remote = try await uploadWhenConnected(size: streamSize, metadata: metadata, provider: provider, at: index) {
+                spool?.close()
+                let opened = try self.photos.openICloudStream(
+                    for: video, size: streamSize, checksumKind: checksumKind,
+                    directory: videoDirectory.appending(path: "stream-\(UUID().uuidString)"))
+                spool = opened
+                return opened
+            }
+            jobs[index].state = .verifying
+            guard let spool else { throw UploadSourceError.streamEnded }
+            localChecksum = try await spool.checksum()
+        } else {
+            throw PhotoLibraryError.noVideoResource
+        }
 
         // 4. Verify size and checksum.
         jobs[index].state = .verifying
-        let localChecksum = try await hashTask.value
         if remote.checksum.isEmpty {
             remote = (try? await provider.fileInfo(for: remote)) ?? remote
         }
@@ -610,6 +659,7 @@ final class TransferEngine {
             thumbnailJPEG: thumbnail
         )
         entry.isVerified = verified
+        entry.isArchiveCopy = isArchive
         context.insert(entry)
         try context.save()
 
@@ -617,7 +667,7 @@ final class TransferEngine {
 
         // 6. Keep a smaller copy on the iPhone, from the same exported file. If it can't be made, the
         //    original stays: the video shouldn't disappear from Photos.
-        if let preset = jobs[index].shrinkPreset {
+        if let preset = jobs[index].shrinkPreset, !isArchive, let fileURL {
             do {
                 try await keepCopy(of: video, from: fileURL, preset: preset, entry: entry, at: index,
                                    workDirectory: videoDirectory, context: context)
@@ -671,10 +721,11 @@ final class TransferEngine {
     // MARK: Network
 
     /// Uploads once the connection allows it, and retries after network failures, showing the reason meanwhile.
-    /// A retry starts a new upload session, so its progress starts again from 0.
-    private func uploadWhenConnected(fileURL: URL, size: Int64, metadata: UploadMetadata,
-                                     provider: CloudProvider, at index: Int) async throws -> RemoteFile {
+    /// A retry starts a new upload session from a new source (`makeSource`), so its progress starts again from 0.
+    private func uploadWhenConnected(size: Int64, metadata: UploadMetadata, provider: CloudProvider, at index: Int,
+                                     makeSource: () async throws -> UploadSource) async throws -> RemoteFile {
         var failures = 0
+        var restartedStream = false
         while true {
             while let reason = blockingReason() {
                 setWaiting(reason, at: index)
@@ -682,14 +733,19 @@ final class TransferEngine {
             }
             beginBackgroundTaskIfPossible()
             jobs[index].uploadedBytes = 0
-            jobs[index].state = .uploading(0)
+            jobs[index].state = progressState(0, at: index)
             let watcher = Task { [weak self] in await self?.watchUpload(at: index, size: size) }
             do {
-                let remote = try await provider.upload(fileURL: fileURL, metadata: metadata) { [weak self] sent in
+                let source = try await makeSource()
+                let remote = try await provider.upload(source: source, metadata: metadata) { [weak self] sent in
                     self?.setUploaded(sent, of: size, at: index)
                 }
                 watcher.cancel()
                 return remote
+            } catch UploadSourceError.cannotRewind where !restartedStream && !Task.isCancelled {
+                // The provider asked for bytes the stream had already let go of: start once more from the beginning.
+                watcher.cancel()
+                restartedStream = true
             } catch {
                 watcher.cancel()
                 guard !Task.isCancelled, let reason = networkReason(for: error) else { throw error }
@@ -702,6 +758,13 @@ final class TransferEngine {
                 }
             }
         }
+    }
+
+    /// Streaming needs room for what's downloaded but not yet uploaded: up to the whole video if the upload
+    /// falls behind (PhotoKit can't be slowed down).
+    private static func checkSpaceToStream(_ size: Int64) throws {
+        let free = DeviceStorage.current().availableBytes
+        guard free <= 0 || free >= size + ArchiveSpace.reserveBytes else { throw ArchiveSpace(neededBytes: size) }
     }
 
     /// A reason the upload can't start on the current connection, for the video uploading now
@@ -753,11 +816,11 @@ final class TransferEngine {
             if bytes != lastBytes { lastBytes = bytes; lastChange = .now }
             let stalled = ContinuousClock.now - lastChange > .seconds(20)
             switch jobs[index].state {
-            case .uploading, .waitingForNetwork:
+            case .uploading, .copyingFromICloud, .waitingForNetwork:
                 if let reason = blockingReason() ?? (stalled ? .slowConnection : nil) {
                     setWaiting(reason, at: index)
                 } else {
-                    jobs[index].state = .uploading(size > 0 ? Double(bytes) / Double(size) : 0)
+                    jobs[index].state = progressState(size > 0 ? Double(bytes) / Double(size) : 0, at: index)
                 }
             default:
                 return
@@ -819,6 +882,11 @@ final class TransferEngine {
 
     // MARK: Progress
 
+    /// "Uploading" or, for a video streaming from iCloud, "Copying from iCloud".
+    private func progressState(_ fraction: Double, at index: Int) -> JobState {
+        jobs.indices.contains(index) && jobs[index].isStreamingFromICloud ? .copyingFromICloud(fraction) : .uploading(fraction)
+    }
+
     private func setState(_ state: JobState, at index: Int) {
         guard jobs.indices.contains(index), !jobs[index].state.isFinished else { return }
         jobs[index].state = state
@@ -827,7 +895,7 @@ final class TransferEngine {
     private func setUploaded(_ bytes: Int64, of total: Int64, at index: Int) {
         guard jobs.indices.contains(index) else { return }
         jobs[index].uploadedBytes = bytes
-        jobs[index].state = .uploading(total > 0 ? Double(bytes) / Double(total) : 1)
+        jobs[index].state = progressState(total > 0 ? Double(bytes) / Double(total) : 1, at: index)
         isPausedForLowPower = TransferThrottle.shouldPause
         reportBackgroundProgress()
     }
@@ -850,6 +918,16 @@ struct CopyNotMade: LocalizedError {
 private struct CopyReason: LocalizedError {
     let message: String
     var errorDescription: String? { message }
+}
+
+/// Not enough free space on the iPhone to stream a video from iCloud Photos.
+struct ArchiveSpace: LocalizedError {
+    /// Kept free on top of the video, so the phone never fills up completely.
+    static let reserveBytes: Int64 = 200 * 1024 * 1024
+    let neededBytes: Int64
+    var errorDescription: String? {
+        String(localized: "Needs up to \(ByteFormatting.string(neededBytes)) free on your iPhone to copy from iCloud.")
+    }
 }
 
 struct VerificationFailed: LocalizedError {

@@ -110,6 +110,33 @@ final class PhotoLibraryService {
         return destination
     }
 
+    // MARK: Stream from iCloud
+
+    /// The exact byte size of the original, or nil when PhotoKit doesn't say (then the video can't be
+    /// streamed, because providers need the size before the first byte).
+    func exactOriginalSize(of video: VideoAsset) -> Int64? {
+        guard let asset = asset(for: video.id), let resource = Self.primaryVideoResource(for: asset),
+              let size = (resource.value(forKey: "fileSize") as? NSNumber)?.int64Value, size > 0 else { return nil }
+        return size
+    }
+
+    /// Starts downloading the original from iCloud Photos into a `SegmentSpool` in `directory`, which a
+    /// provider uploads from while it arrives. Close the spool when done; that also stops the download.
+    func openICloudStream(for video: VideoAsset, size: Int64, checksumKind: ChecksumKind, directory: URL) throws -> SegmentSpool {
+        guard let asset = asset(for: video.id) else { throw PhotoLibraryError.assetNotFound }
+        guard let resource = Self.primaryVideoResource(for: asset) else { throw PhotoLibraryError.noVideoResource }
+        let spool = try SegmentSpool(size: size, checksumKind: checksumKind, directory: directory)
+        let options = PHAssetResourceRequestOptions()
+        options.isNetworkAccessAllowed = true
+        let requestID = PHAssetResourceManager.default().requestData(
+            for: resource, options: options,
+            dataReceivedHandler: { @Sendable data in spool.append(data) },
+            completionHandler: { @Sendable error in spool.finish(error: error) }
+        )
+        spool.setStopProducer { PHAssetResourceManager.default().cancelDataRequest(requestID) }
+        return spool
+    }
+
     // MARK: Shrink label
 
     /// The preset in the video's Shrink label (written into every shrunk copy's file), or nil if it has none.
