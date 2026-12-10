@@ -4499,6 +4499,16 @@
         }
       }
     },
+    "Copy videos from iCloud": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انسخ الفيديوهات من iCloud"
+          }
+        }
+      }
+    },
     "Copying from iCloud %@": {
       "localizations": {
         "ar": {
@@ -12017,6 +12027,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "فيديوهات أقدم من سنة"
+          }
+        }
+      }
+    },
+    "Videos stored only in iCloud Photos now have their own list on the Videos tab. Copy them to your other cloud as an archive; nothing is deleted from Photos or iCloud.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أصبح للفيديوهات المحفوظة في صور iCloud فقط قائمة خاصة في تبويب الفيديوهات. انسخها إلى سحابتك الأخرى كأرشيف، ولن يُحذف شيء من الصور أو iCloud."
           }
         }
       }

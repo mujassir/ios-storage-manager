@@ -15,10 +15,13 @@ enum WhatsNew {
         var id: String { title }
     }
 
-    static let edition = 6
+    static let edition = 7
 
     /// Newest first.
     static let features: [Feature] = [
+        // 1.4.3: iCloud archive
+        Feature(edition: 7, symbol: "icloud.and.arrow.down", title: String(localized: "Copy videos from iCloud"),
+                text: String(localized: "Videos stored only in iCloud Photos now have their own list on the Videos tab. Copy them to your other cloud as an archive; nothing is deleted from Photos or iCloud.")),
         // Duplicates
         Feature(edition: 6, symbol: "square.on.square.dashed", title: String(localized: "Find duplicate videos"),
                 text: String(localized: "Offload finds exact copies and look-alikes, like trimmed, re-saved or re-downloaded videos, and keeps the best one. Review them on the Storage tab; nothing is deleted until you confirm.")),

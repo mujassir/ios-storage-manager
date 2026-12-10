@@ -622,6 +622,9 @@ STRINGS = {
     "Uploaded. No smaller copy (%@), so the original was kept.": "تم الرفع. لا توجد نسخة أصغر (%@)، لذلك بقي الأصلي.",
     "Uploading %@": "جارٍ الرفع %@",
     "Copying from iCloud %@": "جارٍ النسخ من iCloud ‏%@",
+    "Copy videos from iCloud": "انسخ الفيديوهات من iCloud",
+    "Videos stored only in iCloud Photos now have their own list on the Videos tab. Copy them to your other cloud as an archive; nothing is deleted from Photos or iCloud.":
+        "أصبح للفيديوهات المحفوظة في صور iCloud فقط قائمة خاصة في تبويب الفيديوهات. انسخها إلى سحابتك الأخرى كأرشيف، ولن يُحذف شيء من الصور أو iCloud.",
     "In iCloud": "في iCloud",
     "Archive from iCloud": "أرشفة من iCloud",
     "Copy": "نسخ",
