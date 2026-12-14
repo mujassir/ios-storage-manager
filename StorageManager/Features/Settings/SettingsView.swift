@@ -165,6 +165,7 @@ struct SettingsView: View {
                     } label: {
                         Text("What's New").foregroundStyle(.primary)
                     }
+                    NavigationLink("More from Mujassir") { MoreAppsView() }
                     NavigationLink("Privacy") { PrivacyView() }
                     Link(destination: AppConfig.termsURL) {
                         HStack {

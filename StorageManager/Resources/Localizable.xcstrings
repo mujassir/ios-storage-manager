@@ -13029,6 +13029,46 @@
     },
     "·": {
       "shouldTranslate": false
+    },
+    "More from Mujassir": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تطبيقات أخرى من Mujassir"
+          }
+        }
+      }
+    },
+    "Offline music player": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مشغّل موسيقى بدون إنترنت"
+          }
+        }
+      }
+    },
+    "Walk & run stats": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عداد الخطوات والمشي"
+          }
+        }
+      }
+    },
+    "Opens in the App Store": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح في App Store"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
