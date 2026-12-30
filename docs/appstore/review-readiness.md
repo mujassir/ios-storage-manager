@@ -1,4 +1,19 @@
-# App Review readiness: Offload 1.4.0 and 1.3.0
+# App Review readiness: Offload 1.4.2, 1.4.0 and 1.3.0
+
+## 1.4.2 (build 1)
+
+**Submitted for review on December 9, 2026** (mujassir/ios-storage-manager#30): Waiting for Review, with build **1.4.2 (1)** (`release/1.4.2` at 748f422). 1.4.1 (1) was Ready for Distribution first. Automatic release, keep existing rating, no attachment; demo Dropbox sign-in carried over.
+
+| Area | Guideline | Status |
+|---|---|---|
+| Duplicate finder (Vision feature prints, CryptoKit hash of first/last MB) | 2.1, 5.1.1 | OK. On device; no new network, SDKs or data collected. Notes step i) and the On-device line. |
+| Deleting duplicates | 5.1.1 | OK. Offload's confirmation dialog, then `deleteVideos` through PhotoKit (iOS prompt, Recently Deleted 30 days). |
+| Background run (`.duplicates` continued-processing task) | 2.5.4 | OK. Identifier in `BGTaskSchedulerPermittedIdentifiers`; only continues a search the user started. |
+| Privacy manifest | 5.1.1 | Unchanged. Last-run date in UserDefaults (CA92.1); `modificationDate` is a PHAsset property, not a file timestamp API. |
+| What's New (English and Arabic) | 2.3 | **Done.** From `whats-new-1.4.2.md`. |
+| Review notes | 2.1 | **Done.** `review-notes.md`, 3,952 of 4,000 characters. |
+| Support and privacy URLs | 1.5, 5.1.1 | OK. Both return 200 (checked today). |
+| Real-iPhone test (look-alikes need a device) | 2.1 | **Not done before submission.** Test build 1 from TestFlight while it waits. |
 
 ## 1.4.0 (build 1)
 

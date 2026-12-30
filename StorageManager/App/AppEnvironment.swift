@@ -12,6 +12,7 @@ final class AppEnvironment {
     let search = LibrarySearchInterpreter()
     let background = ContinuedProcessingCoordinator()
     let shrinkBackground = ContinuedProcessingCoordinator(identifier: AppConfig.shrinkTaskIdentifier)
+    let duplicatesBackground = ContinuedProcessingCoordinator(identifier: AppConfig.duplicatesTaskIdentifier)
     let bridge = ExtensionBridge()
     let network = NetworkMonitor()
     let scanner: LibraryScanner
@@ -23,10 +24,12 @@ final class AppEnvironment {
     let autoMove: AutoMoveService
     let autoShrink: AutoShrinkService
     let appLock: AppLock
+    let duplicates: DuplicateFinder
 
     init() {
         container = Self.makeModelContainer()
         appLock = AppLock(settings: settings)
+        duplicates = DuplicateFinder(photos: photos, background: duplicatesBackground)
         scanner = LibraryScanner(photos: photos)
         sceneIndex = SceneIndex(photos: photos, insights: insights)
         shrinkLabels = ShrinkLabels(photos: photos)

@@ -8,7 +8,8 @@ struct WhatsNewTests {
         let latest = WhatsNew.features(since: WhatsNew.edition - 1)
         #expect(!latest.isEmpty)
         #expect(latest.allSatisfy { $0.edition == WhatsNew.edition })
-        let skipped = WhatsNew.features(since: WhatsNew.edition - 2)
+        // Everything since the first edition (the one before may be iPad-only, so empty on iPhone).
+        let skipped = WhatsNew.features(since: 0)
         #expect(skipped.count > latest.count)
         #expect(Array(skipped.prefix(latest.count)).map(\.id) == latest.map(\.id))
         #expect(WhatsNew.features(since: WhatsNew.edition).isEmpty)

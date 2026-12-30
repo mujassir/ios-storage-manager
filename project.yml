@@ -11,7 +11,7 @@ settings:
     SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
     SWIFT_APPROACHABLE_CONCURRENCY: YES
     SWIFT_STRICT_CONCURRENCY: complete
-    MARKETING_VERSION: "1.4.0"
+    MARKETING_VERSION: "1.4.4"
     CURRENT_PROJECT_VERSION: "1"
     LOCALIZATION_PREFERS_STRING_CATALOGS: "YES"
     SWIFT_EMIT_LOC_STRINGS: "YES"
@@ -62,11 +62,11 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         UIBackgroundModes: [remote-notification, processing, audio]
-        BGTaskSchedulerPermittedIdentifiers: [$(APP_BUNDLE_ID).move, $(APP_BUNDLE_ID).shrink, $(APP_BUNDLE_ID).automove, $(APP_BUNDLE_ID).autoshrink]
+        BGTaskSchedulerPermittedIdentifiers: [$(APP_BUNDLE_ID).move, $(APP_BUNDLE_ID).shrink, $(APP_BUNDLE_ID).automove, $(APP_BUNDLE_ID).autoshrink, $(APP_BUNDLE_ID).duplicates]
         CFBundleURLTypes:
           - CFBundleURLName: $(APP_BUNDLE_ID)
             CFBundleURLSchemes: [offload]
-        NSPhotoLibraryUsageDescription: Offload scans your videos to show what uses space, uploads the ones you choose to your own cloud, and can delete them from your iPhone after the upload is verified, if you ask it to.
+        NSPhotoLibraryUsageDescription: Offload scans your videos to show what uses space, uploads the ones you choose to your own cloud, and can delete them from this device after the upload is verified, if you ask it to.
         NSPhotoLibraryAddUsageDescription: Offload saves restored videos back to your Photos library.
         NSFaceIDUsageDescription: Offload uses Face ID to unlock the app when you turn on the lock in Settings.
         ITSAppUsesNonExemptEncryption: false

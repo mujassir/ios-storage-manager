@@ -22,7 +22,16 @@ struct MoveSheet: View {
 
     private var connected: [LinkedAccount] { linkedAccounts.filter { accounts.isConnected($0) } }
     private var totalBytes: Int64 { videos.reduce(0) { $0 + $1.sizeBytes } }
-    private var iCloudOnlyCount: Int { videos.filter { !$0.isLocallyAvailable }.count }
+    private var iCloudOnly: [VideoAsset] { videos.filter { !$0.isLocallyAvailable } }
+    private var iCloudOnlyCount: Int { iCloudOnly.count }
+    /// Every video is only in iCloud Photos: this is an archive (copy only), not a move.
+    private var isArchive: Bool { !videos.isEmpty && iCloudOnlyCount == videos.count }
+    /// Streaming the largest iCloud-only video may need up to its whole size on the iPhone for a moment.
+    private var spaceNeededToArchive: Int64? {
+        guard let largest = iCloudOnly.map(\.sizeBytes).max() else { return nil }
+        let free = DeviceStorage.current().availableBytes
+        return free > 0 && free < largest + ArchiveSpace.reserveBytes ? largest : nil
+    }
 
     /// The connected account with the most known free space; accounts that don't share it (OneDrive app folder) come last.
     private var accountWithMostSpace: LinkedAccount? {
@@ -77,51 +86,71 @@ struct MoveSheet: View {
                         Text("Videos are uploaded in original quality to “Offload/Videos” in your cloud.")
                     }
 
-                    Section {
-                        Toggle("Keep a smaller copy on iPhone", isOn: $keepSmallerCopy)
-                        if keepSmallerCopy {
-                            Picker("Copy quality", selection: $shrinkPreset) {
-                                ForEach(ShrinkPreset.allCases) { preset in
-                                    Text(preset.title).tag(preset)
-                                }
-                            }
-                        } else {
-                            Toggle("Delete from iPhone after upload", isOn: $deleteAfterMove)
+                    if isArchive {
+                        Section {
+                            Label("These videos are only in iCloud Photos. They're copied to your cloud, and nothing is deleted from Photos or iCloud, so this doesn't free iCloud storage.", systemImage: "icloud.and.arrow.down")
+                                .font(.footnote)
                         }
-                    } footer: {
-                        Text(keepSmallerCopy
-                             ? "The full-quality original goes to your cloud and a smaller HEVC copy stays in Photos in its place. Each original is deleted only after its upload is verified and its copy is saved; iOS asks you to confirm once."
-                             : deleteAfterMove
-                             ? "Each video is checked against the cloud copy before it's deleted. iOS will ask you to confirm once, and keeps deleted videos in Recently Deleted for 30 days."
-                             : "Videos will be copied to the cloud and kept on your iPhone.")
+                    } else {
+                        Section {
+                            Toggle("Keep a smaller copy on iPhone", isOn: $keepSmallerCopy)
+                            if keepSmallerCopy {
+                                Picker("Copy quality", selection: $shrinkPreset) {
+                                    ForEach(ShrinkPreset.allCases) { preset in
+                                        Text(preset.title).tag(preset)
+                                    }
+                                }
+                            } else {
+                                Toggle("Delete from iPhone after upload", isOn: $deleteAfterMove)
+                            }
+                        } footer: {
+                            Text(keepSmallerCopy
+                                 ? "The full-quality original goes to your cloud and a smaller HEVC copy stays in Photos in its place. Each original is deleted only after its upload is verified and its copy is saved; iOS asks you to confirm once."
+                                 : deleteAfterMove
+                                 ? "Each video is checked against the cloud copy before it's deleted. iOS will ask you to confirm once, and keeps deleted videos in Recently Deleted for 30 days."
+                                 : "Videos will be copied to the cloud and kept on your iPhone.")
+                        }
+
+                        if iCloudOnlyCount > 0 {
+                            Section {
+                                Label("\(iCloudOnlyCount) of these videos are only in iCloud Photos. They're copied to your cloud and stay in Photos and iCloud: nothing is deleted.", systemImage: "icloud")
+                                    .font(.footnote)
+                            }
+                        }
                     }
 
                     if iCloudOnlyCount > 0 {
                         Section {
-                            Label("\(iCloudOnlyCount) of these videos are stored in iCloud Photos, not on this iPhone. They'll be downloaded first, and moving them frees little space here.", systemImage: "icloud")
-                                .font(.footnote)
+                            Label("Copying from iCloud uses data twice: a download from iCloud and an upload to your cloud.", systemImage: "arrow.up.arrow.down")
+                                .font(.footnote).foregroundStyle(.secondary)
+                            if let needed = spaceNeededToArchive {
+                                Label("Needs up to \(ByteFormatting.string(needed)) free on your iPhone temporarily.", systemImage: "exclamationmark.triangle")
+                                    .font(.footnote).foregroundStyle(.orange)
+                            }
                         }
                     }
 
                     if settings.wifiOnly {
                         Section {
-                            Label("Uploads use Wi-Fi only. You can change this in Settings.", systemImage: "wifi")
+                            Label(iCloudOnlyCount > 0
+                                  ? "Uploads use Wi-Fi only. Downloads from iCloud follow your Photos settings. You can change this in Settings."
+                                  : "Uploads use Wi-Fi only. You can change this in Settings.", systemImage: "wifi")
                                 .font(.footnote).foregroundStyle(.secondary)
                         }
                     }
                 }
             }
-            .navigationTitle("Move Videos")
+            .navigationTitle(isArchive ? "Archive from iCloud" : "Move Videos")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel", role: .cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Move", role: .confirm) {
+                    Button(isArchive ? "Copy" : "Move", role: .confirm) {
                         guard let selectedAccount else { return }
                         transfers.start(videos, destination: .account(selectedAccount.accountKey),
-                                        deleteAfterMove: deleteAfterMove,
+                                        deleteAfterMove: deleteAfterMove && !isArchive,
                                         keepingCopy: keepSmallerCopy ? shrinkPreset : nil, context: context)
                         dismiss()
                         onStart()

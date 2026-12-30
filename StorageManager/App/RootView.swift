@@ -48,6 +48,7 @@ struct RootView: View {
     @Environment(ReviewPromptTracker.self) private var reviewPrompt
     @Environment(LibraryScanner.self) private var scanner
     @Environment(SceneIndex.self) private var sceneIndex
+    @Environment(DuplicateFinder.self) private var duplicates
     @Environment(TransferEngine.self) private var transfers
     @Environment(ShrinkLabels.self) private var shrinkLabels
     @Environment(VideoShrinkService.self) private var shrinker
@@ -55,6 +56,7 @@ struct RootView: View {
     @Environment(AppLock.self) private var appLock
     @Environment(\.modelContext) private var context
     @Environment(\.requestReview) private var requestReview
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Query(sort: \LinkedAccount.linkedAt) private var linkedAccounts: [LinkedAccount]
     @Query private var movedVideos: [MovedVideo]
     @AppStorage("videos.filter") private var videoFilter: VideoFilter = .all
@@ -65,6 +67,10 @@ struct RootView: View {
     @State private var lockWindow = LockWindowPresenter()
     @State private var iCloudStatus: ICloudStatus = .checking
     @State private var shrinkRouter = ShrinkRouter()
+
+    private var shrunkCopyIDs: Set<String> {
+        DuplicateFinder.shrunkCopyIDs(labels: shrinkLabels, shrinker: shrinker)
+    }
 
     private var accountsNeedingReconnect: [LinkedAccount] {
         linkedAccounts.filter { !accounts.isConnected($0) }
@@ -105,26 +111,40 @@ struct RootView: View {
         }
     }
 
+    /// iPad with the bottom tab bar chosen in Settings, at full width (a narrow window already has it there).
+    private var tabsAtBottom: Bool {
+        UIDevice.current.userInterfaceIdiom == .pad
+            && horizontalSizeClass == .regular
+            && settings.tabBarPosition == .bottom
+    }
+
     private var mainTabs: some View {
         TabView(selection: $selectedTab) {
             Tab("Storage", systemImage: "internaldrive", value: AppTab.storage) {
                 DashboardView(selectedTab: $selectedTab, iCloudStatus: iCloudStatus)
+                    .environment(\.horizontalSizeClass, horizontalSizeClass)
             }
             Tab("Videos", systemImage: "video", value: AppTab.videos) {
                 VideoListView(selectedTab: $selectedTab)
+                    .environment(\.horizontalSizeClass, horizontalSizeClass)
             }
             Tab("Library", systemImage: "play.rectangle.on.rectangle", value: AppTab.library) {
                 LibraryView(selectedTab: $selectedTab)
+                    .environment(\.horizontalSizeClass, horizontalSizeClass)
             }
             Tab("Clouds", systemImage: "cloud", value: AppTab.clouds) {
                 AccountsView()
+                    .environment(\.horizontalSizeClass, horizontalSizeClass)
             }
             Tab("Settings", systemImage: "gearshape", value: AppTab.settings) {
                 SettingsView(iCloudStatus: iCloudStatus)
+                    .environment(\.horizontalSizeClass, horizontalSizeClass)
             }
         }
         // Tab bar on iPhone, sidebar on iPad and Mac.
         .tabViewStyle(.sidebarAdaptable)
+        // A compact width puts the tab bar at the bottom; each tab above gets the real width back.
+        .environment(\.horizontalSizeClass, tabsAtBottom ? .compact : horizontalSizeClass)
         .tabBarMinimizeBehavior(.onScrollDown)
         .environment(shrinkRouter)
         .onChange(of: shrinkRouter.pending) { _, pending in
@@ -149,6 +169,10 @@ struct RootView: View {
             shrinkLabels.checkAll(scanner.videos)
             // Forget shrink records of videos no longer in Photos.
             shrinker.pruneRecord(existing: Set(scanner.videos.map(\.id)))
+            // Keep duplicates up to date once the user has looked for them (only new videos are read).
+            if duplicates.hasRun {
+                duplicates.run(videos: scanner.videos, excluding: shrunkCopyIDs, userInitiated: false)
+            }
         }
         .onChange(of: transfers.isRunning) { refreshExtensions() }
         .onChange(of: accounts.connectionRevision) { refreshExtensions() }
@@ -185,6 +209,8 @@ struct RootView: View {
         Binding(
             get: {
                 settings.lastSeenWhatsNewEdition < WhatsNew.edition
+                    // An iPad-only edition has nothing to show on iPhone.
+                    && !WhatsNew.features(since: settings.lastSeenWhatsNewEdition).isEmpty
                     && !appLock.isLocked
                     && !welcomeBackBinding.wrappedValue
             },

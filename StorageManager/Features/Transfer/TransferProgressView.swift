@@ -156,8 +156,14 @@ private struct SummaryView: View {
                     .font(.title2.bold())
             } else if summary.freedBytes > 0 {
                 Text("You freed \(ByteFormatting.string(summary.freedBytes)) 🎉").font(.title2.bold())
+            } else if summary.archivedCount > 0 && summary.archivedCount == summary.movedCount {
+                Text("\(summary.archivedCount) videos copied from iCloud").font(.title2.bold())
             } else {
                 Text("\(summary.movedCount) videos moved").font(.title2.bold())
+            }
+            if summary.archivedCount > 0 {
+                Text("\(summary.archivedCount) were only in iCloud Photos. They were copied and are still in Photos and iCloud.")
+                    .font(.subheadline).foregroundStyle(.secondary)
             }
             if summary.keptCount > 0 {
                 Text("\(summary.keptCount) uploaded but kept on your iPhone because the cloud copy couldn't be verified.")
