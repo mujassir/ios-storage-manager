@@ -34,14 +34,21 @@ final class RestoreService {
                 let directory = FileManager.default.temporaryDirectory.appending(path: "Restore/\(UUID().uuidString)")
                 try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
                 defer { try? FileManager.default.removeItem(at: directory) }
-                let fileURL = directory.appending(path: CloudPaths.sanitize(video.originalFilename).isEmpty ? "video.mov" : CloudPaths.sanitize(video.originalFilename))
+                let fileURL = directory.appending(path: CloudPaths.sanitize(video.originalFilename).isEmpty ? (video.isPhoto ? "photo.heic" : "video.mov") : CloudPaths.sanitize(video.originalFilename))
                 try await provider.download(video.remoteFile, to: fileURL)
 
                 states[id] = .saving
-                let newIdentifier = try await photos.saveVideoToLibrary(
-                    fileURL: fileURL, originalFilename: video.originalFilename,
-                    creationDate: video.createdAt, latitude: video.latitude, longitude: video.longitude
-                )
+                let newIdentifier: String? = if video.isPhoto {
+                    try await photos.savePhoto(
+                        fileURL: fileURL, filename: video.originalFilename,
+                        creationDate: video.createdAt, latitude: video.latitude, longitude: video.longitude
+                    )
+                } else {
+                    try await photos.saveVideoToLibrary(
+                        fileURL: fileURL, originalFilename: video.originalFilename,
+                        creationDate: video.createdAt, latitude: video.latitude, longitude: video.longitude
+                    )
+                }
 
                 // The original is back: the smaller copy kept in its place isn't needed. If the user
                 // declines the delete, both stay.

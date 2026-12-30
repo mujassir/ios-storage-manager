@@ -26,6 +26,9 @@ struct MoveSheet: View {
     private var iCloudOnlyCount: Int { iCloudOnly.count }
     /// Every video is only in iCloud Photos: this is an archive (copy only), not a move.
     private var isArchive: Bool { !videos.isEmpty && iCloudOnlyCount == videos.count }
+    /// Opened from the Photos screens, which never mix in videos.
+    private var isPhotos: Bool { videos.contains(where: \.isPhoto) }
+    private var keepsCopy: Bool { keepSmallerCopy && !isPhotos }
     /// Streaming the largest iCloud-only video may need up to its whole size on the iPhone for a moment.
     private var spaceNeededToArchive: Int64? {
         guard let largest = iCloudOnly.map(\.sizeBytes).max() else { return nil }
@@ -54,7 +57,7 @@ struct MoveSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    LabeledContent("Videos", value: "\(videos.count)")
+                    LabeledContent(isPhotos ? "Photos" : "Videos", value: "\(videos.count)")
                     LabeledContent("Total size", value: ByteFormatting.string(totalBytes))
                 }
 
@@ -77,13 +80,14 @@ struct MoveSheet: View {
                             .accessibilityAddTraits(account.accountKey == selectedAccount?.accountKey ? .isSelected : [])
                         }
                         if let selectedAccount, let free = freeSpace(of: selectedAccount), free < totalBytes {
-                            Label("Not all videos may fit. Ones that don't will stay on your iPhone.", systemImage: "exclamationmark.triangle")
+                            Label(isPhotos ? "Not all photos may fit. Ones that don't will stay on your iPhone." : "Not all videos may fit. Ones that don't will stay on your iPhone.", systemImage: "exclamationmark.triangle")
                                 .font(.footnote).foregroundStyle(.orange)
                         }
                     } header: {
                         Text("Move to")
                     } footer: {
-                        Text("Videos are uploaded in original quality to “Offload/Videos” in your cloud.")
+                        Text(isPhotos ? "Photos are uploaded in full quality to “Offload/Photos” in your cloud."
+                             : "Videos are uploaded in original quality to “Offload/Videos” in your cloud.")
                     }
 
                     if isArchive {
@@ -93,8 +97,8 @@ struct MoveSheet: View {
                         }
                     } else {
                         Section {
-                            Toggle("Keep a smaller copy on iPhone", isOn: $keepSmallerCopy)
-                            if keepSmallerCopy {
+                            if !isPhotos { Toggle("Keep a smaller copy on iPhone", isOn: $keepSmallerCopy) }
+                            if keepsCopy {
                                 Picker("Copy quality", selection: $shrinkPreset) {
                                     ForEach(ShrinkPreset.allCases) { preset in
                                         Text(preset.title).tag(preset)
@@ -104,7 +108,11 @@ struct MoveSheet: View {
                                 Toggle("Delete from iPhone after upload", isOn: $deleteAfterMove)
                             }
                         } footer: {
-                            Text(keepSmallerCopy
+                            Text(isPhotos
+                                 ? deleteAfterMove
+                                 ? "Each photo is checked against the cloud copy before it's deleted. iOS will ask you to confirm once, and keeps deleted photos in Recently Deleted for 30 days."
+                                 : "Photos will be copied to the cloud and kept on your iPhone."
+                                 : keepSmallerCopy
                                  ? "The full-quality original goes to your cloud and a smaller HEVC copy stays in Photos in its place. Each original is deleted only after its upload is verified and its copy is saved; iOS asks you to confirm once."
                                  : deleteAfterMove
                                  ? "Each video is checked against the cloud copy before it's deleted. iOS will ask you to confirm once, and keeps deleted videos in Recently Deleted for 30 days."
@@ -140,7 +148,7 @@ struct MoveSheet: View {
                     }
                 }
             }
-            .navigationTitle(isArchive ? "Archive from iCloud" : "Move Videos")
+            .navigationTitle(isArchive ? "Archive from iCloud" : isPhotos ? "Move Photos" : "Move Videos")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -151,7 +159,7 @@ struct MoveSheet: View {
                         guard let selectedAccount else { return }
                         transfers.start(videos, destination: .account(selectedAccount.accountKey),
                                         deleteAfterMove: deleteAfterMove && !isArchive,
-                                        keepingCopy: keepSmallerCopy ? shrinkPreset : nil, context: context)
+                                        keepingCopy: keepsCopy ? shrinkPreset : nil, context: context)
                         dismiss()
                         onStart()
                     }

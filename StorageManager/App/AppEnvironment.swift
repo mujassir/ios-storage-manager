@@ -6,7 +6,14 @@ final class AppEnvironment {
     let container: ModelContainer
     let settings = AppSettings()
     let reviewPrompt = ReviewPromptTracker()
-    let photos = PhotoLibraryService()
+    let recentlyDeleted = RecentlyDeletedTracker()
+    let photos: PhotoLibraryService
+    let photoScanner: PhotoScanner
+    let photoAnalyzer: PhotoAnalyzer
+    let photoCopies: PhotoCopyService
+    let storageWatch = StorageWatch()
+    let summaries = StorageSummaries()
+    let photosBackground = ContinuedProcessingCoordinator(identifier: AppConfig.photosTaskIdentifier)
     let accounts = AccountManager()
     let insights = VideoInsightService()
     let search = LibrarySearchInterpreter()
@@ -28,6 +35,10 @@ final class AppEnvironment {
 
     init() {
         container = Self.makeModelContainer()
+        photos = PhotoLibraryService(recentlyDeleted: recentlyDeleted)
+        photoScanner = PhotoScanner(library: photos)
+        photoAnalyzer = PhotoAnalyzer(background: photosBackground)
+        photoCopies = PhotoCopyService(photos: photos)
         appLock = AppLock(settings: settings)
         duplicates = DuplicateFinder(photos: photos, background: duplicatesBackground)
         scanner = LibraryScanner(photos: photos)

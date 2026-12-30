@@ -15,10 +15,17 @@ enum WhatsNew {
         var id: String { title }
     }
 
-    static let edition = 7
+    static let edition = 8
 
     /// Newest first.
     static let features: [Feature] = [
+        // Photos and storage
+        Feature(edition: 8, symbol: "photo.stack", title: String(localized: "Clean up photos too"),
+                text: String(localized: "Find old screenshots, similar shots, blurry photos and saved images. Turn Live Photos into stills, shrink large photos, or move photos to your cloud.")),
+        Feature(edition: 8, symbol: "chart.bar.xaxis", title: String(localized: "See where your space goes"),
+                text: String(localized: "Storage Details shows what videos, photos and screenshots take, by month, album and place, and how fast your storage fills up.")),
+        Feature(edition: 8, symbol: "sparkles", title: String(localized: "A plan to free up space"),
+                text: String(localized: "Say how much you need, and Offload lists what to do, safest first. You can also get a warning before your storage runs out.")),
         // 1.4.3: iCloud archive
         Feature(edition: 7, symbol: "icloud.and.arrow.down", title: String(localized: "Copy videos from iCloud"),
                 text: String(localized: "Videos stored only in iCloud Photos now have their own list on the Videos tab. Copy them to your other cloud as an archive; nothing is deleted from Photos or iCloud.")),

@@ -80,7 +80,8 @@ struct LibraryView: View {
                 } header: {
                     if !videos.isEmpty {
                         HStack(spacing: 12) {
-                            Text("\(filtered.count) videos · \(ByteFormatting.string(filtered.reduce(0) { $0 + $1.sizeBytes }))")
+                            Text(filtered.contains(where: \.isPhoto) ? "\(filtered.count) items · \(ByteFormatting.string(filtered.reduce(0) { $0 + $1.sizeBytes }))"
+                                 : "\(filtered.count) videos · \(ByteFormatting.string(filtered.reduce(0) { $0 + $1.sizeBytes }))")
                             Spacer()
                             cloudFilterMenu
                         }
@@ -231,7 +232,11 @@ private struct CloudVideoRow: View {
                         Text(date.formatted(date: .abbreviated, time: .omitted))
                         Text("·").accessibilityHidden(true)
                     }
-                    Text(DurationFormatting.string(video.durationSeconds))
+                    if video.isPhoto {
+                        Image(systemName: "photo").accessibilityLabel("Photo")
+                    } else {
+                        Text(DurationFormatting.string(video.durationSeconds))
+                    }
                     Spacer(minLength: 8)
                     Text(ByteFormatting.string(video.sizeBytes))
                         .monospacedDigit()

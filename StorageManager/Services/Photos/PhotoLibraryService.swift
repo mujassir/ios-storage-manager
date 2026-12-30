@@ -8,6 +8,7 @@ enum PhotoLibraryError: LocalizedError {
     case notAuthorized
     case assetNotFound
     case noVideoResource
+    case noPhotoResource
     case thumbnailFailed
 
     var errorDescription: String? {
@@ -15,6 +16,7 @@ enum PhotoLibraryError: LocalizedError {
         case .notAuthorized: String(localized: "Offload needs access to your Photos library. You can allow it in Settings.")
         case .assetNotFound: String(localized: "This video is no longer in your Photos library.")
         case .noVideoResource: String(localized: "Couldn't read the original video file.")
+        case .noPhotoResource: String(localized: "Couldn't read the original photo.")
         case .thumbnailFailed: String(localized: "Couldn't create a thumbnail.")
         }
     }
@@ -24,6 +26,12 @@ enum PhotoLibraryError: LocalizedError {
 @Observable
 final class PhotoLibraryService {
     @ObservationIgnored private let imageManager = PHCachingImageManager()
+    /// Counts what's waiting in Recently Deleted after each deletion.
+    @ObservationIgnored let recentlyDeleted: RecentlyDeletedTracker
+
+    init(recentlyDeleted: RecentlyDeletedTracker) {
+        self.recentlyDeleted = recentlyDeleted
+    }
 
     // MARK: Authorization
 
@@ -83,6 +91,8 @@ final class PhotoLibraryService {
     /// The edited version if there is one (that's what the user sees in Photos), otherwise the original.
     nonisolated static func primaryVideoResource(for asset: PHAsset) -> PHAssetResource? {
         let resources = PHAssetResource.assetResources(for: asset)
+        // The transfer engine moves photos too (see `movablePhoto`).
+        if asset.mediaType == .image { return primaryPhotoResource(in: resources) }
         return resources.first { $0.type == .fullSizeVideo }
             ?? resources.first { $0.type == .video }
             ?? resources.first { $0.type == .pairedVideo }
@@ -232,11 +242,21 @@ final class PhotoLibraryService {
     /// Deletes videos in one batch, so the user sees a single iOS confirmation.
     /// iOS moves them to Recently Deleted; space is freed once that album is emptied (or after 30 days).
     func deleteVideos(withIdentifiers identifiers: [String]) async throws {
+        try await deleteAssets(withIdentifiers: identifiers)
+    }
+
+    /// The same for photos and videos alike.
+    func deleteAssets(withIdentifiers identifiers: [String]) async throws {
         guard !identifiers.isEmpty else { return }
+        let bytes = await Self.localBytes(of: identifiers)
         try await PHPhotoLibrary.shared().performChanges { @Sendable in
-            let assets = PHAsset.fetchAssets(withLocalIdentifiers: identifiers, options: nil)
+            let options = PHFetchOptions()
+            options.includeHiddenAssets = true
+            options.includeAllBurstAssets = true
+            let assets = PHAsset.fetchAssets(withLocalIdentifiers: identifiers, options: options)
             PHAssetChangeRequest.deleteAssets(assets)
         }
+        recentlyDeleted.recordDeletion(bytes: bytes, count: identifiers.count)
     }
 
     /// Saves a downloaded video back into Photos at its original date and location.
@@ -306,7 +326,7 @@ final class PhotoLibraryService {
 }
 
 /// Passes the placeholder identifier out of PhotoKit's change block.
-nonisolated private final class IdentifierBox: @unchecked Sendable {
+nonisolated final class IdentifierBox: @unchecked Sendable {
     var value: String?
 }
 

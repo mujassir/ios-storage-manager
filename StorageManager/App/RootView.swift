@@ -8,7 +8,7 @@ enum AppTab: Hashable {
 
 /// Opened from widgets, notifications and the Files app: `offload://videos?filter=large`.
 enum DeepLink: Equatable {
-    case storage, cleanup, library, clouds, settings
+    case storage, cleanup, freeUp, library, clouds, settings
     case videos(VideoFilter?)
     /// Opens the Shrink sheet with suggested videos selected.
     case shrink(ShrinkCriteria)
@@ -20,6 +20,7 @@ enum DeepLink: Equatable {
         switch url.host() {
         case "storage", nil: self = .storage
         case "cleanup": self = .cleanup
+        case "freeup": self = .freeUp
         case "library": self = .library
         case "clouds": self = .clouds
         case "settings": self = .settings
@@ -32,7 +33,7 @@ enum DeepLink: Equatable {
 
     var tab: AppTab {
         switch self {
-        case .storage, .cleanup, .shrink: .storage
+        case .storage, .cleanup, .freeUp, .shrink: .storage
         case .library: .library
         case .clouds: .clouds
         case .settings: .settings
@@ -154,6 +155,7 @@ struct RootView: View {
             guard let link = DeepLink(url: url) else { return }
             if case .videos(let filter?) = link { videoFilter = filter }
             if case .shrink(let criteria) = link { shrinkRouter.open(criteria) }
+            if case .freeUp = link { shrinkRouter.showsFreeUp = true }
             selectedTab = link.tab
         }
         // Keep the Files app and widgets in step with the library.
@@ -174,6 +176,7 @@ struct RootView: View {
                 duplicates.run(videos: scanner.videos, excluding: shrunkCopyIDs, userInitiated: false)
             }
         }
+        .modifier(PhotoFollower())
         .onChange(of: transfers.isRunning) { refreshExtensions() }
         .onChange(of: accounts.connectionRevision) { refreshExtensions() }
         // Coming back to the app: quietly rescan Photos and cloud space. The old list stays on screen until it finishes.
@@ -227,3 +230,39 @@ struct RootView: View {
     }
 }
 
+
+/// Keeps the photo scan, its totals and the storage history in step with the library. On its own, so photo
+/// progress doesn't redraw the tabs.
+private struct PhotoFollower: ViewModifier {
+    @Environment(LibraryScanner.self) private var scanner
+    @Environment(PhotoScanner.self) private var photoScanner
+    @Environment(PhotoAnalyzer.self) private var analyzer
+    @Environment(PhotoCopyService.self) private var copies
+    @Environment(StorageSummaries.self) private var summaries
+    @Environment(StorageWatch.self) private var watch
+    @Query private var moved: [MovedVideo]
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: scanner.lastScan) { Task { await photoScanner.scan() } }
+            .onChange(of: photoScanner.lastScan) {
+                Task {
+                    await refresh()
+                    // Only complete readings: videos alone would make the photos look like apps.
+                    if let breakdown = summaries.breakdown { watch.record(breakdown) }
+                }
+                // Keep up to date once the user has asked for it (only new photos are looked at).
+                if analyzer.hasRun { analyzer.run(photos: photoScanner.photos, userInitiated: false) }
+            }
+            .onChange(of: analyzer.lastRun) { Task { await refresh() } }
+            .onChange(of: copies.copyIDs) { Task { await refresh() } }
+            .onChange(of: moved.count) { Task { await refresh() } }
+    }
+
+    private func refresh() async {
+        await summaries.refresh(
+            device: scanner.deviceStorage, videos: scanner.videos, photos: photoScanner.photos,
+            analyses: analyzer.analyses, copies: copies.copyIDs,
+            inCloud: Set(moved.filter { $0.isPhoto && $0.isVerified }.map(\.originalAssetIdentifier)))
+    }
+}

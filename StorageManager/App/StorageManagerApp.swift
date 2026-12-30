@@ -34,6 +34,12 @@ struct StorageManagerApp: App {
                 .environment(environment.autoShrink)
                 .environment(environment.appLock)
                 .environment(environment.duplicates)
+                .environment(environment.recentlyDeleted)
+                .environment(environment.photoScanner)
+                .environment(environment.photoAnalyzer)
+                .environment(environment.photoCopies)
+                .environment(environment.storageWatch)
+                .environment(environment.summaries)
         }
         .modelContainer(environment.container)
         .onChange(of: scenePhase) { _, phase in
@@ -45,6 +51,7 @@ struct StorageManagerApp: App {
                 // Also asks iOS to continue a waiting move later in the background.
                 environment.autoMove.schedule()
                 environment.autoShrink.schedule()
+                environment.storageWatch.schedule()
             case .active:
                 environment.transfers.clearReminder()
                 environment.reviewPrompt.recordAppOpen()

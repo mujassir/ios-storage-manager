@@ -12,7 +12,7 @@ struct TransferProgressView: View {
             List {
                 Section {
                     if let summary = transfers.summary {
-                        SummaryView(summary: summary)
+                        SummaryView(summary: summary, includesPhotos: transfers.includesPhotos)
                     } else {
                         VStack(alignment: .leading, spacing: 8) {
                             ProgressView(value: transfers.fractionCompleted)
@@ -26,7 +26,8 @@ struct TransferProgressView: View {
                                     .font(.footnote).foregroundStyle(.orange)
                             }
                             if transfers.isWaitingToDelete {
-                                Label("Confirm deleting the uploaded videos from your iPhone.", systemImage: "trash")
+                                Label(transfers.includesPhotos ? "Confirm deleting the uploaded items from your iPhone."
+                                      : "Confirm deleting the uploaded videos from your iPhone.", systemImage: "trash")
                                     .font(.footnote)
                             } else {
                                 Text("You can leave the app; iOS keeps the move going and shows its progress.")
@@ -56,17 +57,18 @@ struct TransferProgressView: View {
                         }
                         .contextMenu {
                             if !job.state.isFinished {
-                                Button("Cancel This Video", systemImage: "xmark.circle", role: .destructive) {
+                                Button(job.video.isPhoto ? "Cancel This Photo" : "Cancel This Video", systemImage: "xmark.circle", role: .destructive) {
                                     transfers.cancel(jobID: job.id)
                                 }
                             }
                         }
                     }
                 } header: {
-                    Text("Videos")
+                    Text(transfers.includesPhotos ? "Items" : "Videos")
                 } footer: {
                     if transfers.isRunning {
-                        Text("Swipe left on a video to cancel just that one.")
+                        Text(transfers.includesPhotos ? "Swipe left on an item to cancel just that one."
+                             : "Swipe left on a video to cancel just that one.")
                     }
                 }
 
@@ -75,7 +77,8 @@ struct TransferProgressView: View {
                         Button("Cancel Move", role: .destructive) { showCancelConfirmation = true }
                             .frame(maxWidth: .infinity)
                     } footer: {
-                        Text("Videos already moved stay in your cloud and Library.")
+                        Text(transfers.includesPhotos ? "Items already moved stay in your cloud and Library."
+                             : "Videos already moved stay in your cloud and Library.")
                     }
                 }
             }
@@ -84,9 +87,10 @@ struct TransferProgressView: View {
                 Button("Keep Moving", role: .cancel) {}
             } message: {
                 let left = transfers.jobs.filter { !$0.state.isFinished }.count
-                Text("\(left) videos that haven't finished will stay on your iPhone.")
+                Text(transfers.includesPhotos ? "\(left) items that haven't finished will stay on your iPhone."
+                     : "\(left) videos that haven't finished will stay on your iPhone.")
             }
-            .navigationTitle(transfers.isRunning ? "Moving Videos" : "Move Finished")
+            .navigationTitle(transfers.isRunning ? (transfers.includesPhotos ? "Moving Items" : "Moving Videos") : "Move Finished")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -132,6 +136,7 @@ struct TransferProgressView: View {
 
 private struct SummaryView: View {
     let summary: TransferEngine.Summary
+    let includesPhotos: Bool
 
     /// "Moved 2 originals to Google Drive, kept smaller copies, saved 1.2 GB".
     private var movedOriginalsTitle: String {
@@ -159,7 +164,7 @@ private struct SummaryView: View {
             } else if summary.archivedCount > 0 && summary.archivedCount == summary.movedCount {
                 Text("\(summary.archivedCount) videos copied from iCloud").font(.title2.bold())
             } else {
-                Text("\(summary.movedCount) videos moved").font(.title2.bold())
+                Text(includesPhotos ? "\(summary.movedCount) items moved" : "\(summary.movedCount) videos moved").font(.title2.bold())
             }
             if summary.archivedCount > 0 {
                 Text("\(summary.archivedCount) were only in iCloud Photos. They were copied and are still in Photos and iCloud.")
@@ -178,13 +183,15 @@ private struct SummaryView: View {
                     .font(.subheadline).foregroundStyle(.red)
             }
             if summary.deletionDeclined {
-                Text("The videos are safe in your cloud, but weren't deleted from your iPhone because deletion wasn't confirmed.")
+                Text(includesPhotos ? "The items are safe in your cloud, but weren't deleted from your iPhone because deletion wasn't confirmed."
+                     : "The videos are safe in your cloud, but weren't deleted from your iPhone because deletion wasn't confirmed.")
                     .font(.subheadline).foregroundStyle(.secondary)
             }
             if summary.deletedFromPhone {
                 VStack(alignment: .leading, spacing: 6) {
                     Label("One more step to free the space", systemImage: "trash").font(.headline)
-                    Text("iOS keeps deleted videos for 30 days. To free the space now, open Photos › Collections › Recently Deleted, tap Select, then Delete All.")
+                    Text(includesPhotos ? "iOS keeps deleted items for 30 days. To free the space now, open Photos › Collections › Recently Deleted, tap Select, then Delete All."
+                         : "iOS keeps deleted videos for 30 days. To free the space now, open Photos › Collections › Recently Deleted, tap Select, then Delete All.")
                         .font(.subheadline).foregroundStyle(.secondary)
                     Button("Open Photos") {
                         if let url = URL(string: "photos-redirect://") { UIApplication.shared.open(url) }

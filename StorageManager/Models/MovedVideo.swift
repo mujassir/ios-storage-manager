@@ -46,6 +46,8 @@ final class MovedVideo {
     /// Archived from iCloud Photos: the video was only in iCloud when it was copied, so the original is never
     /// deleted from Photos by Offload (copy only).
     var isArchiveCopy: Bool = false
+    /// A photo: shown as a picture, and restored as one.
+    var isPhoto: Bool = false
 
     /// Small JPEG (~30 KB) so the gallery works on a new device before any account is reconnected.
     @Attribute(.externalStorage) var thumbnailJPEG: Data?
