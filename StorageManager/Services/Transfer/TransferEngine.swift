@@ -219,12 +219,14 @@ final class TransferEngine {
         let local = Dictionary(videos.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let pending = ((try? context.fetch(FetchDescriptor<MovedVideo>())) ?? []).filter { $0.isPendingCleanup && local[$0.originalAssetIdentifier] != nil }
         guard !pending.isEmpty else { return 0 }
-        try await photos.deleteVideos(withIdentifiers: pending.map(\.originalAssetIdentifier))
-        for entry in pending { entry.deletedFromDevice = true }
-        try context.save()
-        return pending.reduce(0) { total, entry in
+        let freed = pending.reduce(0) { total, entry in
             total + ((local[entry.originalAssetIdentifier]?.isLocallyAvailable ?? false) ? entry.sizeBytes : 0)
         }
+        try await photos.deleteVideos(withIdentifiers: pending.map(\.originalAssetIdentifier))
+        // An entry can be merged with its duplicate, or deleted on another device, while iOS asks to confirm.
+        for entry in pending where entry.modelContext != nil { entry.deletedFromDevice = true }
+        try context.save()
+        return freed
     }
 
     func cancel() {

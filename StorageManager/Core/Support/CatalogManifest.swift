@@ -54,11 +54,19 @@ nonisolated struct CatalogManifest: Codable, Sendable, Equatable {
     func merging(_ newEntries: [Entry], at date: Date = .now) -> CatalogManifest {
         var byID = Dictionary(entries.map { ($0.catalogID, $0) }, uniquingKeysWith: { _, new in new })
         for entry in newEntries { byID[entry.catalogID] = entry }
-        let sorted = byID.values.sorted { ($0.createdAt ?? .distantPast, $0.catalogID.uuidString) < ($1.createdAt ?? .distantPast, $1.catalogID.uuidString) }
+        // One entry per file: two devices can list the same file under different catalog IDs.
+        var idsByFile: [String: UUID] = [:]
+        for entry in byID.values where !entry.remoteFileID.isEmpty {
+            guard let other = idsByFile[entry.remoteFileID] else { idsByFile[entry.remoteFileID] = entry.catalogID; continue }
+            if entry.catalogID.uuidString < other.uuidString { idsByFile[entry.remoteFileID] = entry.catalogID }
+        }
+        let sorted = byID.values.filter { $0.remoteFileID.isEmpty || idsByFile[$0.remoteFileID] == $0.catalogID }.sorted { ($0.createdAt ?? .distantPast, $0.catalogID.uuidString) < ($1.createdAt ?? .distantPast, $1.catalogID.uuidString) }
         return CatalogManifest(version: Self.currentVersion, updatedAt: date, entries: sorted)
     }
 
-    func removing(catalogIDs: Set<UUID>, at date: Date = .now) -> CatalogManifest {
-        CatalogManifest(version: Self.currentVersion, updatedAt: date, entries: entries.filter { !catalogIDs.contains($0.catalogID) })
+    /// `files` are the remote IDs of deleted files, which may be listed under another catalog ID.
+    func removing(catalogIDs: Set<UUID>, files: Set<String> = [], at date: Date = .now) -> CatalogManifest {
+        CatalogManifest(version: Self.currentVersion, updatedAt: date,
+                        entries: entries.filter { !catalogIDs.contains($0.catalogID) && !files.contains($0.remoteFileID) })
     }
 }

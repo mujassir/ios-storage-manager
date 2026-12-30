@@ -7,7 +7,8 @@ struct AccountsView: View {
     @Environment(AccountManager.self) private var accounts
     @Environment(TransferEngine.self) private var transfers
     @Query(sort: \LinkedAccount.linkedAt) private var linkedAccounts: [LinkedAccount]
-    @Query private var movedVideos: [MovedVideo]
+    @Query private var entries: [MovedVideo]
+    private var movedVideos: [MovedVideo] { LibraryEntryMerger.unique(entries) }
 
     @State private var busyProvider: ProviderKind?
     @State private var errorMessage: String?

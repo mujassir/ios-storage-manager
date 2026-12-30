@@ -59,7 +59,7 @@ Files are deleted for good, and the confirmation says so.
 
 ## Before release
 
-- `MovedVideo.isPhoto` is a new CloudKit field: run the app once in development, then **Deploy Schema Changes** to
+- `MovedVideo.isPhoto` and `MovedVideo.entryID` are new CloudKit fields: run the app once in development, then **Deploy Schema Changes** to
   production (see [SETUP.md](../SETUP.md)). An older version of the app shows a moved photo as a video that won't play.
 - Try on a real iPhone: HDR and RAW shrinking, Live Photo stills, a burst, a photo move and restore, and the low
   storage warning.

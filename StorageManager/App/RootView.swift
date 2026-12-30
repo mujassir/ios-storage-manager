@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import StoreKit
+import CoreData
 
 enum AppTab: Hashable {
     case storage, videos, library, clouds, settings
@@ -177,6 +178,7 @@ struct RootView: View {
             }
         }
         .modifier(PhotoFollower())
+        .modifier(LibraryMergeFollower())
         .onChange(of: transfers.isRunning) { refreshExtensions() }
         .onChange(of: accounts.connectionRevision) { refreshExtensions() }
         // Coming back to the app: quietly rescan Photos and cloud space. The old list stays on screen until it finishes.
@@ -230,6 +232,43 @@ struct RootView: View {
     }
 }
 
+
+/// Merges duplicate library entries at launch, after iCloud brings in changes and when the app comes back.
+/// Waits while a move or restore is running, because those hold on to entries.
+private struct LibraryMergeFollower: ViewModifier {
+    @Environment(LibraryEntryMerger.self) private var merger
+    @Environment(TransferEngine.self) private var transfers
+    @Environment(RestoreService.self) private var restores
+    @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var pending: Task<Void, Never>?
+
+    private var isBusy: Bool { transfers.isRunning || restores.isBusy }
+
+    func body(content: Content) -> some View {
+        content
+            .task { merge() }
+            .onReceive(NotificationCenter.default.publisher(for: NSPersistentCloudKitContainer.eventChangedNotification)
+                .filter(LibraryEntryMerger.isFinishedImport)
+                .receive(on: DispatchQueue.main)) { _ in mergeSoon() }
+            .onChange(of: isBusy) { _, busy in if !busy { mergeSoon() } }
+            .onChange(of: scenePhase) { _, phase in if phase == .active { mergeSoon() } }
+    }
+
+    /// iCloud delivers in batches: once they pause, merge what arrived.
+    private func mergeSoon() {
+        pending?.cancel()
+        pending = Task {
+            try? await Task.sleep(for: .seconds(2))
+            if !Task.isCancelled { merge() }
+        }
+    }
+
+    private func merge() {
+        guard !isBusy else { return }
+        merger.run(context: context)
+    }
+}
 
 /// Keeps the photo scan, its totals and the storage history in step with the library. On its own, so photo
 /// progress doesn't redraw the tabs.

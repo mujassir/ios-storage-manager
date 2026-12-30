@@ -25,7 +25,7 @@ final class RestoreService {
     var isBusy: Bool { states.values.contains { $0 == .downloading || $0 == .saving } }
 
     func restore(_ videos: [MovedVideo], deleteCloudCopy: Bool, context: ModelContext) async {
-        var removedByAccount: [AccountKey: Set<UUID>] = [:]
+        var removedByAccount: [AccountKey: (ids: Set<UUID>, files: Set<String>)] = [:]
         for video in videos {
             let id = video.catalogID
             states[id] = .downloading
@@ -61,8 +61,13 @@ final class RestoreService {
 
                 if deleteCloudCopy {
                     try await provider.delete(video.remoteFile)
-                    removedByAccount[video.accountKey, default: []].insert(id)
-                    context.delete(video)
+                    // The file is gone, so every entry for it goes.
+                    let fileKey = video.cloudFileKey
+                    if let fileKey { removedByAccount[video.accountKey, default: ([], [])].files.insert(fileKey.remoteFileID) }
+                    for entry in fileKey.map({ LibraryEntryMerger.entries(for: $0, in: context) }) ?? [video] {
+                        removedByAccount[entry.accountKey, default: ([], [])].ids.insert(entry.catalogID)
+                        context.delete(entry)
+                    }
                 } else {
                     video.deletedFromDevice = false
                     video.originalAssetIdentifier = newIdentifier ?? video.originalAssetIdentifier
@@ -74,7 +79,7 @@ final class RestoreService {
             }
         }
         for (key, removed) in removedByAccount {
-            try? await accounts.syncManifest(for: key, removing: removed, context: context)
+            try? await accounts.syncManifest(for: key, removing: removed.ids, files: removed.files, context: context)
         }
     }
 
