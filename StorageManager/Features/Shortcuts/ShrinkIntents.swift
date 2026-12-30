@@ -1,7 +1,7 @@
 import AppIntents
 import Foundation
 
-extension ShrinkPreset: AppEnum {
+nonisolated extension ShrinkPreset: AppEnum {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Shrink Quality"
     static let caseDisplayRepresentations: [ShrinkPreset: DisplayRepresentation] = [
         .highQuality: DisplayRepresentation(title: "High Quality", subtitle: "Same resolution"),
