@@ -9079,6 +9079,16 @@
         }
       }
     },
+    "Keep This Photo": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاحتفاظ بهذه الصورة"
+          }
+        }
+      }
+    },
     "Keep a smaller copy on iPhone": {
       "localizations": {
         "ar": {
@@ -9715,6 +9725,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "جارٍ صنع نسخة أصغر %@"
+          }
+        }
+      }
+    },
+    "Mark for Deletion": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحديد للحذف"
           }
         }
       }

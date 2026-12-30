@@ -15,6 +15,11 @@ struct MediaGrid: View {
                     if selection.contains(item.id) { selection.remove(item.id) } else { selection.insert(item.id) }
                 }
                 .contextMenu {
+                    // A menu without items wouldn't open, and the preview is the point.
+                    Button(selection.contains(item.id) ? "Deselect" : "Select",
+                           systemImage: selection.contains(item.id) ? "circle" : "checkmark.circle") {
+                        if selection.contains(item.id) { selection.remove(item.id) } else { selection.insert(item.id) }
+                    }
                     if item.isVideo, let onPlay {
                         Button("Play", systemImage: "play") { onPlay(item) }
                     }

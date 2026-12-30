@@ -133,7 +133,13 @@ struct SimilarPhotosView: View {
                 }
         }
         .buttonStyle(.plain)
-        .contextMenu {} preview: { MediaPreview(identifier: photo.id) }
+        .contextMenu {
+            Button(isKept ? "Mark for Deletion" : "Keep This Photo", systemImage: isKept ? "trash" : "checkmark.circle") {
+                toggle(photo, in: group)
+            }
+        } preview: {
+            MediaPreview(identifier: photo.id)
+        }
         .accessibilityValue(isKept ? "Kept" : "Deleted")
     }
 

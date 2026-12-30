@@ -13,10 +13,13 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     }
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
-                                            didReceive response: UNNotificationResponse) async {
-        guard let link = response.notification.request.content.userInfo[Self.linkKey] as? String,
-              let url = URL(string: link) else { return }
-        await MainActor.run { UIApplication.shared.open(url) }
+                                            didReceive response: UNNotificationResponse,
+                                            withCompletionHandler completionHandler: @escaping () -> Void) {
+        // Not the async version: iOS expects the completion on the main thread, where it calls this.
+        if let link = response.notification.request.content.userInfo[Self.linkKey] as? String, let url = URL(string: link) {
+            MainActor.assumeIsolated { UIApplication.shared.open(url) }
+        }
+        completionHandler()
     }
 
     func application(_ application: UIApplication,

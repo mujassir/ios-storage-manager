@@ -778,6 +778,8 @@ STRINGS = {
     "Choose a Folder": "اختيار مجلد",
     "Choose Another Folder": "اختيار مجلد آخر",
     "Duplicate Files": "الملفات المكررة",
+    "Mark for Deletion": "تحديد للحذف",
+    "Keep This Photo": "الاحتفاظ بهذه الصورة",
     "Folder": "المجلد",
     "Files": "الملفات",
     "Offload can only look in folders you choose. Pick Downloads, or any folder in On My iPhone or iCloud Drive. Files that are only in iCloud aren't downloaded or listed.":
