@@ -32,6 +32,7 @@ final class AppEnvironment {
     let autoShrink: AutoShrinkService
     let appLock: AppLock
     let duplicates: DuplicateFinder
+    let libraryMerger = LibraryEntryMerger()
 
     init() {
         container = Self.makeModelContainer()

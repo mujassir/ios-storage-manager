@@ -1,10 +1,10 @@
 # What's New: Offload 1.4.5
 
-Build: **1.4.5 (1)** from `develop`.
+Build: **1.4.5 (22)**. Build 1 was never submitted: it could show an item twice once iCloud sync works.
 
 Adds photo clean-up, Storage Details, a plan to free up space and folder clean-up (mujassir/ios-storage-manager#33). The app's What's New sheet shows them as edition 8.
 
-Before submitting: deploy the CloudKit schema to production (`MovedVideo.isPhoto` is new) and do the real-iPhone checks in docs/features/photos-and-storage.md. The review notes need the photo features too.
+Before submitting: deploy the CloudKit schema to production (`MovedVideo.isPhoto` and `MovedVideo.entryID` are new) and do the real-iPhone checks in docs/features/photos-and-storage.md. The review notes need the photo features too.
 
 ## English (paste into App Store Connect)
 

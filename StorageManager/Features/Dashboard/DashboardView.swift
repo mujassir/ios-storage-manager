@@ -616,7 +616,8 @@ struct DashboardView: View {
     private var cloudCard: some View {
         let connected = linkedAccounts.filter { accounts.isConnected($0) }
         let free = connected.compactMap { accounts.quota(for: $0)?.freeBytes }.reduce(0, +)
-        let movedBytes = movedVideos.reduce(0) { $0 + $1.sizeBytes }
+        let items = LibraryEntryMerger.unique(movedVideos)
+        let movedBytes = items.reduce(0) { $0 + $1.sizeBytes }
         return Card {
             Button { selectedTab = .clouds } label: {
                 HStack {
@@ -644,7 +645,7 @@ struct DashboardView: View {
                     }
                     Spacer()
                     VStack(alignment: .trailing) {
-                        Text("\(movedVideos.count)").font(.title2.bold())
+                        Text("\(items.count)").font(.title2.bold())
                         Text("videos · \(ByteFormatting.string(movedBytes))").font(.subheadline).foregroundStyle(.secondary)
                     }
                 }

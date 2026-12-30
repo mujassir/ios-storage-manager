@@ -7,7 +7,7 @@ struct CatalogManifestTests {
         CatalogManifest.Entry(
             catalogID: id, originalFilename: "IMG_1.MOV", title: title, placeName: "Santa Monica", keywords: "beach ocean",
             sizeBytes: 1_000, durationSeconds: 12, pixelWidth: 1920, pixelHeight: 1080, createdAt: createdAt,
-            latitude: 34.0, longitude: -118.5, remoteFileID: "abc", remotePath: "Videos/2024/x.mov", checksum: "c", movedAt: .now
+            latitude: 34.0, longitude: -118.5, remoteFileID: "file-\(id)", remotePath: "Videos/2024/x.mov", checksum: "c", movedAt: .now
         )
     }
 

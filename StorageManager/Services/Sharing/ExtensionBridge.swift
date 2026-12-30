@@ -35,6 +35,8 @@ final class ExtensionBridge {
         let onDevice = Dictionary(scanner.videos.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let pending = moved.filter { $0.isPendingCleanup && onDevice[$0.originalAssetIdentifier] != nil }
 
+        let items = LibraryEntryMerger.unique(moved)
+
         generation += 1
         let snapshot = LibrarySnapshot(
             generation: generation,
@@ -45,7 +47,7 @@ final class ExtensionBridge {
                              totalBytes: quota?.totalBytes ?? 0, usedBytes: quota?.usedBytes ?? 0,
                              isConnected: accounts.isConnected(account))
             },
-            videos: moved.map { video in
+            videos: items.map { video in
                 .init(catalogID: video.catalogID, title: video.title, originalFilename: video.originalFilename,
                       sizeBytes: video.sizeBytes, durationSeconds: video.durationSeconds, createdAt: video.createdAt,
                       movedAt: video.movedAt, provider: video.provider, providerUserID: video.providerUserID,
@@ -62,7 +64,7 @@ final class ExtensionBridge {
             )
         )
         try? snapshot.save()
-        writeThumbnails(for: moved)
+        writeThumbnails(for: items)
 
         WidgetCenter.shared.reloadAllTimelines()
         Task {

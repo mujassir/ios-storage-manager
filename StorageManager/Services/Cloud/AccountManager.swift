@@ -138,9 +138,13 @@ final class AccountManager {
     @discardableResult
     func importManifest(for account: LinkedAccount, context: ModelContext) async throws -> Int {
         guard let manifest = try await requireProvider(for: account.accountKey).readManifest() else { return 0 }
-        let existing = Set(try Self.videos(for: account.accountKey, in: context).map(\.catalogID))
+        let known = try Self.videos(for: account.accountKey, in: context)
+        let existing = Set(known.map(\.catalogID))
+        var files = Set(known.map(\.remoteFileID))
         var added = 0
         for entry in manifest.entries where !existing.contains(entry.catalogID) {
+            // The same file can be listed under another catalog ID.
+            guard entry.remoteFileID.isEmpty || files.insert(entry.remoteFileID).inserted else { continue }
             context.insert(MovedVideo(manifestEntry: entry, account: account.accountKey))
             added += 1
         }
@@ -149,11 +153,12 @@ final class AccountManager {
     }
 
     /// Merges this device's catalog entries for an account into its cloud manifest.
-    func syncManifest(for key: AccountKey, removing removedIDs: Set<UUID> = [], context: ModelContext) async throws {
+    func syncManifest(for key: AccountKey, removing removedIDs: Set<UUID> = [], files: Set<String> = [],
+                      context: ModelContext) async throws {
         let provider = try requireProvider(for: key)
         let remote = try await provider.readManifest() ?? CatalogManifest(updatedAt: .now, entries: [])
         let local = try Self.videos(for: key, in: context).map(\.manifestEntry)
-        try await provider.writeManifest(remote.removing(catalogIDs: removedIDs).merging(local))
+        try await provider.writeManifest(remote.removing(catalogIDs: removedIDs, files: files).merging(local))
     }
 
     // MARK: Housekeeping

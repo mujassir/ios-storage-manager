@@ -11,7 +11,8 @@ struct WelcomeBackView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
     @Environment(AccountManager.self) private var manager
-    @Query private var movedVideos: [MovedVideo]
+    @Query private var entries: [MovedVideo]
+    private var movedVideos: [MovedVideo] { LibraryEntryMerger.unique(entries) }
 
     @State private var busyAccount: PersistentIdentifier?
     @State private var errorMessage: String?

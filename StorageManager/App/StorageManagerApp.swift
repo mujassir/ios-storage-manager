@@ -34,6 +34,7 @@ struct StorageManagerApp: App {
                 .environment(environment.autoShrink)
                 .environment(environment.appLock)
                 .environment(environment.duplicates)
+                .environment(environment.libraryMerger)
                 .environment(environment.recentlyDeleted)
                 .environment(environment.photoScanner)
                 .environment(environment.photoAnalyzer)

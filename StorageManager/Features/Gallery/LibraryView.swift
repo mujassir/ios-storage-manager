@@ -11,7 +11,10 @@ struct LibraryView: View {
     @Environment(RestoreService.self) private var restores
     @Environment(TransferEngine.self) private var transfers
     @Environment(PhotoLibraryService.self) private var photos
-    @Query(sort: \MovedVideo.createdAt, order: .reverse) private var videos: [MovedVideo]
+    @Query(sort: \MovedVideo.createdAt, order: .reverse) private var entries: [MovedVideo]
+
+    /// Each item once, also while duplicates from another device wait to be merged.
+    private var videos: [MovedVideo] { LibraryEntryMerger.unique(entries, prefers: isInPhotos) }
 
     @State private var searchText = ""
     @State private var criteria = SearchCriteria()

@@ -7,6 +7,10 @@ import CoreLocation
 @Model
 final class MovedVideo {
     var catalogID: UUID = UUID()
+    /// This entry's own ID, set once and never changed. Unlike `catalogID`, two entries for the same item never
+    /// share it, so every device merges duplicates into the same one (`LibraryEntryMerger`). Empty in entries
+    /// from versions before it existed; a default of `UUID()` here would give all of those the same ID.
+    var entryID: String = ""
     var originalFilename: String = ""
     /// Short human title, generated on-device (Apple Intelligence) or from place/date as a fallback.
     var title: String = ""
@@ -71,6 +75,7 @@ final class MovedVideo {
         checksum: String,
         thumbnailJPEG: Data?
     ) {
+        self.entryID = UUID().uuidString
         self.originalFilename = originalFilename
         self.title = title
         self.placeName = placeName

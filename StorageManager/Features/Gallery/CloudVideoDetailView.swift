@@ -13,6 +13,7 @@ struct CloudVideoDetailView: View {
     @Environment(AccountManager.self) private var accounts
     @Environment(PhotoLibraryService.self) private var photos
     @Environment(RestoreService.self) private var restores
+    @Environment(LibraryEntryMerger.self) private var merger
     @Query private var linkedAccounts: [LinkedAccount]
 
     /// The smaller copy made when this video was moved is still in Photos.
@@ -32,6 +33,7 @@ struct CloudVideoDetailView: View {
     @State private var isInPhotos = false
     @State private var isDeleting = false
     @State private var deleteError: String?
+    @State private var holdToken = UUID()
 
     private var account: LinkedAccount? {
         linkedAccounts.first { $0.accountKey == video.accountKey }
@@ -122,7 +124,12 @@ struct CloudVideoDetailView: View {
             let copyID = video.shrunkCopyIdentifier
             hasShrunkCopy = !copyID.isEmpty && photos.asset(for: copyID) != nil
         }
-        .onDisappear { player?.pause() }
+        // The entry on screen isn't merged away under it.
+        .onAppear { merger.hold(video.cloudFileKey, token: holdToken) }
+        .onDisappear {
+            player?.pause()
+            merger.release(token: holdToken)
+        }
         .alert(video.isPhoto ? "Delete This Photo?" : "Delete This Video?", isPresented: $showDeleteConfirmation) {
             Button("Delete", role: .destructive) { Task { await deleteVideo() } }
             Button("Cancel", role: .cancel) {}
@@ -192,13 +199,16 @@ struct CloudVideoDetailView: View {
         // Leave the screen before removing the catalog entry it shows, then update the cloud's index.json.
         let target = video
         let key = video.accountKey
-        let id = video.catalogID
+        let fileKey = video.cloudFileKey
         dismiss()
         Task {
             try? await Task.sleep(for: .milliseconds(400))
-            context.delete(target)
+            // The file is gone, so every entry for it goes.
+            let entries = fileKey.map { LibraryEntryMerger.entries(for: $0, in: context) } ?? [target]
+            let ids = Set(entries.map(\.catalogID))
+            for entry in entries { context.delete(entry) }
             try? context.save()
-            try? await accounts.syncManifest(for: key, removing: [id], context: context)
+            try? await accounts.syncManifest(for: key, removing: ids, files: Set(fileKey.map { [$0.remoteFileID] } ?? []), context: context)
         }
     }
 
