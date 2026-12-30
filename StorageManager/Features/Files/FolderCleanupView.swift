@@ -91,7 +91,7 @@ struct FolderCleanupView: View {
                     }
                 }
             } header: {
-                Text("Duplicates")
+                Text("Duplicate Files")
             } footer: {
                 Text("Files with exactly the same content. The oldest is kept.")
             }

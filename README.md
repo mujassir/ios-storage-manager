@@ -9,6 +9,9 @@ and keep them in a Photos-style library where you can stream or restore them any
 - **Safe**: a video is deleted from the phone only after the cloud copy's size and checksum are verified.
 - **On-device AI**: Apple Intelligence writes titles and understands searches like "beach videos from last summer".
 - **New phone? No problem**: the library syncs through the user's private iCloud; reconnect each cloud once.
+- **Photos too**: clean up screenshots, similar and blurry shots, turn Live Photos into stills, shrink large photos.
+- **See where space goes**: storage by kind, month, album and place, how fast it fills up, and a plan to free it
+  ([details](docs/features/photos-and-storage.md)).
 - **Everywhere**: browse moved videos in the Files app, check space in widgets, share links, iPhone, iPad and Mac.
 - **Auto-move**: rules that move matching videos overnight while charging. Everything is free.
 

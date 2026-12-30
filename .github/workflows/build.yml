@@ -41,7 +41,6 @@ jobs:
           grep -E 'warning:.*(concurrency|isolat|Sendable)' build.log | sort -u | sed "s|$PWD/||g" | head -20 || true
       - name: Every string is translated
         run: |
-          cp -R StorageManager/Resources/Localizable.xcstrings Widgets/Localizable.xcstrings "$RUNNER_TEMP"/ 2>/dev/null || true
           python3 scripts/localization/build_catalogs.py dd
           git diff --stat -- '*.xcstrings'
       - name: Test

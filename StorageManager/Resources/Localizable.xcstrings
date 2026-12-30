@@ -679,6 +679,618 @@
         }
       }
     },
+    "%lld files couldn't be deleted.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر حذف %#@n@."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ملفات"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ملفًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "ملف واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ملف"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "ملفين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ملف"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@n@ couldn't be deleted."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg file"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg files"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld items": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عناصر"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصرًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "عنصر واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصر"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "عنصران"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصر"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg item"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg items"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld items moved": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم نقل %#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عناصر"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصرًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "عنصر واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصر"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "عنصرين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصر"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@n@ moved"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg item"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg items"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld items that haven't finished will stay on your iPhone.": {
+      "localizations": {
+        "ar": {
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عناصر"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصرًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "عنصر واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصر"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "عنصران"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصر"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ما لم يكتمل سيبقى على الـ iPad: %#@n@."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ما لم يكتمل سيبقى على الـ iPhone: %#@n@."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg item that hasn't finished"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg items that haven't finished"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%#@n@ will stay on your iPad."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%#@n@ will stay on your iPhone."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld items waiting for Wi-Fi": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بانتظار Wi-Fi: %#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عناصر"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصرًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "عنصر واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصر"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "عنصران"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصر"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@n@ waiting for Wi-Fi"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg item"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg items"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld items waiting for a connection": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بانتظار الاتصال: %#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عناصر"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصرًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "عنصر واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصر"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "عنصران"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصر"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@n@ waiting for a connection"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg item"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg items"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld items · %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@n@ · %2$@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عناصر"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصرًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "عنصر واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصر"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "عنصران"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصر"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@n@ · %2$@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg item"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg items"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld of %lld · %@ of %@": {
       "localizations": {
         "ar": {
@@ -995,6 +1607,258 @@
         }
       }
     },
+    "%lld photos couldn't be done and are unchanged.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صور تعذّرت معالجتها ولم تتغير: %#@n@."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صور"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورة واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورتان"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't be done and unchanged: %#@n@."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg photo"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg photos"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld photos wouldn't get much smaller and were left as they are.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صور تُركت كما هي لأنها لن تصغر كثيرًا: %#@n@."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صور"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورة واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورتان"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left as they are because they wouldn't get much smaller: %#@n@."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg photo"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg photos"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld photos · %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@n@ · %2$@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صور"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورة واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورتان"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@n@ · %2$@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg photo"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg photos"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld seconds": {
       "localizations": {
         "ar": {
@@ -1070,6 +1934,90 @@
                     "stringUnit": {
                       "state": "translated",
                       "value": "%arg seconds"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld similar photos": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صور متشابهة: %#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صور"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورة واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورتان"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg similar photo"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg similar photos"
                     }
                   }
                 }
@@ -3530,12 +4478,42 @@
         }
       }
     },
+    "A plan to free up space": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خطة لتحرير المساحة"
+          }
+        }
+      }
+    },
     "A video is only deleted after the cloud copy is verified.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "لا يُحذف أي فيديو إلا بعد التحقق من نسخته في السحابة."
+          }
+        }
+      }
+    },
+    "About %@ you deleted with Offload still takes space. iOS frees it after 30 days, or when you empty Photos › Recently Deleted.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما حذفته من خلال Offload (حوالي %@) ما زال يأخذ مساحة. يحرّره iOS بعد 30 يومًا، أو عندما تُفرغ الصور ‹ المحذوفة مؤخرًا."
+          }
+        }
+      }
+    },
+    "Above 1080p": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعلى من 1080p"
           }
         }
       }
@@ -3708,6 +4686,26 @@
         }
       }
     },
+    "Age": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العمر"
+          }
+        }
+      }
+    },
+    "Albums": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الألبومات"
+          }
+        }
+      }
+    },
     "All": {
       "localizations": {
         "ar": {
@@ -3734,6 +4732,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "السماح بالوصول إلى الصور"
+          }
+        }
+      }
+    },
+    "Allow notifications for Offload in iPhone Settings to get this warning.": {
+      "localizations": {
+        "ar": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "اسمح بإشعارات Offload في إعدادات iPad لتلقي هذا التنبيه."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "اسمح بإشعارات Offload في إعدادات iPhone لتلقي هذا التنبيه."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "اسمح بإشعارات Offload في إعدادات iPhone لتلقي هذا التنبيه."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Allow notifications for Offload in iPad Settings to get this warning."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Allow notifications for Offload in iPhone Settings to get this warning."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Allow notifications for Offload in iPhone Settings to get this warning."
+                }
+              }
+            }
           }
         }
       }
@@ -3818,6 +4868,16 @@
         }
       }
     },
+    "Any Age": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أي عمر"
+          }
+        }
+      }
+    },
     "Any age": {
       "localizations": {
         "ar": {
@@ -3834,6 +4894,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "أي حجم"
+          }
+        }
+      }
+    },
+    "Anyone with this link can see and download the photo.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكن لأي شخص لديه هذا الرابط مشاهدة الصورة وتنزيلها."
           }
         }
       }
@@ -3860,6 +4930,16 @@
     },
     "Apple Intelligence": {
       "shouldTranslate": false
+    },
+    "Apps, System and Other": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التطبيقات والنظام وغيرها"
+          }
+        }
+      }
     },
     "Archive from iCloud": {
       "localizations": {
@@ -4075,6 +5155,16 @@
         }
       }
     },
+    "Blurry Photos": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصور غير الواضحة"
+          }
+        }
+      }
+    },
     "Bottom": {
       "localizations": {
         "ar": {
@@ -4101,6 +5191,100 @@
           "stringUnit": {
             "state": "translated",
             "value": "جارٍ التحميل"
+          }
+        }
+      }
+    },
+    "Burst of %lld photos": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لقطات متتابعة: %#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صور"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورة واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورتان"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burst of %#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg photo"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg photos"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Camera Settings": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعدادات الكاميرا"
           }
         }
       }
@@ -4145,6 +5329,16 @@
         }
       }
     },
+    "Cancel This Photo": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إلغاء هذه الصورة"
+          }
+        }
+      }
+    },
     "Cancel This Video": {
       "localizations": {
         "ar": {
@@ -4185,6 +5379,16 @@
         }
       }
     },
+    "Check My Photos": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فحص صوري"
+          }
+        }
+      }
+    },
     "Check for Updates": {
       "localizations": {
         "ar": {
@@ -4201,6 +5405,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "تحقق من اتصالك بالإنترنت وحاول مرة أخرى."
+          }
+        }
+      }
+    },
+    "Checking photo %lld of %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ فحص الصورة %1$lld من %2$lld"
+          }
+        }
+      }
+    },
+    "Checking photos": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ فحص الصور"
           }
         }
       }
@@ -4225,6 +5449,26 @@
         }
       }
     },
+    "Choose Another Folder": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختيار مجلد آخر"
+          }
+        }
+      }
+    },
+    "Choose a Folder": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختيار مجلد"
+          }
+        }
+      }
+    },
     "Cinematic videos aren't shrunk: the copy would lose the focus changes.": {
       "localizations": {
         "ar": {
@@ -4241,6 +5485,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "سينمائي، تم تخطيه"
+          }
+        }
+      }
+    },
+    "Clean Up Files": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنظيف الملفات"
+          }
+        }
+      }
+    },
+    "Clean Up Photos": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنظيف الصور"
+          }
+        }
+      }
+    },
+    "Clean up photos too": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نظّف الصور أيضًا"
+          }
+        }
+      }
+    },
+    "Clear Other Apps": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنظيف التطبيقات الأخرى"
           }
         }
       }
@@ -4285,6 +5569,16 @@
         }
       }
     },
+    "Comparing files…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ مقارنة الملفات…"
+          }
+        }
+      }
+    },
     "Comparing videos…": {
       "localizations": {
         "ar": {
@@ -4301,6 +5595,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "أكّد حذف الأصليات. النسخ الأصغر موجودة في الصور."
+          }
+        }
+      }
+    },
+    "Confirm deleting the uploaded items from your iPhone.": {
+      "localizations": {
+        "ar": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "أكّد حذف العناصر المرفوعة من الـ iPad."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "أكّد حذف العناصر المرفوعة من الـ iPhone."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "أكّد حذف العناصر المرفوعة من الـ iPhone."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Confirm deleting the uploaded items from your iPad."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Confirm deleting the uploaded items from your iPhone."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Confirm deleting the uploaded items from your iPhone."
+                }
+              }
+            }
           }
         }
       }
@@ -4569,6 +5915,26 @@
         }
       }
     },
+    "Couldn't make a smaller copy.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر إنشاء نسخة أصغر."
+          }
+        }
+      }
+    },
+    "Couldn't read the original photo.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت قراءة الصورة الأصلية."
+          }
+        }
+      }
+    },
     "Couldn't read the original video file.": {
       "localizations": {
         "ar": {
@@ -4625,6 +5991,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "داكن"
+          }
+        }
+      }
+    },
+    "Date": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التاريخ"
           }
         }
       }
@@ -4714,6 +6090,342 @@
                     "stringUnit": {
                       "state": "translated",
                       "value": "Delete %arg Copies"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Delete %lld Files": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف %#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ملفات"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ملفًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "ملف واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ملف"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "ملفين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ملف"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete %#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg File"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Files"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Delete %lld Files (Free %@)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف %#@n@ (تحرير %2$@)"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ملفات"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ملفًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "ملف واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ملف"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "ملفين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ملف"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete %#@n@ (Free %2$@)"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg File"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Files"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Delete %lld Items": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف %#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عناصر"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصرًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "عنصر واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصر"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "عنصرين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصر"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete %#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Item"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Items"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Delete %lld Items (Free %@)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف %#@n@ (تحرير %2$@)"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عناصر"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصرًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "عنصر واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصر"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "عنصرين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصر"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete %#@n@ (Free %2$@)"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Item"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Items"
                     }
                   }
                 }
@@ -4955,6 +6667,174 @@
         }
       }
     },
+    "Delete %lld Photos": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف %#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صور"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورة واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورتين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete %#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Photo"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Photos"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Delete %lld Photos (Free %@)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف %#@n@ (تحرير %2$@)"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صور"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورة واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورتين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete %#@n@ (Free %2$@)"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Photo"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Photos"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Delete %lld Videos": {
       "localizations": {
         "ar": {
@@ -5123,6 +7003,258 @@
         }
       }
     },
+    "Delete %lld files for good?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف %#@n@ نهائيًا؟"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ملفات"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ملفًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "ملف واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ملف"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "ملفين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ملف"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete %#@n@ for good?"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg file"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg files"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Delete %lld items?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف %#@n@؟"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عناصر"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصرًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "عنصر واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصر"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "عنصرين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصر"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete %#@n@?"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg item"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg items"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Delete %lld photos?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف %#@n@؟"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صور"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورة واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورتين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete %#@n@?"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg photo"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg photos"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Delete %lld videos?": {
       "localizations": {
         "ar": {
@@ -5207,6 +7339,26 @@
         }
       }
     },
+    "Delete Photo": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف الصورة"
+          }
+        }
+      }
+    },
+    "Delete This Photo?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف هذه الصورة؟"
+          }
+        }
+      }
+    },
     "Delete This Video?": {
       "localizations": {
         "ar": {
@@ -5223,6 +7375,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "حذف الفيديو"
+          }
+        }
+      }
+    },
+    "Delete duplicate videos": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف الفيديوهات المكررة"
           }
         }
       }
@@ -5279,12 +7441,42 @@
         }
       }
     },
+    "Delete old screenshots": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف لقطات الشاشة القديمة"
+          }
+        }
+      }
+    },
     "Delete originals after saving": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "حذف الأصليات بعد الحفظ"
+          }
+        }
+      }
+    },
+    "Delete originals that are safe in your cloud": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف الأصول المحفوظة في سحابتك"
+          }
+        }
+      }
+    },
+    "Delete originals with smaller copies": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف الأصول التي لها نسخ أصغر"
           }
         }
       }
@@ -5305,6 +7497,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "احذف النسخة بدلًا من ذلك"
+          }
+        }
+      }
+    },
+    "Delete the areas you no longer need.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احذف المناطق التي لم تعد تحتاج إليها."
           }
         }
       }
@@ -5345,6 +7547,90 @@
           "stringUnit": {
             "state": "translated",
             "value": "تم حذف %@ من فيديوهات محفوظة بأمان في سحابتك."
+          }
+        }
+      }
+    },
+    "Deleted %lld files, %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم حذف %#@n@، %2$@."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ملفات"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ملفًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "ملف واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ملف"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "ملفان"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ملف"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleted %#@n@, %2$@."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg file"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg files"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -5581,6 +7867,90 @@
         }
       }
     },
+    "Deleted %lld photos, %@. Empty Photos › Recently Deleted to free it now.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم حذف %#@n@، %2$@. أفرغ الصور ‹ المحذوفة مؤخرًا لتحريرها الآن."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صور"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورة واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورتين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleted %#@n@, %2$@. Empty Photos › Recently Deleted to free it now."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg photo"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg photos"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Deleted %lld videos, %@. Empty Photos › Recently Deleted to free it now.": {
       "localizations": {
         "ar": {
@@ -5675,6 +8045,16 @@
         }
       }
     },
+    "Deletes the photo from %@ and removes it from the Library.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحذف الصورة من %@ ويزيلها من المكتبة."
+          }
+        }
+      }
+    },
     "Deletes the video from %@ and removes it from the Library.": {
       "localizations": {
         "ar": {
@@ -5685,12 +8065,32 @@
         }
       }
     },
+    "Deleting media there also removes it from the chat.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف الوسائط من هناك يزيلها من المحادثة أيضًا."
+          }
+        }
+      }
+    },
     "Deselect": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "إلغاء التحديد"
+          }
+        }
+      }
+    },
+    "Deselect All": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إلغاء تحديد الكل"
           }
         }
       }
@@ -5755,6 +8155,90 @@
         }
       }
     },
+    "Down %@ in the last %lld days.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انخفض الاستخدام %1$@ خلال آخر %#@n@."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أيام"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يومًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "يوم واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يوم"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "يومين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يوم"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Down %1$@ in the last %#@n@."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg day"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Download failed": {
       "localizations": {
         "ar": {
@@ -5815,6 +8299,16 @@
         }
       }
     },
+    "Duplicate Files": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الملفات المكررة"
+          }
+        }
+      }
+    },
     "Duplicates": {
       "localizations": {
         "ar": {
@@ -5869,6 +8363,16 @@
         }
       }
     },
+    "Each photo is checked against the cloud copy before it's deleted. iOS will ask you to confirm once, and keeps deleted photos in Recently Deleted for 30 days.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تتم مقارنة كل صورة بنسختها السحابية قبل حذفها. سيطلب منك iOS التأكيد مرة واحدة، ويحتفظ بالصور المحذوفة في المحذوفة مؤخرًا لمدة 30 يومًا."
+          }
+        }
+      }
+    },
     "Each smaller copy is checked before its original is deleted. iOS will ask you to confirm once, and keeps the originals in Recently Deleted for 30 days.": {
       "localizations": {
         "ar": {
@@ -5885,6 +8389,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "تتم مطابقة كل فيديو مع نسخته في السحابة قبل حذفه. سيطلب منك نظام iOS التأكيد مرة واحدة، ويحتفظ بالفيديوهات المحذوفة في «المحذوفة مؤخرًا» ٣٠ يومًا."
+          }
+        }
+      }
+    },
+    "Empty Recently Deleted": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إفراغ المحذوفة مؤخرًا"
           }
         }
       }
@@ -5919,6 +8433,16 @@
         }
       }
     },
+    "Everything here frees about %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل ما هنا يحرّر حوالي %@."
+          }
+        }
+      }
+    },
     "Exact copies": {
       "localizations": {
         "ar": {
@@ -5945,6 +8469,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "مفضّل"
+          }
+        }
+      }
+    },
+    "Files": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الملفات"
+          }
+        }
+      }
+    },
+    "Files with exactly the same content. The oldest is kept.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملفات محتواها متطابق تمامًا. يتم الاحتفاظ بالأقدم."
+          }
+        }
+      }
+    },
+    "Filter": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصفية"
           }
         }
       }
@@ -5979,6 +8533,16 @@
         }
       }
     },
+    "Find old screenshots, similar shots, blurry photos and saved images. Turn Live Photos into stills, shrink large photos, or move photos to your cloud.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اعثر على لقطات الشاشة القديمة واللقطات المتشابهة والصور غير الواضحة والصور المحفوظة. حوّل الصور الحية إلى صور ثابتة، أو صغّر الصور الكبيرة، أو انقل الصور إلى سحابتك."
+          }
+        }
+      }
+    },
     "Finding duplicates": {
       "localizations": {
         "ar": {
@@ -5989,12 +8553,42 @@
         }
       }
     },
+    "Finds similar shots, blurry photos, receipts and documents. Everything is checked on this device, and only new photos are checked again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يجد اللقطات المتشابهة والصور غير الواضحة والإيصالات والمستندات. يتم كل الفحص على هذا الجهاز، ولا تُفحص لاحقًا إلا الصور الجديدة."
+          }
+        }
+      }
+    },
+    "Folder": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المجلد"
+          }
+        }
+      }
+    },
     "Free %@": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "تحرير %@"
+          }
+        }
+      }
+    },
+    "Free Up Space": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحرير المساحة"
           }
         }
       }
@@ -6049,6 +8643,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "يحرر مساحة"
+          }
+        }
+      }
+    },
+    "From videos in your library dated in the last 90 days. The 1080p size uses Apple's figure of about 60 MB a minute.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من فيديوهات مكتبتك في آخر 90 يومًا. حجم 1080p محسوب وفق رقم Apple، أي حوالي 60 ميجابايت للدقيقة."
           }
         }
       }
@@ -6117,6 +8721,16 @@
         }
       }
     },
+    "Group by": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التجميع حسب"
+          }
+        }
+      }
+    },
     "HEVC at the same resolution. Looks the same on a phone or TV.": {
       "localizations": {
         "ar": {
@@ -6167,12 +8781,82 @@
         }
       }
     },
+    "I Emptied It": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أفرغته"
+          }
+        }
+      }
+    },
+    "I need": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أحتاج إلى"
+          }
+        }
+      }
+    },
     "If iOS stops a shrink, or Offload closes before it ends, the Storage tab lists the videos that weren't shrunk and why, and resumes them with one tap. No original is left behind without a reason.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "إذا أوقف نظام iOS التصغير أو أُغلق Offload قبل انتهائه، يعرض تبويب «التخزين» الفيديوهات التي لم تُصغّر وسبب ذلك، ويكمل تصغيرها بضغطة. لا يبقى أصلي دون سبب واضح."
+          }
+        }
+      }
+    },
+    "If you need more": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إذا احتجت إلى المزيد"
+          }
+        }
+      }
+    },
+    "In Apple Maps or Google Maps, tap your picture, then Offline Maps.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في خرائط Apple أو خرائط Google، اضغط على صورتك، ثم الخرائط دون اتصال."
+          }
+        }
+      }
+    },
+    "In Settings › Camera › Formats, choose High Efficiency.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في الإعدادات ‹ الكاميرا ‹ التنسيقات، اختر الكفاءة العالية."
+          }
+        }
+      }
+    },
+    "In Telegram, open Settings › Data and Storage › Storage Usage.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في تيليجرام، افتح الإعدادات ‹ البيانات والتخزين ‹ استخدام التخزين."
+          }
+        }
+      }
+    },
+    "In WhatsApp, open Settings › Storage and Data › Manage Storage.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في واتساب، افتح الإعدادات ‹ التخزين والبيانات ‹ إدارة التخزين."
           }
         }
       }
@@ -6241,6 +8925,26 @@
         }
       }
     },
+    "Items": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العناصر"
+          }
+        }
+      }
+    },
+    "Items already moved stay in your cloud and Library.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العناصر التي نُقلت تبقى في سحابتك ومكتبتك."
+          }
+        }
+      }
+    },
     "Keep": {
       "localizations": {
         "ar": {
@@ -6257,6 +8961,90 @@
           "stringUnit": {
             "state": "translated",
             "value": "إبقاء %1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "Keep %lld Stills Only (Free %@)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاحتفاظ بالصورة الثابتة فقط: %#@n@ (تحرير %2$@)"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صور"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورة واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورتان"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep %#@n@ Only (Free %2$@)"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Still"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Stills"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -6377,6 +9165,16 @@
         }
       }
     },
+    "Keep the still photo and remove the short video around it. The still keeps its full quality, date, place and albums.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احتفظ بالصورة الثابتة وأزل المقطع القصير المرافق لها. تحتفظ الصورة بجودتها الكاملة وتاريخها ومكانها وألبوماتها."
+          }
+        }
+      }
+    },
     "Keep the tabs at the top, or move them to the bottom within reach of your thumbs, in Settings › Tab Bar.": {
       "localizations": {
         "ar": {
@@ -6457,12 +9255,32 @@
         }
       }
     },
+    "Large Photos": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصور الكبيرة"
+          }
+        }
+      }
+    },
     "Large videos": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "الفيديوهات الكبيرة"
+          }
+        }
+      }
+    },
+    "Large, old and duplicate files in a folder": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الملفات الكبيرة والقديمة والمكررة في مجلد"
           }
         }
       }
@@ -6651,6 +9469,16 @@
         }
       }
     },
+    "Live Photos": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصور الحية"
+          }
+        }
+      }
+    },
     "Loading video": {
       "localizations": {
         "ar": {
@@ -6681,6 +9509,16 @@
         }
       }
     },
+    "Look Closer": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نظرة أدق"
+          }
+        }
+      }
+    },
     "Look alike": {
       "localizations": {
         "ar": {
@@ -6691,12 +9529,52 @@
         }
       }
     },
+    "Look for large apps with an old Last Used date.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابحث عن التطبيقات الكبيرة التي لم تستخدمها منذ مدة طويلة."
+          }
+        }
+      }
+    },
+    "Look in the app's own settings for a Clear Cache or Storage option.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابحث في إعدادات التطبيق نفسه عن خيار مسح ذاكرة التخزين المؤقت أو التخزين."
+          }
+        }
+      }
+    },
+    "Looking for similar and blurry photos": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البحث عن الصور المتشابهة وغير الواضحة"
+          }
+        }
+      }
+    },
     "Looking through your library.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "جارٍ البحث في مكتبتك."
+          }
+        }
+      }
+    },
+    "Low Storage Warning": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنبيه انخفاض التخزين"
           }
         }
       }
@@ -6875,6 +9753,16 @@
         }
       }
     },
+    "Messages": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الرسائل"
+          }
+        }
+      }
+    },
     "Mobile data is off for Offload in iOS Settings. Waiting for Wi-Fi.": {
       "localizations": {
         "ar": {
@@ -6895,12 +9783,126 @@
         }
       }
     },
+    "Months": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأشهر"
+          }
+        }
+      }
+    },
+    "More Ways to Save": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طرق أخرى للتوفير"
+          }
+        }
+      }
+    },
+    "More from Mujassir": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تطبيقات أخرى من Mujassir"
+          }
+        }
+      }
+    },
     "Move": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "نقل"
+          }
+        }
+      }
+    },
+    "Move %lld Photos (%@)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نقل %#@n@ (%2$@)"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صور"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورة واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورتين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move %#@n@ (%2$@)"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Photo"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Photos"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -6931,6 +9933,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "انقل الآن"
+          }
+        }
+      }
+    },
+    "Move Photos": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نقل الصور"
           }
         }
       }
@@ -6989,12 +10001,42 @@
         }
       }
     },
+    "Move older videos to your cloud": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نقل الفيديوهات القديمة إلى سحابتك"
+          }
+        }
+      }
+    },
     "Move to": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "النقل إلى"
+          }
+        }
+      }
+    },
+    "Move to Cloud": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النقل إلى السحابة"
+          }
+        }
+      }
+    },
+    "Move to Cloud Instead": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النقل إلى السحابة بدلاً من ذلك"
           }
         }
       }
@@ -7345,6 +10387,90 @@
         }
       }
     },
+    "Moving %lld items": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ نقل %#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عناصر"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصرًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "عنصر واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصر"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "عنصرين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg عنصر"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moving %#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg item"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg items"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Moving %lld videos": {
       "localizations": {
         "ar": {
@@ -7425,6 +10551,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Moving Items": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ نقل العناصر"
           }
         }
       }
@@ -7583,6 +10719,16 @@
         }
       }
     },
+    "New videos each month": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفيديوهات الجديدة كل شهر"
+          }
+        }
+      }
+    },
     "Newest First": {
       "localizations": {
         "ar": {
@@ -7599,6 +10745,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "لا توجد مقاطع مكررة"
+          }
+        }
+      }
+    },
+    "No Similar Photos": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد صور متشابهة"
           }
         }
       }
@@ -7633,6 +10789,58 @@
         }
       }
     },
+    "No albums with photos or videos on this iPhone.": {
+      "localizations": {
+        "ar": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا توجد ألبومات فيها صور أو فيديوهات على هذا الـ iPad."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا توجد ألبومات فيها صور أو فيديوهات على هذا الـ iPhone."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا توجد ألبومات فيها صور أو فيديوهات على هذا الـ iPhone."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "No albums with photos or videos on this iPad."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "No albums with photos or videos on this iPhone."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "No albums with photos or videos on this iPhone."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "No cloud? Shrink instead": {
       "localizations": {
         "ar": {
@@ -7643,12 +10851,42 @@
         }
       }
     },
+    "No duplicate, large or old files in this folder.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد ملفات مكررة أو كبيرة أو قديمة في هذا المجلد."
+          }
+        }
+      }
+    },
     "No internet connection. Waiting for Wi-Fi or mobile data.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "لا يوجد اتصال بالإنترنت. بانتظار Wi-Fi أو بيانات الجوال."
+          }
+        }
+      }
+    },
+    "No photos match right now.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد صور مطابقة الآن."
+          }
+        }
+      }
+    },
+    "No photos or videos with a place.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد صور أو فيديوهات لها مكان."
           }
         }
       }
@@ -7797,6 +11035,16 @@
         }
       }
     },
+    "None of your photos look like shots of the same thing.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تبدو أي من صورك لقطات للشيء نفسه."
+          }
+        }
+      }
+    },
     "None of your videos look like copies of each other.": {
       "localizations": {
         "ar": {
@@ -7817,12 +11065,74 @@
         }
       }
     },
+    "Not Changed in a Year": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تتغير منذ سنة"
+          }
+        }
+      }
+    },
     "Not Now": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "ليس الآن"
+          }
+        }
+      }
+    },
+    "Not all photos may fit. Ones that don't will stay on your iPhone.": {
+      "localizations": {
+        "ar": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "قد لا تتسع المساحة لكل الصور. ما لا يتسع سيبقى على الـ iPad."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "قد لا تتسع المساحة لكل الصور. ما لا يتسع سيبقى على الـ iPhone."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "قد لا تتسع المساحة لكل الصور. ما لا يتسع سيبقى على الـ iPhone."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Not all photos may fit. Ones that don't will stay on your iPad."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Not all photos may fit. Ones that don't will stay on your iPhone."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Not all photos may fit. Ones that don't will stay on your iPhone."
+                }
+              }
+            }
           }
         }
       }
@@ -7933,6 +11243,16 @@
         }
       }
     },
+    "Nothing Here": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد شيء هنا"
+          }
+        }
+      }
+    },
     "Nothing matches this filter.": {
       "localizations": {
         "ar": {
@@ -7963,12 +11283,32 @@
         }
       }
     },
+    "Nothing to Clean Up": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد ما يحتاج إلى تنظيف"
+          }
+        }
+      }
+    },
     "Nothing to shrink": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "لا شيء للتصغير"
+          }
+        }
+      }
+    },
+    "Nothing to suggest right now.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد اقتراحات الآن."
           }
         }
       }
@@ -7993,6 +11333,26 @@
         }
       }
     },
+    "Offline Maps": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخرائط دون اتصال"
+          }
+        }
+      }
+    },
+    "Offline music player": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مشغّل موسيقى بدون إنترنت"
+          }
+        }
+      }
+    },
     "Offload %@ Is Available": {
       "localizations": {
         "ar": {
@@ -8009,6 +11369,68 @@
           "stringUnit": {
             "state": "translated",
             "value": "إصدار Offload %@ هو الأحدث."
+          }
+        }
+      }
+    },
+    "Offload can only look in folders you choose. Pick Downloads, or any folder in On My iPhone or iCloud Drive. Files that are only in iCloud aren't downloaded or listed.": {
+      "localizations": {
+        "ar": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا يمكن لتطبيق Offload الاطلاع إلا على المجلدات التي تختارها. اختر التنزيلات، أو أي مجلد على الـ iPad أو في iCloud Drive. لا يتم تنزيل الملفات الموجودة في iCloud فقط ولا عرضها."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا يمكن لتطبيق Offload الاطلاع إلا على المجلدات التي تختارها. اختر التنزيلات، أو أي مجلد على الـ iPhone أو في iCloud Drive. لا يتم تنزيل الملفات الموجودة في iCloud فقط ولا عرضها."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا يمكن لتطبيق Offload الاطلاع إلا على المجلدات التي تختارها. اختر التنزيلات، أو أي مجلد على الـ iPhone أو في iCloud Drive. لا يتم تنزيل الملفات الموجودة في iCloud فقط ولا عرضها."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Offload can only look in folders you choose. Pick Downloads, or any folder in On My iPad or iCloud Drive. Files that are only in iCloud aren't downloaded or listed."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Offload can only look in folders you choose. Pick Downloads, or any folder in On My iPhone or iCloud Drive. Files that are only in iCloud aren't downloaded or listed."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Offload can only look in folders you choose. Pick Downloads, or any folder in On My iPhone or iCloud Drive. Files that are only in iCloud aren't downloaded or listed."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Offload checks in the background when iOS allows it, usually about once a day, and warns you at most once a week.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفحص تطبيق Offload في الخلفية عندما يسمح iOS بذلك، عادةً مرة في اليوم تقريبًا، وينبّهك مرة واحدة في الأسبوع كحد أقصى."
           }
         }
       }
@@ -8099,6 +11521,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "يصل تطبيق Offload إلى مجلده الخاص فقط في OneDrive وDropbox وpCloud، وإلى الملفات التي ينشئها فقط في Google Drive. لا يرى ملفاتك الأخرى."
+          }
+        }
+      }
+    },
+    "Offload saves one reading a day. After about two weeks you'll see how fast your storage fills up.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحفظ تطبيق Offload قراءة واحدة يوميًا. بعد حوالي أسبوعين سترى سرعة امتلاء مساحة التخزين."
           }
         }
       }
@@ -8393,6 +11825,26 @@
         }
       }
     },
+    "Only %@ free": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المتاح %@ فقط"
+          }
+        }
+      }
+    },
+    "Only in iCloud Photos": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في صور iCloud فقط"
+          }
+        }
+      }
+    },
     "Only new or edited videos are read again next time.": {
       "localizations": {
         "ar": {
@@ -8429,6 +11881,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "افتح Offload للإكمال"
+          }
+        }
+      }
+    },
+    "Open Offload to see what you can free up.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح Offload لترى ما يمكنك تحريره."
           }
         }
       }
@@ -8473,12 +11935,198 @@
         }
       }
     },
+    "Open Settings › Apps › Safari.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح الإعدادات ‹ التطبيقات ‹ سفاري."
+          }
+        }
+      }
+    },
+    "Open Settings › Camera › Record Video and choose 1080p HD at 30 fps. Switch back to 4K for the moments that matter.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح الإعدادات ‹ الكاميرا ‹ تسجيل الفيديو واختر 1080p HD بمعدل 30 إطارًا في الثانية. عُد إلى 4K للحظات المهمة."
+          }
+        }
+      }
+    },
+    "Open Settings › General › iPhone Storage and tap Podcasts or Music.": {
+      "localizations": {
+        "ar": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "افتح الإعدادات ‹ عام ‹ تخزين iPad واضغط على البودكاست أو الموسيقى."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "افتح الإعدادات ‹ عام ‹ تخزين iPhone واضغط على البودكاست أو الموسيقى."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "افتح الإعدادات ‹ عام ‹ تخزين iPhone واضغط على البودكاست أو الموسيقى."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Open Settings › General › iPad Storage and tap Podcasts or Music."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Open Settings › General › iPhone Storage and tap Podcasts or Music."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Open Settings › General › iPhone Storage and tap Podcasts or Music."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Open Settings › General › iPhone Storage and wait for the list.": {
+      "localizations": {
+        "ar": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "افتح الإعدادات ‹ عام ‹ تخزين iPad وانتظر ظهور القائمة."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "افتح الإعدادات ‹ عام ‹ تخزين iPhone وانتظر ظهور القائمة."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "افتح الإعدادات ‹ عام ‹ تخزين iPhone وانتظر ظهور القائمة."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Open Settings › General › iPad Storage and wait for the list."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Open Settings › General › iPhone Storage and wait for the list."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Open Settings › General › iPhone Storage and wait for the list."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Open Settings › General › iPhone Storage › Messages.": {
+      "localizations": {
+        "ar": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "افتح الإعدادات ‹ عام ‹ تخزين iPad ‹ الرسائل."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "افتح الإعدادات ‹ عام ‹ تخزين iPhone ‹ الرسائل."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "افتح الإعدادات ‹ عام ‹ تخزين iPhone ‹ الرسائل."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Open Settings › General › iPad Storage › Messages."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Open Settings › General › iPhone Storage › Messages."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Open Settings › General › iPhone Storage › Messages."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Open iOS Settings": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "فتح إعدادات iOS"
+          }
+        }
+      }
+    },
+    "Open the app's downloads list and remove what you've watched or no longer listen to.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح قائمة التنزيلات في التطبيق وأزل ما شاهدته أو لم تعد تستمع إليه."
           }
         }
       }
@@ -8561,6 +12209,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "يفتح في Safari"
+          }
+        }
+      }
+    },
+    "Opens in the App Store": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح في App Store"
           }
         }
       }
@@ -8685,6 +12343,36 @@
         }
       }
     },
+    "Over 100 MB": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكبر من 100 ميجابايت"
+          }
+        }
+      }
+    },
+    "Over 30 Days": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقدم من 30 يومًا"
+          }
+        }
+      }
+    },
+    "Over Time": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مع الوقت"
+          }
+        }
+      }
+    },
     "Overnight Shrink": {
       "localizations": {
         "ar": {
@@ -8803,12 +12491,164 @@
         }
       }
     },
+    "Photo": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صورة"
+          }
+        }
+      }
+    },
+    "Photo %lld of %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصورة %1$lld من %2$lld"
+          }
+        }
+      }
+    },
+    "Photos": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصور"
+          }
+        }
+      }
+    },
     "Photos access is off. You can turn it on in Settings › Apps › Offload › Photos.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "الوصول إلى الصور مقفل. يمكنك تفعيله من الإعدادات ‹ التطبيقات ‹ Offload ‹ الصور."
+          }
+        }
+      }
+    },
+    "Photos and Videos": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصور والفيديوهات"
+          }
+        }
+      }
+    },
+    "Photos and videos are measured. Apps, System and Other is what's left; iOS doesn't let apps see how big other apps are.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصور والفيديوهات محسوبة فعليًا. أما التطبيقات والنظام وغيرها فهي ما تبقى؛ لا يسمح iOS للتطبيقات بمعرفة حجم التطبيقات الأخرى."
+          }
+        }
+      }
+    },
+    "Photos are copied to your cloud in full quality and checked there before anything is deleted. Live Photos and RAW + JPEG pairs are left out, because part of them would be lost.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُنسخ الصور إلى سحابتك بالجودة الكاملة ويتم التحقق منها هناك قبل حذف أي شيء. لا تشمل الصور الحية وأزواج RAW + JPEG، لأن جزءًا منها سيُفقد."
+          }
+        }
+      }
+    },
+    "Photos are uploaded in full quality to “Offload/Photos” in your cloud.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُرفع الصور بالجودة الكاملة إلى “Offload/Photos” في سحابتك."
+          }
+        }
+      }
+    },
+    "Photos taken to remember something, like receipts, labels and notes. Check before deleting.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صور التُقطت لتذكّر شيء ما، مثل الإيصالات والملصقات والملاحظات. راجعها قبل الحذف."
+          }
+        }
+      }
+    },
+    "Photos will be copied to the cloud and kept on your iPhone.": {
+      "localizations": {
+        "ar": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ستُنسخ الصور إلى السحابة وتبقى على الـ iPad."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ستُنسخ الصور إلى السحابة وتبقى على الـ iPhone."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ستُنسخ الصور إلى السحابة وتبقى على الـ iPhone."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Photos will be copied to the cloud and kept on your iPad."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Photos will be copied to the cloud and kept on your iPhone."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Photos will be copied to the cloud and kept on your iPhone."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Photos with little detail that also look poor overall. Check before deleting.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صور قليلة التفاصيل وجودتها العامة ضعيفة. راجعها قبل الحذف."
+          }
+        }
+      }
+    },
+    "Pick the ones you no longer need.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر ما لم تعد تحتاج إليه."
           }
         }
       }
@@ -8833,12 +12673,32 @@
         }
       }
     },
+    "Places": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأماكن"
+          }
+        }
+      }
+    },
     "Play": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "تشغيل"
+          }
+        }
+      }
+    },
+    "Podcasts and Music": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البودكاست والموسيقى"
           }
         }
       }
@@ -8933,12 +12793,42 @@
         }
       }
     },
+    "RAW, very large and older-format photos, saved again as smaller HEIC copies with the same date, place and albums. RAW data and the option to undo edits are lost.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صور RAW والصور الكبيرة جدًا والصور بتنسيقات قديمة، تُحفظ من جديد كنسخ HEIC أصغر بنفس التاريخ والمكان والألبومات. تُفقد بيانات RAW وإمكانية التراجع عن التعديلات."
+          }
+        }
+      }
+    },
     "Read the full privacy policy": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "اقرأ سياسة الخصوصية كاملة"
+          }
+        }
+      }
+    },
+    "Reading the folder…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ قراءة المجلد…"
+          }
+        }
+      }
+    },
+    "Reading your photos…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ قراءة صورك…"
           }
         }
       }
@@ -8973,6 +12863,16 @@
         }
       }
     },
+    "Receipts and Documents": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإيصالات والمستندات"
+          }
+        }
+      }
+    },
     "Reconnect": {
       "localizations": {
         "ar": {
@@ -8989,6 +12889,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "أعد ربط %@ للتشغيل"
+          }
+        }
+      }
+    },
+    "Reconnect %@ to see it": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعد ربط %@ لمشاهدتها"
           }
         }
       }
@@ -9077,6 +12987,26 @@
         }
       }
     },
+    "Record smaller videos": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصوير فيديوهات أصغر"
+          }
+        }
+      }
+    },
+    "Recording in 1080p would save about %@ a month": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التصوير بدقة 1080p يوفّر حوالي %@ شهريًا"
+          }
+        }
+      }
+    },
     "Remove": {
       "localizations": {
         "ar": {
@@ -9113,6 +13043,174 @@
           "stringUnit": {
             "state": "translated",
             "value": "إزالة الحساب وفيديوهاته من المكتبة"
+          }
+        }
+      }
+    },
+    "Remove the motion from %lld Live Photos?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إزالة الحركة من %#@n@؟"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صور حية"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة حية"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورة حية واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة حية"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورتين حيتين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة حية"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the motion from %#@n@?"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Live Photo"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Live Photos"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Replaced %lld photos, saving %@. Empty Photos › Recently Deleted to free it now.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم استبدال %#@n@، بتوفير %2$@. أفرغ الصور ‹ المحذوفة مؤخرًا لتحريرها الآن."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صور"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورة واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورتين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replaced %#@n@, saving %2$@. Empty Photos › Recently Deleted to free it now."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg photo"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg photos"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -9311,12 +13409,52 @@
         }
       }
     },
+    "Review items larger than 5 MB and the chats at the top of the list.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "راجع العناصر الأكبر من 5 ميجابايت والمحادثات في أعلى القائمة."
+          }
+        }
+      }
+    },
+    "Review similar photos": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مراجعة الصور المتشابهة"
+          }
+        }
+      }
+    },
     "Rules": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "القواعد"
+          }
+        }
+      }
+    },
+    "Safari": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سفاري"
+          }
+        }
+      }
+    },
+    "Safest first. Sizes are estimates, and nothing is deleted until you confirm it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأكثر أمانًا أولاً. الأحجام تقديرية، ولا يُحذف أي شيء حتى تؤكد ذلك."
           }
         }
       }
@@ -9361,6 +13499,100 @@
         }
       }
     },
+    "Saved %lld smaller copies. The originals are still there; delete them from the Photos screen to free %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم حفظ %#@n@ بحجم أصغر. الأصول ما زالت موجودة؛ احذفها من شاشة الصور لتحرير %2$@."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg نسخ"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg نسخة"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "نسخة واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg نسخة"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "نسختين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg نسخة"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved %#@n@. The originals are still there; delete them from the Photos screen to free %2$@."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg smaller copy"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg smaller copies"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Saved Images": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصور المحفوظة"
+          }
+        }
+      }
+    },
     "Saves %@": {
       "localizations": {
         "ar": {
@@ -9397,6 +13629,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "جارٍ الحفظ في الصور…"
+          }
+        }
+      }
+    },
+    "Say how much you need, and Offload lists what to do, safest first. You can also get a warning before your storage runs out.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حدّد المساحة التي تحتاج إليها، وسيعرض Offload ما يمكن فعله، بدءًا بالأكثر أمانًا. ويمكنك أيضًا تلقي تنبيه قبل امتلاء التخزين."
           }
         }
       }
@@ -9471,6 +13713,16 @@
         }
       }
     },
+    "Screenshots": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لقطات الشاشة"
+          }
+        }
+      }
+    },
     "Search titles and places": {
       "localizations": {
         "ar": {
@@ -9501,12 +13753,32 @@
         }
       }
     },
+    "See Every App's Size": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معرفة حجم كل تطبيق"
+          }
+        }
+      }
+    },
     "See all videos": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "عرض كل الفيديوهات"
+          }
+        }
+      }
+    },
+    "See where your space goes": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اعرف أين تذهب مساحتك"
           }
         }
       }
@@ -9527,6 +13799,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "تحديد"
+          }
+        }
+      }
+    },
+    "Select All": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحديد الكل"
+          }
+        }
+      }
+    },
+    "Select Extra Copies": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحديد النسخ الإضافية"
           }
         }
       }
@@ -9651,6 +13943,90 @@
         }
       }
     },
+    "Shrink %lld Photos (Free About %@)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصغير %#@n@ (تحرير حوالي %2$@)"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صور"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورة واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورتين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shrink %#@n@ (Free About %2$@)"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Photo"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Photos"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Shrink %lld large videos, save about %@": {
       "localizations": {
         "ar": {
@@ -9735,6 +14111,90 @@
         }
       }
     },
+    "Shrink %lld photos?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصغير %#@n@؟"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صور"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورة واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "صورتين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg صورة"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shrink %#@n@?"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg photo"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg photos"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Shrink Finished": {
       "localizations": {
         "ar": {
@@ -9791,6 +14251,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "انتهى التصغير"
+          }
+        }
+      }
+    },
+    "Shrink large photos": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصغير الصور الكبيرة"
           }
         }
       }
@@ -10567,12 +15037,74 @@
         }
       }
     },
+    "Similar Photos": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصور المتشابهة"
+          }
+        }
+      }
+    },
     "Size": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "الحجم"
+          }
+        }
+      }
+    },
+    "Sizes are what you'd free on this iPhone. Photos stored only in iCloud aren't listed.": {
+      "localizations": {
+        "ar": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "الأحجام هي ما ستحرّره على هذا الـ iPad. الصور المخزنة في iCloud فقط غير مدرجة."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "الأحجام هي ما ستحرّره على هذا الـ iPhone. الصور المخزنة في iCloud فقط غير مدرجة."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "الأحجام هي ما ستحرّره على هذا الـ iPhone. الصور المخزنة في iCloud فقط غير مدرجة."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sizes are what you'd free on this iPad. Photos stored only in iCloud aren't listed."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sizes are what you'd free on this iPhone. Photos stored only in iCloud aren't listed."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Sizes are what you'd free on this iPhone. Photos stored only in iCloud aren't listed."
+                }
+              }
+            }
           }
         }
       }
@@ -10613,6 +15145,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "حركة بطيئة، تم تخطيه"
+          }
+        }
+      }
+    },
+    "Small images without a place that don't look like they came from your camera, such as ones saved from chats or the web. Check before deleting.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صور صغيرة بلا مكان ولا تبدو من كاميرتك، مثل المحفوظة من المحادثات أو الويب. راجعها قبل الحذف."
           }
         }
       }
@@ -10749,12 +15291,32 @@
         }
       }
     },
+    "Space to free": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المساحة المطلوب تحريرها"
+          }
+        }
+      }
+    },
     "Starting…": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "جارٍ البدء…"
+          }
+        }
+      }
+    },
+    "Steps for WhatsApp, Telegram, Messages and more": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خطوات لواتساب وتيليجرام والرسائل وغيرها"
           }
         }
       }
@@ -11007,12 +15569,42 @@
         }
       }
     },
+    "Storage Details": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تفاصيل التخزين"
+          }
+        }
+      }
+    },
+    "Storage Details shows what videos, photos and screenshots take, by month, album and place, and how fast your storage fills up.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعرض تفاصيل التخزين ما تأخذه الفيديوهات والصور ولقطات الشاشة، حسب الشهر والألبوم والمكان، وسرعة امتلاء التخزين."
+          }
+        }
+      }
+    },
     "Stored in": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "محفوظ في"
+          }
+        }
+      }
+    },
+    "Streaming Apps": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تطبيقات البث"
           }
         }
       }
@@ -11053,6 +15645,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "اسحب فيديو لإلغائه وحده."
+          }
+        }
+      }
+    },
+    "Swipe left on an item to cancel just that one.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسحب لليسار على عنصر لإلغائه وحده."
+          }
+        }
+      }
+    },
+    "Swipe left on downloads you've finished with.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسحب لليسار على التنزيلات التي انتهيت منها."
           }
         }
       }
@@ -11121,12 +15733,72 @@
         }
       }
     },
+    "Tap Clear Cache. Media stays in Telegram's cloud and downloads again when you open it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط على مسح ذاكرة التخزين المؤقت. تبقى الوسائط في سحابة تيليجرام وتُنزَّل من جديد عند فتحها."
+          }
+        }
+      }
+    },
+    "Tap Clear History and Website Data.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط على مسح السجل وبيانات المواقع."
+          }
+        }
+      }
+    },
+    "Tap Review Large Attachments, then Edit, and delete what you don't need.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط على مراجعة المرفقات الكبيرة، ثم تعديل، واحذف ما لا تحتاج إليه."
+          }
+        }
+      }
+    },
     "Tap a video to see the move progress.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "اضغط على فيديو لترى تقدّم نقله."
+          }
+        }
+      }
+    },
+    "Tap one, then Offload App to keep its data, or Delete App to remove everything.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط على أحدها، ثم اختر إزالة التطبيق مؤقتًا للاحتفاظ ببياناته، أو حذف التطبيق لإزالة كل شيء."
+          }
+        }
+      }
+    },
+    "Tap photos to choose which ones to keep. Touch and hold for a closer look. For a burst, the photo shown in your library is always kept.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط على الصور لاختيار ما تحتفظ به. اضغط مطولاً لنظرة أقرب. في اللقطات المتتابعة، يتم دائمًا الاحتفاظ بالصورة الظاهرة في مكتبتك."
+          }
+        }
+      }
+    },
+    "Telegram": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تيليجرام"
           }
         }
       }
@@ -11239,6 +15911,58 @@
         }
       }
     },
+    "The items are safe in your cloud, but weren't deleted from your iPhone because deletion wasn't confirmed.": {
+      "localizations": {
+        "ar": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "العناصر محفوظة في سحابتك، لكنها لم تُحذف من الـ iPad لأن الحذف لم يتم تأكيده."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "العناصر محفوظة في سحابتك، لكنها لم تُحذف من الـ iPhone لأن الحذف لم يتم تأكيده."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "العناصر محفوظة في سحابتك، لكنها لم تُحذف من الـ iPhone لأن الحذف لم يتم تأكيده."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The items are safe in your cloud, but weren't deleted from your iPad because deletion wasn't confirmed."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The items are safe in your cloud, but weren't deleted from your iPhone because deletion wasn't confirmed."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The items are safe in your cloud, but weren't deleted from your iPhone because deletion wasn't confirmed."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "The list of moved videos (titles, dates, sizes, small thumbnails) is kept in your private iCloud database, which only you can access, plus a copy in each cloud account.": {
       "localizations": {
         "ar": {
@@ -11259,6 +15983,16 @@
         }
       }
     },
+    "The new photos are saved and checked first. Then iOS asks once to delete the originals, which stay in Recently Deleted for 30 days.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُحفظ الصور الجديدة ويتم التحقق منها أولاً. ثم يطلب iOS تأكيدًا واحدًا لحذف الأصول، التي تبقى في المحذوفة مؤخرًا لمدة 30 يومًا."
+          }
+        }
+      }
+    },
     "The original stays and keeps using its full space.": {
       "localizations": {
         "ar": {
@@ -11275,6 +16009,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "بقيت الأصليات بجانب النسخ الأصغر. احذفها من «أصليات لها نسخ أصغر» في تبويب «التخزين» لتحرير %@"
+          }
+        }
+      }
+    },
+    "The same in 1080p": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نفسها بدقة 1080p"
           }
         }
       }
@@ -11309,12 +16053,32 @@
         }
       }
     },
+    "The smaller copies are saved in Photos. The originals still take space until you delete them.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النسخ الأصغر محفوظة في الصور. تظل الأصول تأخذ مساحة حتى تحذفها."
+          }
+        }
+      }
+    },
     "The smaller copy didn't check out, so the original was kept.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "النسخة الأصغر لم تجتز الفحص، لذلك بقي الأصلي."
+          }
+        }
+      }
+    },
+    "The smaller copy didn't pass the check, so the original was kept.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تجتز النسخة الأصغر الفحص، لذلك تم الاحتفاظ بالأصل."
           }
         }
       }
@@ -11383,6 +16147,68 @@
         }
       }
     },
+    "These photos are safe in your cloud and verified, but still on this iPhone.": {
+      "localizations": {
+        "ar": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "هذه الصور محفوظة في سحابتك وتم التحقق منها، لكنها ما زالت على هذا الـ iPad."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "هذه الصور محفوظة في سحابتك وتم التحقق منها، لكنها ما زالت على هذا الـ iPhone."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "هذه الصور محفوظة في سحابتك وتم التحقق منها، لكنها ما زالت على هذا الـ iPhone."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "device": {
+              "ipad": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "These photos are safe in your cloud and verified, but still on this iPad."
+                }
+              },
+              "iphone": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "These photos are safe in your cloud and verified, but still on this iPhone."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "These photos are safe in your cloud and verified, but still on this iPhone."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "These steps free about %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه الخطوات تحرّر حوالي %@."
+          }
+        }
+      }
+    },
     "These videos are already shrunk or efficient, or can't be shrunk yet.": {
       "localizations": {
         "ar": {
@@ -11399,6 +16225,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "هذه الفيديوهات موجودة في صور iCloud فقط. ستُنسخ إلى سحابتك، ولن يُحذف شيء من الصور أو iCloud، لذا لن تتحرر مساحة في iCloud."
+          }
+        }
+      }
+    },
+    "They stay in Photos › Recently Deleted for 30 days. With iCloud Photos on, they're deleted from your other devices too.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبقى في الصور ‹ المحذوفة مؤخرًا لمدة 30 يومًا. إذا كانت صور iCloud مفعّلة، تُحذف من أجهزتك الأخرى أيضًا."
           }
         }
       }
@@ -11433,6 +16269,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "This can't be undone. Files in iCloud Drive are deleted from your other devices too.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن التراجع عن هذا. ملفات iCloud Drive تُحذف من أجهزتك الأخرى أيضًا."
           }
         }
       }
@@ -11485,6 +16331,26 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "This photo couldn't be shown.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر عرض هذه الصورة."
+          }
+        }
+      }
+    },
+    "This signs you out of websites.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سيؤدي هذا إلى تسجيل خروجك من المواقع."
           }
         }
       }
@@ -11633,6 +16499,16 @@
         }
       }
     },
+    "Turn Live Photos into still photos": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحويل الصور الحية إلى صور ثابتة"
+          }
+        }
+      }
+    },
     "Turn off %@ for Offload": {
       "localizations": {
         "ar": {
@@ -11659,6 +16535,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "فعّل Apple Intelligence من الإعدادات"
+          }
+        }
+      }
+    },
+    "Turn on Offload Unused Apps to let iOS do this by itself.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فعّل إزالة التطبيقات غير المستخدمة ليقوم iOS بذلك تلقائيًا."
           }
         }
       }
@@ -11797,6 +16683,174 @@
         }
       }
     },
+    "Up %@ in the last %lld days, mostly %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زاد الاستخدام %1$@ خلال آخر %#@n@، ومعظمه من %3$@."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أيام"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يومًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "يوم واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يوم"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "يومين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يوم"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up %1$@ in the last %#@n@, mostly %3$@."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg day"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Up %@ in the last %lld days.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زاد الاستخدام %1$@ خلال آخر %#@n@."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أيام"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يومًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "يوم واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يوم"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "يومين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يوم"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up %1$@ in the last %#@n@."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg day"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Up to 10 GB free with pCloud": {
       "localizations": {
         "ar": {
@@ -11903,6 +16957,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "الرفع عبر Wi-Fi فقط. يمكنك تغيير ذلك من الإعدادات."
+          }
+        }
+      }
+    },
+    "Used": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المستخدم"
           }
         }
       }
@@ -12157,6 +17221,36 @@
         }
       }
     },
+    "Waiting in Recently Deleted": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بانتظار الحذف في المحذوفة مؤخرًا"
+          }
+        }
+      }
+    },
+    "Walk & run stats": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إحصاءات المشي والجري"
+          }
+        }
+      }
+    },
+    "Warn Me Below": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنبيهي عند أقل من"
+          }
+        }
+      }
+    },
     "Watch sideways": {
       "localizations": {
         "ar": {
@@ -12193,6 +17287,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "الجديد في Offload"
+          }
+        }
+      }
+    },
+    "WhatsApp": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "واتساب"
           }
         }
       }
@@ -12301,6 +17405,100 @@
           "stringUnit": {
             "state": "translated",
             "value": "شبكة Wi-Fi متصلة لكنها لا تصل إلى الإنترنت. جارٍ إعادة المحاولة…"
+          }
+        }
+      }
+    },
+    "You add about %@ a month.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تضيف حوالي %@ شهريًا."
+          }
+        }
+      }
+    },
+    "You add about %@ a month. At this pace it's full in about %lld days.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تضيف حوالي %1$@ شهريًا. بهذا المعدل يمتلئ التخزين خلال حوالي %#@n@."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أيام"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يومًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "يوم واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يوم"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "يومين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يوم"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You add about %1$@ a month. At this pace it's full in about %#@n@."
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg day"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg days"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -12549,6 +17747,16 @@
         }
       }
     },
+    "Your storage isn't growing.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدام التخزين لا يزداد."
+          }
+        }
+      }
+    },
     "Your videos go straight to your cloud": {
       "localizations": {
         "ar": {
@@ -12775,6 +17983,26 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "iOS doesn't let Offload clear other apps, so these are steps for you to follow. Menus can differ between app versions.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يسمح iOS لتطبيق Offload بتنظيف التطبيقات الأخرى، لذلك هذه خطوات تتبعها بنفسك. قد تختلف القوائم بين إصدارات التطبيقات."
+          }
+        }
+      }
+    },
+    "iOS keeps deleted items for 30 days. To free the space now, open Photos › Collections › Recently Deleted, tap Select, then Delete All.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحتفظ iOS بالعناصر المحذوفة لمدة 30 يومًا. لتحرير المساحة الآن، افتح الصور ‹ المجموعات ‹ المحذوفة مؤخرًا، واضغط على تحديد، ثم حذف الكل."
           }
         }
       }
@@ -13029,46 +18257,6 @@
     },
     "·": {
       "shouldTranslate": false
-    },
-    "More from Mujassir": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تطبيقات أخرى من Mujassir"
-          }
-        }
-      }
-    },
-    "Offline music player": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مشغّل موسيقى بدون إنترنت"
-          }
-        }
-      }
-    },
-    "Walk & run stats": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إحصاءات المشي والجري"
-          }
-        }
-      }
-    },
-    "Opens in the App Store": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يفتح في App Store"
-          }
-        }
-      }
     }
   },
   "version": "1.0"
