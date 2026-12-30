@@ -62,13 +62,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يحفظ تطبيق Offload الفيديوهات المسترجعة في مكتبة الصور."
+            "value": "يحفظ تطبيق Offload الصور والفيديوهات المسترجعة والنسخ الأصغر في مكتبة الصور."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Offload saves restored videos back to your Photos library."
+            "value": "Offload saves restored photos and videos and smaller copies to your Photos library."
           }
         }
       }
@@ -80,13 +80,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يفحص تطبيق Offload فيديوهاتك ليعرض ما يأخذ المساحة، ويرفع ما تختاره منها إلى سحابتك الخاصة، ويمكنه حذفها من جهازك بعد التحقق من رفعها، إذا طلبت ذلك."
+            "value": "يفحص تطبيق Offload صورك وفيديوهاتك ليعرض ما يأخذ المساحة، ويصنع نسخًا أصغر أو يرفع ما تختاره إلى سحابتك الخاصة، ولا يحذف من جهازك إلا ما تؤكد حذفه."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Offload scans your videos to show what uses space, uploads the ones you choose to your own cloud, and can delete them from this device after the upload is verified, if you ask it to."
+            "value": "Offload scans your photos and videos to show what uses space, makes smaller copies or uploads the ones you choose to your own cloud, and deletes from this device only what you confirm."
           }
         }
       }

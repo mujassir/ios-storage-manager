@@ -28,6 +28,13 @@ WITH_SHRUNK_COPY = forms("مقطع واحد له نسخة مصغّرة", "مقط
                          "%arg مقطعًا لها نسخ مصغّرة", "%arg مقطع لها نسخ مصغّرة")
 COPIES_NOM = forms("نسخة واحدة", "نسختان", "%arg نسخ", "%arg نسخة", "%arg نسخة")
 EXTRA_COPIES = forms("نسخة إضافية واحدة", "نسختان إضافيتان", "%arg نسخ إضافية", "%arg نسخة إضافية", "%arg نسخة إضافية")
+PHOTOS = forms("صورة واحدة", "صورتان", "%arg صور", "%arg صورة", "%arg صورة")
+PHOTOS_OBJ = forms("صورة واحدة", "صورتين", "%arg صور", "%arg صورة", "%arg صورة")
+LIVE_PHOTOS = forms("صورة حية واحدة", "صورتين حيتين", "%arg صور حية", "%arg صورة حية", "%arg صورة حية")
+ITEMS = forms("عنصر واحد", "عنصران", "%arg عناصر", "%arg عنصرًا", "%arg عنصر")
+ITEMS_OBJ = forms("عنصر واحد", "عنصرين", "%arg عناصر", "%arg عنصرًا", "%arg عنصر")
+FILES_NOM = forms("ملف واحد", "ملفان", "%arg ملفات", "%arg ملفًا", "%arg ملف")
+FILES = forms("ملف واحد", "ملفين", "%arg ملفات", "%arg ملفًا", "%arg ملف")
 SECONDS = forms("ثانية واحدة", "ثانيتين", "%arg ثوانٍ", "%arg ثانية", "%arg ثانية")
 
 
@@ -747,6 +754,238 @@ STRINGS = {
     "Trimmed, re-saved or re-downloaded copies. Tap a thumbnail to play it and check before selecting. Deleted videos stay in Recently Deleted for 30 days.":
         "نسخ مقصوصة أو محفوظة من جديد أو منزّلة مرة أخرى. اضغط على الصورة المصغّرة لتشغيل الفيديو وتأكد قبل التحديد. تبقى الفيديوهات المحذوفة في «المحذوفة مؤخرًا» ٣٠ يومًا.",
     "Video %lld of %lld": "الفيديو %1$lld من %2$lld",
+    # Settings → More from Mujassir
+    "More from Mujassir": "تطبيقات أخرى من Mujassir",
+    "Walk & run stats": "إحصاءات المشي والجري",
+    "Offline music player": "مشغّل موسيقى بدون إنترنت",
+    "Opens in the App Store": "يفتح في App Store",
+    # Photos, storage details, freeing up space
+    "Storage Details": "تفاصيل التخزين",
+    "Free Up Space": "تحرير المساحة",
+    "Waiting in Recently Deleted": "بانتظار الحذف في المحذوفة مؤخرًا",
+    "About %@ you deleted with Offload still takes space. iOS frees it after 30 days, or when you empty Photos › Recently Deleted.":
+        "ما حذفته من خلال Offload (حوالي %@) ما زال يأخذ مساحة. يحرّره iOS بعد 30 يومًا، أو عندما تُفرغ الصور ‹ المحذوفة مؤخرًا.",
+    "Photos": "الصور",
+    "Reading your photos…": "جارٍ قراءة صورك…",
+    "Clean Up Photos": "تنظيف الصور",
+    "More Ways to Save": "طرق أخرى للتوفير",
+    "Clean Up Files": "تنظيف الملفات",
+    "Large, old and duplicate files in a folder": "الملفات الكبيرة والقديمة والمكررة في مجلد",
+    "Camera Settings": "إعدادات الكاميرا",
+    "Recording in 1080p would save about %@ a month": "التصوير بدقة 1080p يوفّر حوالي %@ شهريًا",
+    "Clear Other Apps": "تنظيف التطبيقات الأخرى",
+    "Steps for WhatsApp, Telegram, Messages and more": "خطوات لواتساب وتيليجرام والرسائل وغيرها",
+    "Choose a Folder": "اختيار مجلد",
+    "Choose Another Folder": "اختيار مجلد آخر",
+    "Duplicate Files": "الملفات المكررة",
+    "Mark for Deletion": "تحديد للحذف",
+    "Keep This Photo": "الاحتفاظ بهذه الصورة",
+    "Folder": "المجلد",
+    "Files": "الملفات",
+    "Offload can only look in folders you choose. Pick Downloads, or any folder in On My iPhone or iCloud Drive. Files that are only in iCloud aren't downloaded or listed.":
+        "لا يمكن لتطبيق Offload الاطلاع إلا على المجلدات التي تختارها. اختر التنزيلات، أو أي مجلد على الـ iPhone أو في iCloud Drive. لا يتم تنزيل الملفات الموجودة في iCloud فقط ولا عرضها.",
+    "Comparing files…": "جارٍ مقارنة الملفات…",
+    "Reading the folder…": "جارٍ قراءة المجلد…",
+    "This can't be undone. Files in iCloud Drive are deleted from your other devices too.":
+        "لا يمكن التراجع عن هذا. ملفات iCloud Drive تُحذف من أجهزتك الأخرى أيضًا.",
+    "Nothing to Clean Up": "لا يوجد ما يحتاج إلى تنظيف",
+    "No duplicate, large or old files in this folder.":
+        "لا توجد ملفات مكررة أو كبيرة أو قديمة في هذا المجلد.",
+    "Select Extra Copies": "تحديد النسخ الإضافية",
+    "Files with exactly the same content. The oldest is kept.":
+        "ملفات محتواها متطابق تمامًا. يتم الاحتفاظ بالأقدم.",
+    "Over 100 MB": "أكبر من 100 ميجابايت",
+    "Not Changed in a Year": "لم تتغير منذ سنة",
+    "Space to free": "المساحة المطلوب تحريرها",
+    "Nothing to suggest right now.": "لا توجد اقتراحات الآن.",
+    "These steps free about %@.": "هذه الخطوات تحرّر حوالي %@.",
+    "Everything here frees about %@.": "كل ما هنا يحرّر حوالي %@.",
+    "I need": "أحتاج إلى",
+    "Safest first. Sizes are estimates, and nothing is deleted until you confirm it.":
+        "الأكثر أمانًا أولاً. الأحجام تقديرية، ولا يُحذف أي شيء حتى تؤكد ذلك.",
+    "If you need more": "إذا احتجت إلى المزيد",
+    "I Emptied It": "أفرغته",
+    "See Every App's Size": "معرفة حجم كل تطبيق",
+    "Open Settings › General › iPhone Storage and wait for the list.":
+        "افتح الإعدادات ‹ عام ‹ تخزين iPhone وانتظر ظهور القائمة.",
+    "Look for large apps with an old Last Used date.":
+        "ابحث عن التطبيقات الكبيرة التي لم تستخدمها منذ مدة طويلة.",
+    "Tap one, then Offload App to keep its data, or Delete App to remove everything.":
+        "اضغط على أحدها، ثم اختر إزالة التطبيق مؤقتًا للاحتفاظ ببياناته، أو حذف التطبيق لإزالة كل شيء.",
+    "Turn on Offload Unused Apps to let iOS do this by itself.":
+        "فعّل إزالة التطبيقات غير المستخدمة ليقوم iOS بذلك تلقائيًا.",
+    "Messages": "الرسائل",
+    "Open Settings › General › iPhone Storage › Messages.": "افتح الإعدادات ‹ عام ‹ تخزين iPhone ‹ الرسائل.",
+    "Tap Review Large Attachments, then Edit, and delete what you don't need.":
+        "اضغط على مراجعة المرفقات الكبيرة، ثم تعديل، واحذف ما لا تحتاج إليه.",
+    "WhatsApp": "واتساب",
+    "In WhatsApp, open Settings › Storage and Data › Manage Storage.":
+        "في واتساب، افتح الإعدادات ‹ التخزين والبيانات ‹ إدارة التخزين.",
+    "Review items larger than 5 MB and the chats at the top of the list.":
+        "راجع العناصر الأكبر من 5 ميجابايت والمحادثات في أعلى القائمة.",
+    "Deleting media there also removes it from the chat.": "حذف الوسائط من هناك يزيلها من المحادثة أيضًا.",
+    "Telegram": "تيليجرام",
+    "In Telegram, open Settings › Data and Storage › Storage Usage.":
+        "في تيليجرام، افتح الإعدادات ‹ البيانات والتخزين ‹ استخدام التخزين.",
+    "Tap Clear Cache. Media stays in Telegram's cloud and downloads again when you open it.":
+        "اضغط على مسح ذاكرة التخزين المؤقت. تبقى الوسائط في سحابة تيليجرام وتُنزَّل من جديد عند فتحها.",
+    "Podcasts and Music": "البودكاست والموسيقى",
+    "Open Settings › General › iPhone Storage and tap Podcasts or Music.":
+        "افتح الإعدادات ‹ عام ‹ تخزين iPhone واضغط على البودكاست أو الموسيقى.",
+    "Swipe left on downloads you've finished with.": "اسحب لليسار على التنزيلات التي انتهيت منها.",
+    "Offline Maps": "الخرائط دون اتصال",
+    "In Apple Maps or Google Maps, tap your picture, then Offline Maps.":
+        "في خرائط Apple أو خرائط Google، اضغط على صورتك، ثم الخرائط دون اتصال.",
+    "Delete the areas you no longer need.": "احذف المناطق التي لم تعد تحتاج إليها.",
+    "Safari": "سفاري",
+    "Open Settings › Apps › Safari.": "افتح الإعدادات ‹ التطبيقات ‹ سفاري.",
+    "Tap Clear History and Website Data.": "اضغط على مسح السجل وبيانات المواقع.",
+    "This signs you out of websites.": "سيؤدي هذا إلى تسجيل خروجك من المواقع.",
+    "Streaming Apps": "تطبيقات البث",
+    "Open the app's downloads list and remove what you've watched or no longer listen to.":
+        "افتح قائمة التنزيلات في التطبيق وأزل ما شاهدته أو لم تعد تستمع إليه.",
+    "Look in the app's own settings for a Clear Cache or Storage option.":
+        "ابحث في إعدادات التطبيق نفسه عن خيار مسح ذاكرة التخزين المؤقت أو التخزين.",
+    "iOS doesn't let Offload clear other apps, so these are steps for you to follow. Menus can differ between app versions.":
+        "لا يسمح iOS لتطبيق Offload بتنظيف التطبيقات الأخرى، لذلك هذه خطوات تتبعها بنفسك. قد تختلف القوائم بين إصدارات التطبيقات.",
+    "New videos each month": "الفيديوهات الجديدة كل شهر",
+    "Above 1080p": "أعلى من 1080p",
+    "The same in 1080p": "نفسها بدقة 1080p",
+    "From videos in your library dated in the last 90 days. The 1080p size uses Apple's figure of about 60 MB a minute.":
+        "من فيديوهات مكتبتك في آخر 90 يومًا. حجم 1080p محسوب وفق رقم Apple، أي حوالي 60 ميجابايت للدقيقة.",
+    "Record smaller videos": "تصوير فيديوهات أصغر",
+    "Open Settings › Camera › Record Video and choose 1080p HD at 30 fps. Switch back to 4K for the moments that matter.":
+        "افتح الإعدادات ‹ الكاميرا ‹ تسجيل الفيديو واختر 1080p HD بمعدل 30 إطارًا في الثانية. عُد إلى 4K للحظات المهمة.",
+    "In Settings › Camera › Formats, choose High Efficiency.":
+        "في الإعدادات ‹ الكاميرا ‹ التنسيقات، اختر الكفاءة العالية.",
+    "Anyone with this link can see and download the photo.":
+        "يمكن لأي شخص لديه هذا الرابط مشاهدة الصورة وتنزيلها.",
+    "Delete Photo": "حذف الصورة",
+    "Deletes the photo from %@ and removes it from the Library.": "يحذف الصورة من %@ ويزيلها من المكتبة.",
+    "Photo": "صورة",
+    "Delete This Photo?": "حذف هذه الصورة؟",
+    "Reconnect %@ to see it": "أعد ربط %@ لمشاهدتها",
+    "This photo couldn't be shown.": "تعذّر عرض هذه الصورة.",
+    "Months": "الأشهر",
+    "Albums": "الألبومات",
+    "Places": "الأماكن",
+    "Only in iCloud Photos": "في صور iCloud فقط",
+    "Photos and videos are measured. Apps, System and Other is what's left; iOS doesn't let apps see how big other apps are.":
+        "الصور والفيديوهات محسوبة فعليًا. أما التطبيقات والنظام وغيرها فهي ما تبقى؛ لا يسمح iOS للتطبيقات بمعرفة حجم التطبيقات الأخرى.",
+    "Group by": "التجميع حسب",
+    "Photos and Videos": "الصور والفيديوهات",
+    "Date": "التاريخ",
+    "Used": "المستخدم",
+    "Offload saves one reading a day. After about two weeks you'll see how fast your storage fills up.":
+        "يحفظ تطبيق Offload قراءة واحدة يوميًا. بعد حوالي أسبوعين سترى سرعة امتلاء مساحة التخزين.",
+    "Over Time": "مع الوقت",
+    "Your storage isn't growing.": "استخدام التخزين لا يزداد.",
+    "You add about %@ a month.": "تضيف حوالي %@ شهريًا.",
+    "No albums with photos or videos on this iPhone.":
+        "لا توجد ألبومات فيها صور أو فيديوهات على هذا الـ iPhone.",
+    "No photos or videos with a place.": "لا توجد صور أو فيديوهات لها مكان.",
+    "They stay in Photos › Recently Deleted for 30 days. With iCloud Photos on, they're deleted from your other devices too.":
+        "تبقى في الصور ‹ المحذوفة مؤخرًا لمدة 30 يومًا. إذا كانت صور iCloud مفعّلة، تُحذف من أجهزتك الأخرى أيضًا.",
+    "Any Age": "أي عمر",
+    "Over 30 Days": "أقدم من 30 يومًا",
+    "Nothing Here": "لا يوجد شيء هنا",
+    "No photos match right now.": "لا توجد صور مطابقة الآن.",
+    "Age": "العمر",
+    "Filter": "تصفية",
+    "Select All": "تحديد الكل",
+    "Deselect All": "إلغاء تحديد الكل",
+    "Photo %lld of %lld": "الصورة %1$lld من %2$lld",
+    "Move to Cloud Instead": "النقل إلى السحابة بدلاً من ذلك",
+    "The new photos are saved and checked first. Then iOS asks once to delete the originals, which stay in Recently Deleted for 30 days.":
+        "تُحفظ الصور الجديدة ويتم التحقق منها أولاً. ثم يطلب iOS تأكيدًا واحدًا لحذف الأصول، التي تبقى في المحذوفة مؤخرًا لمدة 30 يومًا.",
+    "Screenshots": "لقطات الشاشة",
+    "Live Photos": "الصور الحية",
+    "Large Photos": "الصور الكبيرة",
+    "Saved Images": "الصور المحفوظة",
+    "Blurry Photos": "الصور غير الواضحة",
+    "Receipts and Documents": "الإيصالات والمستندات",
+    "Move to Cloud": "النقل إلى السحابة",
+    "Pick the ones you no longer need.": "اختر ما لم تعد تحتاج إليه.",
+    "Keep the still photo and remove the short video around it. The still keeps its full quality, date, place and albums.":
+        "احتفظ بالصورة الثابتة وأزل المقطع القصير المرافق لها. تحتفظ الصورة بجودتها الكاملة وتاريخها ومكانها وألبوماتها.",
+    "RAW, very large and older-format photos, saved again as smaller HEIC copies with the same date, place and albums. RAW data and the option to undo edits are lost.":
+        "صور RAW والصور الكبيرة جدًا والصور بتنسيقات قديمة، تُحفظ من جديد كنسخ HEIC أصغر بنفس التاريخ والمكان والألبومات. تُفقد بيانات RAW وإمكانية التراجع عن التعديلات.",
+    "Small images without a place that don't look like they came from your camera, such as ones saved from chats or the web. Check before deleting.":
+        "صور صغيرة بلا مكان ولا تبدو من كاميرتك، مثل المحفوظة من المحادثات أو الويب. راجعها قبل الحذف.",
+    "Photos with little detail that also look poor overall. Check before deleting.":
+        "صور قليلة التفاصيل وجودتها العامة ضعيفة. راجعها قبل الحذف.",
+    "Photos taken to remember something, like receipts, labels and notes. Check before deleting.":
+        "صور التُقطت لتذكّر شيء ما، مثل الإيصالات والملصقات والملاحظات. راجعها قبل الحذف.",
+    "Photos are copied to your cloud in full quality and checked there before anything is deleted. Live Photos and RAW + JPEG pairs are left out, because part of them would be lost.":
+        "تُنسخ الصور إلى سحابتك بالجودة الكاملة ويتم التحقق منها هناك قبل حذف أي شيء. لا تشمل الصور الحية وأزواج RAW + JPEG، لأن جزءًا منها سيُفقد.",
+    "Sizes are what you'd free on this iPhone. Photos stored only in iCloud aren't listed.":
+        "الأحجام هي ما ستحرّره على هذا الـ iPhone. الصور المخزنة في iCloud فقط غير مدرجة.",
+    "Checking photo %lld of %lld": "جارٍ فحص الصورة %1$lld من %2$lld",
+    "Check My Photos": "فحص صوري",
+    "Similar Photos": "الصور المتشابهة",
+    "Look Closer": "نظرة أدق",
+    "Finds similar shots, blurry photos, receipts and documents. Everything is checked on this device, and only new photos are checked again.":
+        "يجد اللقطات المتشابهة والصور غير الواضحة والإيصالات والمستندات. يتم كل الفحص على هذا الجهاز، ولا تُفحص لاحقًا إلا الصور الجديدة.",
+    "The smaller copies are saved in Photos. The originals still take space until you delete them.":
+        "النسخ الأصغر محفوظة في الصور. تظل الأصول تأخذ مساحة حتى تحذفها.",
+    "These photos are safe in your cloud and verified, but still on this iPhone.":
+        "هذه الصور محفوظة في سحابتك وتم التحقق منها، لكنها ما زالت على هذا الـ iPhone.",
+    "Checking photos": "جارٍ فحص الصور",
+    "No Similar Photos": "لا توجد صور متشابهة",
+    "None of your photos look like shots of the same thing.": "لا تبدو أي من صورك لقطات للشيء نفسه.",
+    "Tap photos to choose which ones to keep. Touch and hold for a closer look. For a burst, the photo shown in your library is always kept.":
+        "اضغط على الصور لاختيار ما تحتفظ به. اضغط مطولاً لنظرة أقرب. في اللقطات المتتابعة، يتم دائمًا الاحتفاظ بالصورة الظاهرة في مكتبتك.",
+    "Warn Me Below": "تنبيهي عند أقل من",
+    "Allow notifications for Offload in iPhone Settings to get this warning.":
+        "اسمح بإشعارات Offload في إعدادات iPhone لتلقي هذا التنبيه.",
+    "Low Storage Warning": "تنبيه انخفاض التخزين",
+    "Offload checks in the background when iOS allows it, usually about once a day, and warns you at most once a week.":
+        "يفحص تطبيق Offload في الخلفية عندما يسمح iOS بذلك، عادةً مرة في اليوم تقريبًا، وينبّهك مرة واحدة في الأسبوع كحد أقصى.",
+    "Confirm deleting the uploaded items from your iPhone.": "أكّد حذف العناصر المرفوعة من الـ iPhone.",
+    "Cancel This Photo": "إلغاء هذه الصورة",
+    "Items": "العناصر",
+    "Swipe left on an item to cancel just that one.": "اسحب لليسار على عنصر لإلغائه وحده.",
+    "Items already moved stay in your cloud and Library.": "العناصر التي نُقلت تبقى في سحابتك ومكتبتك.",
+    "Moving Items": "جارٍ نقل العناصر",
+    "The items are safe in your cloud, but weren't deleted from your iPhone because deletion wasn't confirmed.":
+        "العناصر محفوظة في سحابتك، لكنها لم تُحذف من الـ iPhone لأن الحذف لم يتم تأكيده.",
+    "iOS keeps deleted items for 30 days. To free the space now, open Photos › Collections › Recently Deleted, tap Select, then Delete All.":
+        "يحتفظ iOS بالعناصر المحذوفة لمدة 30 يومًا. لتحرير المساحة الآن، افتح الصور ‹ المجموعات ‹ المحذوفة مؤخرًا، واضغط على تحديد، ثم حذف الكل.",
+    "Not all photos may fit. Ones that don't will stay on your iPhone.":
+        "قد لا تتسع المساحة لكل الصور. ما لا يتسع سيبقى على الـ iPhone.",
+    "Photos are uploaded in full quality to “Offload/Photos” in your cloud.":
+        "تُرفع الصور بالجودة الكاملة إلى “Offload/Photos” في سحابتك.",
+    "Each photo is checked against the cloud copy before it's deleted. iOS will ask you to confirm once, and keeps deleted photos in Recently Deleted for 30 days.":
+        "تتم مقارنة كل صورة بنسختها السحابية قبل حذفها. سيطلب منك iOS التأكيد مرة واحدة، ويحتفظ بالصور المحذوفة في المحذوفة مؤخرًا لمدة 30 يومًا.",
+    "Photos will be copied to the cloud and kept on your iPhone.":
+        "ستُنسخ الصور إلى السحابة وتبقى على الـ iPhone.",
+    "Move Photos": "نقل الصور",
+    "Clean up photos too": "نظّف الصور أيضًا",
+    "Find old screenshots, similar shots, blurry photos and saved images. Turn Live Photos into stills, shrink large photos, or move photos to your cloud.":
+        "اعثر على لقطات الشاشة القديمة واللقطات المتشابهة والصور غير الواضحة والصور المحفوظة. حوّل الصور الحية إلى صور ثابتة، أو صغّر الصور الكبيرة، أو انقل الصور إلى سحابتك.",
+    "See where your space goes": "اعرف أين تذهب مساحتك",
+    "Storage Details shows what videos, photos and screenshots take, by month, album and place, and how fast your storage fills up.":
+        "تعرض تفاصيل التخزين ما تأخذه الفيديوهات والصور ولقطات الشاشة، حسب الشهر والألبوم والمكان، وسرعة امتلاء التخزين.",
+    "A plan to free up space": "خطة لتحرير المساحة",
+    "Say how much you need, and Offload lists what to do, safest first. You can also get a warning before your storage runs out.":
+        "حدّد المساحة التي تحتاج إليها، وسيعرض Offload ما يمكن فعله، بدءًا بالأكثر أمانًا. ويمكنك أيضًا تلقي تنبيه قبل امتلاء التخزين.",
+    "Empty Recently Deleted": "إفراغ المحذوفة مؤخرًا",
+    "Delete originals that are safe in your cloud": "حذف الأصول المحفوظة في سحابتك",
+    "Delete originals with smaller copies": "حذف الأصول التي لها نسخ أصغر",
+    "Delete duplicate videos": "حذف الفيديوهات المكررة",
+    "Shrink large photos": "تصغير الصور الكبيرة",
+    "Turn Live Photos into still photos": "تحويل الصور الحية إلى صور ثابتة",
+    "Review similar photos": "مراجعة الصور المتشابهة",
+    "Delete old screenshots": "حذف لقطات الشاشة القديمة",
+    "Move older videos to your cloud": "نقل الفيديوهات القديمة إلى سحابتك",
+    "Apps, System and Other": "التطبيقات والنظام وغيرها",
+    "Only %@ free": "المتاح %@ فقط",
+    "Open Offload to see what you can free up.": "افتح Offload لترى ما يمكنك تحريره.",
+    "Looking for similar and blurry photos": "البحث عن الصور المتشابهة وغير الواضحة",
+    "Couldn't read the original photo.": "تعذّرت قراءة الصورة الأصلية.",
+    "Couldn't make a smaller copy.": "تعذّر إنشاء نسخة أصغر.",
+    "The smaller copy didn't pass the check, so the original was kept.":
+        "لم تجتز النسخة الأصغر الفحص، لذلك تم الاحتفاظ بالأصل.",
 }
 
 
@@ -977,6 +1216,147 @@ PLURALS = {
         "en": ("Deleted %#@n@, %2$@. Empty Photos › Recently Deleted to free it now.",
                {"n": (1, en("%arg video", "%arg videos"))}),
         "ar": ("تم حذف %#@n@، %2$@. أفرغ الصور ‹ المحذوفة مؤخرًا لتحريرها الآن.", {"n": (1, CLIPS)}),
+    },
+    # Photos, items and files
+    "%lld photos · %@": {
+        "en": ("%#@n@ · %2$@", {"n": (1, en("%arg photo", "%arg photos"))}),
+        "ar": ("%#@n@ · %2$@", {"n": (1, PHOTOS)}),
+    },
+    "%lld items · %@": {
+        "en": ("%#@n@ · %2$@", {"n": (1, en("%arg item", "%arg items"))}),
+        "ar": ("%#@n@ · %2$@", {"n": (1, ITEMS)}),
+    },
+    "%lld items": {
+        "en": ("%#@n@", {"n": (1, en("%arg item", "%arg items"))}),
+        "ar": ("%#@n@", {"n": (1, ITEMS)}),
+    },
+    "Delete %lld Files (Free %@)": {
+        "en": ("Delete %#@n@ (Free %2$@)", {"n": (1, en("%arg File", "%arg Files"))}),
+        "ar": ("حذف %#@n@ (تحرير %2$@)", {"n": (1, FILES)}),
+    },
+    "Delete %lld files for good?": {
+        "en": ("Delete %#@n@ for good?", {"n": (1, en("%arg file", "%arg files"))}),
+        "ar": ("حذف %#@n@ نهائيًا؟", {"n": (1, FILES)}),
+    },
+    "Delete %lld Files": {
+        "en": ("Delete %#@n@", {"n": (1, en("%arg File", "%arg Files"))}),
+        "ar": ("حذف %#@n@", {"n": (1, FILES)}),
+    },
+    "Deleted %lld files, %@.": {
+        "en": ("Deleted %#@n@, %2$@.", {"n": (1, en("%arg file", "%arg files"))}),
+        "ar": ("تم حذف %#@n@، %2$@.", {"n": (1, FILES_NOM)}),
+    },
+    "%lld files couldn't be deleted.": {
+        "en": ("%#@n@ couldn't be deleted.", {"n": (1, en("%arg file", "%arg files"))}),
+        "ar": ("تعذّر حذف %#@n@.", {"n": (1, FILES)}),
+    },
+    "Up %@ in the last %lld days, mostly %@.": {
+        "en": ("Up %1$@ in the last %#@n@, mostly %3$@.", {"n": (2, en("%arg day", "%arg days"))}),
+        "ar": ("زاد الاستخدام %1$@ خلال آخر %#@n@، ومعظمه من %3$@.", {"n": (2, DAYS)}),
+    },
+    "Up %@ in the last %lld days.": {
+        "en": ("Up %1$@ in the last %#@n@.", {"n": (2, en("%arg day", "%arg days"))}),
+        "ar": ("زاد الاستخدام %1$@ خلال آخر %#@n@.", {"n": (2, DAYS)}),
+    },
+    "Down %@ in the last %lld days.": {
+        "en": ("Down %1$@ in the last %#@n@.", {"n": (2, en("%arg day", "%arg days"))}),
+        "ar": ("انخفض الاستخدام %1$@ خلال آخر %#@n@.", {"n": (2, DAYS)}),
+    },
+    "You add about %@ a month. At this pace it's full in about %lld days.": {
+        "en": ("You add about %1$@ a month. At this pace it's full in about %#@n@.", {"n": (2, en("%arg day", "%arg days"))}),
+        "ar": ("تضيف حوالي %1$@ شهريًا. بهذا المعدل يمتلئ التخزين خلال حوالي %#@n@.", {"n": (2, DAYS)}),
+    },
+    "Delete %lld Items (Free %@)": {
+        "en": ("Delete %#@n@ (Free %2$@)", {"n": (1, en("%arg Item", "%arg Items"))}),
+        "ar": ("حذف %#@n@ (تحرير %2$@)", {"n": (1, ITEMS_OBJ)}),
+    },
+    "Delete %lld items?": {
+        "en": ("Delete %#@n@?", {"n": (1, en("%arg item", "%arg items"))}),
+        "ar": ("حذف %#@n@؟", {"n": (1, ITEMS_OBJ)}),
+    },
+    "Delete %lld Items": {
+        "en": ("Delete %#@n@", {"n": (1, en("%arg Item", "%arg Items"))}),
+        "ar": ("حذف %#@n@", {"n": (1, ITEMS_OBJ)}),
+    },
+    "Keep %lld Stills Only (Free %@)": {
+        "en": ("Keep %#@n@ Only (Free %2$@)", {"n": (1, en("%arg Still", "%arg Stills"))}),
+        "ar": ("الاحتفاظ بالصورة الثابتة فقط: %#@n@ (تحرير %2$@)", {"n": (1, PHOTOS)}),
+    },
+    "Shrink %lld Photos (Free About %@)": {
+        "en": ("Shrink %#@n@ (Free About %2$@)", {"n": (1, en("%arg Photo", "%arg Photos"))}),
+        "ar": ("تصغير %#@n@ (تحرير حوالي %2$@)", {"n": (1, PHOTOS_OBJ)}),
+    },
+    "Move %lld Photos (%@)": {
+        "en": ("Move %#@n@ (%2$@)", {"n": (1, en("%arg Photo", "%arg Photos"))}),
+        "ar": ("نقل %#@n@ (%2$@)", {"n": (1, PHOTOS_OBJ)}),
+    },
+    "Delete %lld Photos (Free %@)": {
+        "en": ("Delete %#@n@ (Free %2$@)", {"n": (1, en("%arg Photo", "%arg Photos"))}),
+        "ar": ("حذف %#@n@ (تحرير %2$@)", {"n": (1, PHOTOS_OBJ)}),
+    },
+    "Remove the motion from %lld Live Photos?": {
+        "en": ("Remove the motion from %#@n@?", {"n": (1, en("%arg Live Photo", "%arg Live Photos"))}),
+        "ar": ("إزالة الحركة من %#@n@؟", {"n": (1, LIVE_PHOTOS)}),
+    },
+    "Shrink %lld photos?": {
+        "en": ("Shrink %#@n@?", {"n": (1, en("%arg photo", "%arg photos"))}),
+        "ar": ("تصغير %#@n@؟", {"n": (1, PHOTOS_OBJ)}),
+    },
+    "Delete %lld photos?": {
+        "en": ("Delete %#@n@?", {"n": (1, en("%arg photo", "%arg photos"))}),
+        "ar": ("حذف %#@n@؟", {"n": (1, PHOTOS_OBJ)}),
+    },
+    "Delete %lld Photos": {
+        "en": ("Delete %#@n@", {"n": (1, en("%arg Photo", "%arg Photos"))}),
+        "ar": ("حذف %#@n@", {"n": (1, PHOTOS_OBJ)}),
+    },
+    "Deleted %lld photos, %@. Empty Photos › Recently Deleted to free it now.": {
+        "en": ("Deleted %#@n@, %2$@. Empty Photos › Recently Deleted to free it now.", {"n": (1, en("%arg photo", "%arg photos"))}),
+        "ar": ("تم حذف %#@n@، %2$@. أفرغ الصور ‹ المحذوفة مؤخرًا لتحريرها الآن.", {"n": (1, PHOTOS_OBJ)}),
+    },
+    "Replaced %lld photos, saving %@. Empty Photos › Recently Deleted to free it now.": {
+        "en": ("Replaced %#@n@, saving %2$@. Empty Photos › Recently Deleted to free it now.", {"n": (1, en("%arg photo", "%arg photos"))}),
+        "ar": ("تم استبدال %#@n@، بتوفير %2$@. أفرغ الصور ‹ المحذوفة مؤخرًا لتحريرها الآن.", {"n": (1, PHOTOS_OBJ)}),
+    },
+    "Saved %lld smaller copies. The originals are still there; delete them from the Photos screen to free %@.": {
+        "en": ("Saved %#@n@. The originals are still there; delete them from the Photos screen to free %2$@.", {"n": (1, en("%arg smaller copy", "%arg smaller copies"))}),
+        "ar": ("تم حفظ %#@n@ بحجم أصغر. الأصول ما زالت موجودة؛ احذفها من شاشة الصور لتحرير %2$@.", {"n": (1, COPIES)}),
+    },
+    "%lld photos wouldn't get much smaller and were left as they are.": {
+        "en": ("Left as they are because they wouldn't get much smaller: %#@n@.", {"n": (1, en("%arg photo", "%arg photos"))}),
+        "ar": ("صور تُركت كما هي لأنها لن تصغر كثيرًا: %#@n@.", {"n": (1, PHOTOS)}),
+    },
+    "%lld photos couldn't be done and are unchanged.": {
+        "en": ("Couldn't be done and unchanged: %#@n@.", {"n": (1, en("%arg photo", "%arg photos"))}),
+        "ar": ("صور تعذّرت معالجتها ولم تتغير: %#@n@.", {"n": (1, PHOTOS)}),
+    },
+    "Burst of %lld photos": {
+        "en": ("Burst of %#@n@", {"n": (1, en("%arg photo", "%arg photos"))}),
+        "ar": ("لقطات متتابعة: %#@n@", {"n": (1, PHOTOS)}),
+    },
+    "%lld similar photos": {
+        "en": ("%#@n@", {"n": (1, en("%arg similar photo", "%arg similar photos"))}),
+        "ar": ("صور متشابهة: %#@n@", {"n": (1, PHOTOS)}),
+    },
+    "%lld items that haven't finished will stay on your iPhone.": {
+        "en": ("%#@n@ will stay on your iPhone.", {"n": (1, en("%arg item that hasn't finished", "%arg items that haven't finished"))}),
+        "ar": ("ما لم يكتمل سيبقى على الـ iPhone: %#@n@.", {"n": (1, ITEMS)}),
+    },
+    "%lld items moved": {
+        "en": ("%#@n@ moved", {"n": (1, en("%arg item", "%arg items"))}),
+        "ar": ("تم نقل %#@n@", {"n": (1, ITEMS_OBJ)}),
+    },
+    "Moving %lld items": {
+        "en": ("Moving %#@n@", {"n": (1, en("%arg item", "%arg items"))}),
+        "ar": ("جارٍ نقل %#@n@", {"n": (1, ITEMS_OBJ)}),
+    },
+    "%lld items waiting for Wi-Fi": {
+        "en": ("%#@n@ waiting for Wi-Fi", {"n": (1, en("%arg item", "%arg items"))}),
+        "ar": ("بانتظار Wi-Fi: %#@n@", {"n": (1, ITEMS)}),
+    },
+    "%lld items waiting for a connection": {
+        "en": ("%#@n@ waiting for a connection", {"n": (1, en("%arg item", "%arg items"))}),
+        "ar": ("بانتظار الاتصال: %#@n@", {"n": (1, ITEMS)}),
     },
 }
 

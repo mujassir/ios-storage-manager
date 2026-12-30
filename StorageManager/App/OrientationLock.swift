@@ -1,7 +1,27 @@
 import UIKit
+import UserNotifications
 
 /// Answers iOS's question of which orientations Offload supports, from `OrientationLock`.
-final class AppDelegate: NSObject, UIApplicationDelegate {
+final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+    /// The `offload://` link a notification opens when tapped, in its `userInfo`.
+    nonisolated static let linkKey = "link"
+
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        UNUserNotificationCenter.current().delegate = self
+        return true
+    }
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                            didReceive response: UNNotificationResponse,
+                                            withCompletionHandler completionHandler: @escaping () -> Void) {
+        // Not the async version: iOS expects the completion on the main thread, where it calls this.
+        if let link = response.notification.request.content.userInfo[Self.linkKey] as? String, let url = URL(string: link) {
+            MainActor.assumeIsolated { UIApplication.shared.open(url) }
+        }
+        completionHandler()
+    }
+
     func application(_ application: UIApplication,
                      supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
         OrientationLock.mask

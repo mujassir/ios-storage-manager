@@ -61,13 +61,13 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-        UIBackgroundModes: [remote-notification, processing, audio]
-        BGTaskSchedulerPermittedIdentifiers: [$(APP_BUNDLE_ID).move, $(APP_BUNDLE_ID).shrink, $(APP_BUNDLE_ID).automove, $(APP_BUNDLE_ID).autoshrink, $(APP_BUNDLE_ID).duplicates]
+        UIBackgroundModes: [remote-notification, processing, fetch, audio]
+        BGTaskSchedulerPermittedIdentifiers: [$(APP_BUNDLE_ID).move, $(APP_BUNDLE_ID).shrink, $(APP_BUNDLE_ID).automove, $(APP_BUNDLE_ID).autoshrink, $(APP_BUNDLE_ID).duplicates, $(APP_BUNDLE_ID).photos, $(APP_BUNDLE_ID).storagecheck]
         CFBundleURLTypes:
           - CFBundleURLName: $(APP_BUNDLE_ID)
             CFBundleURLSchemes: [offload]
-        NSPhotoLibraryUsageDescription: Offload scans your videos to show what uses space, uploads the ones you choose to your own cloud, and can delete them from this device after the upload is verified, if you ask it to.
-        NSPhotoLibraryAddUsageDescription: Offload saves restored videos back to your Photos library.
+        NSPhotoLibraryUsageDescription: Offload scans your photos and videos to show what uses space, makes smaller copies or uploads the ones you choose to your own cloud, and deletes from this device only what you confirm.
+        NSPhotoLibraryAddUsageDescription: Offload saves restored photos and videos and smaller copies to your Photos library.
         NSFaceIDUsageDescription: Offload uses Face ID to unlock the app when you turn on the lock in Settings.
         ITSAppUsesNonExemptEncryption: false
     entitlements:

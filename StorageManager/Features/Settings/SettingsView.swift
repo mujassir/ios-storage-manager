@@ -11,6 +11,8 @@ struct SettingsView: View {
     @Environment(AutoMoveService.self) private var autoMove
     @Environment(AutoShrinkService.self) private var autoShrink
     @Environment(AppLock.self) private var appLock
+    @Environment(StorageWatch.self) private var storageWatch
+    @State private var notificationsOff = false
     @Environment(\.modelContext) private var context
     @Query private var linkedAccounts: [LinkedAccount]
 
@@ -53,6 +55,23 @@ struct SettingsView: View {
                     Text("Shrink")
                 } footer: {
                     Text("How long the clip is when you preview a quality before shrinking. A 5-second clip is ready sooner.")
+                }
+
+                Section {
+                    Picker("Warn Me Below", selection: lowStorageBinding) {
+                        Text("Off").tag(0)
+                        ForEach(LowSpace.choicesGB, id: \.self) { gigabytes in
+                            Text(ByteFormatting.string(Int64(gigabytes) * 1_000_000_000)).tag(gigabytes)
+                        }
+                    }
+                    if notificationsOff {
+                        Text("Allow notifications for Offload in iPhone Settings to get this warning.")
+                            .font(.footnote).foregroundStyle(.orange)
+                    }
+                } header: {
+                    Text("Low Storage Warning")
+                } footer: {
+                    Text("Offload checks in the background when iOS allows it, usually about once a day, and warns you at most once a week.")
                 }
 
                 Section {
@@ -224,6 +243,12 @@ struct SettingsView: View {
                 WhatsNewView { showingWhatsNew = false }
             }
         }
+    }
+
+    private var lowStorageBinding: Binding<Int> {
+        Binding(get: { storageWatch.limitGB }, set: { value in
+            Task { notificationsOff = !(await storageWatch.setLimit(value)) }
+        })
     }
 
     /// Flipping the toggle asks for Face ID first; the switch only moves if that succeeds.

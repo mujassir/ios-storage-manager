@@ -90,6 +90,8 @@ nonisolated struct ShrinkSuggestion: Equatable, Sendable {
 @Observable
 final class ShrinkRouter {
     var pending: ShrinkCriteria?
+    /// Open the Free Up Space screen (`offload://freeup`, from the low storage warning).
+    var showsFreeUp = false
 
     func open(_ criteria: ShrinkCriteria = .card) {
         pending = criteria

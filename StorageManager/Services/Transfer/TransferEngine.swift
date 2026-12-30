@@ -159,6 +159,8 @@ final class TransferEngine {
     var fractionCompleted: Double { totalBytes > 0 ? Double(completedBytes) / Double(totalBytes) : 0 }
     var finishedCount: Int { jobs.filter { $0.state.isFinished }.count }
     var hasActivity: Bool { isRunning || summary != nil }
+    /// Some of what's moving is photos, so screens say "items" instead of "videos".
+    var includesPhotos: Bool { jobs.contains(where: \.video.isPhoto) }
 
     // MARK: Control
 
@@ -308,7 +310,7 @@ final class TransferEngine {
         let inCloud = Set(((try? context.fetch(FetchDescriptor<MovedVideo>())) ?? [])
             .filter(\.isVerified).map(\.originalAssetIdentifier))
         return saved.compactMap { job in
-            guard let video = byID[job.assetID], !inCloud.contains(job.assetID) else { return nil }
+            guard let video = byID[job.assetID] ?? photos.movablePhoto(for: job.assetID), !inCloud.contains(job.assetID) else { return nil }
             let usesMobileData = job.usesMobileData ?? false
             if usesMobileData { NetworkPolicy.allowMobileData(for: [video.id]) }
             return Job(video: video, destination: job.account.map { .account($0) } ?? .automatic,
@@ -357,7 +359,7 @@ final class TransferEngine {
         guard wantsBackgroundTask, canUploadNow, UIApplication.shared.applicationState == .active else { return }
         wantsBackgroundTask = false
         let remaining = jobs.filter { !$0.state.isFinished }.count
-        background.begin(title: String(localized: "Moving \(remaining) videos"), subtitle: String(localized: "Starting…")) { [weak self] in
+        background.begin(title: includesPhotos ? String(localized: "Moving \(remaining) items") : String(localized: "Moving \(remaining) videos"), subtitle: String(localized: "Starting…")) { [weak self] in
             self?.backgroundTimeEnded()
         }
     }
@@ -588,7 +590,7 @@ final class TransferEngine {
         // 3. Upload.
         let filename = CloudPaths.filename(title: insight.title, date: video.creationDate, originalFilename: video.filename)
         let metadata = UploadMetadata(
-            folderPath: CloudPaths.folderPath(for: video.creationDate),
+            folderPath: CloudPaths.folderPath(for: video.creationDate, isPhoto: video.isPhoto),
             filename: filename,
             mimeType: CloudPaths.mimeType(forFilename: filename),
             createdAt: video.creationDate,
@@ -660,6 +662,7 @@ final class TransferEngine {
         )
         entry.isVerified = verified
         entry.isArchiveCopy = isArchive
+        entry.isPhoto = video.isPhoto
         context.insert(entry)
         try context.save()
 
@@ -667,7 +670,7 @@ final class TransferEngine {
 
         // 6. Keep a smaller copy on the iPhone, from the same exported file. If it can't be made, the
         //    original stays: the video shouldn't disappear from Photos.
-        if let preset = jobs[index].shrinkPreset, !isArchive, let fileURL {
+        if let preset = jobs[index].shrinkPreset, !isArchive, !video.isPhoto, let fileURL {
             do {
                 try await keepCopy(of: video, from: fileURL, preset: preset, entry: entry, at: index,
                                    workDirectory: videoDirectory, context: context)
@@ -859,10 +862,10 @@ final class TransferEngine {
         let content = UNMutableNotificationContent()
         switch reason {
         case .wifiOnly, .cellularDenied:
-            content.title = String(localized: "\(count) videos waiting for Wi-Fi")
+            content.title = includesPhotos ? String(localized: "\(count) items waiting for Wi-Fi") : String(localized: "\(count) videos waiting for Wi-Fi")
             content.body = String(localized: "Open Offload when you're on Wi-Fi to finish uploading.")
         default:
-            content.title = String(localized: "\(count) videos waiting for a connection")
+            content.title = includesPhotos ? String(localized: "\(count) items waiting for a connection") : String(localized: "\(count) videos waiting for a connection")
             content.body = String(localized: "Open Offload when you're back online to finish uploading.")
         }
         content.sound = .default

@@ -2,6 +2,7 @@ import SwiftUI
 import Combine
 import SwiftData
 import AVKit
+import ImageIO
 
 struct CloudVideoDetailView: View {
     let video: MovedVideo
@@ -18,6 +19,8 @@ struct CloudVideoDetailView: View {
     @State private var hasShrunkCopy = false
     @State private var media: PlayableMedia?
     @State private var player: AVPlayer?
+    /// A photo's picture, once downloaded.
+    @State private var picture: UIImage?
     @State private var hasStartedPlaying = false
     @State private var isBuffering = false
     @State private var loadError: String?
@@ -55,7 +58,7 @@ struct CloudVideoDetailView: View {
                     }
                 }
                 if !video.placeName.isEmpty { LabeledContent("Place", value: video.placeName) }
-                LabeledContent("Length", value: DurationFormatting.string(video.durationSeconds))
+                if !video.isPhoto { LabeledContent("Length", value: DurationFormatting.string(video.durationSeconds)) }
                 LabeledContent("Size", value: ByteFormatting.string(video.sizeBytes))
                 if video.pixelWidth > 0 { LabeledContent("Resolution", value: "\(video.pixelWidth) × \(video.pixelHeight)") }
             }
@@ -76,6 +79,7 @@ struct CloudVideoDetailView: View {
             } footer: {
                 Text(video.shareURL == nil
                      ? "Create a view-only link anyone can open in a browser, without signing in."
+                     : video.isPhoto ? "Anyone with this link can see and download the photo."
                      : "Anyone with this link can watch and download the video.")
             }
 
@@ -95,7 +99,7 @@ struct CloudVideoDetailView: View {
                     showDeleteConfirmation = true
                 } label: {
                     HStack {
-                        Label("Delete Video", systemImage: "trash")
+                        Label(video.isPhoto ? "Delete Photo" : "Delete Video", systemImage: "trash")
                         if isDeleting { Spacer(); ProgressView() }
                     }
                 }
@@ -104,10 +108,12 @@ struct CloudVideoDetailView: View {
                     Text(deleteError).font(.footnote).foregroundStyle(.red)
                 }
             } footer: {
-                Text("Deletes the video from \(video.provider.displayName) and removes it from the Library.")
+                Text(video.isPhoto
+                     ? "Deletes the photo from \(video.provider.displayName) and removes it from the Library."
+                     : "Deletes the video from \(video.provider.displayName) and removes it from the Library.")
             }
         }
-        .navigationTitle(video.createdAt?.formatted(date: .abbreviated, time: .omitted) ?? String(localized: "Video"))
+        .navigationTitle(video.createdAt?.formatted(date: .abbreviated, time: .omitted) ?? (video.isPhoto ? String(localized: "Photo") : String(localized: "Video")))
         .navigationBarTitleDisplayMode(.inline)
         .task(id: isConnected) { await loadMedia() }
         .task(id: video.originalAssetIdentifier) {
@@ -117,7 +123,7 @@ struct CloudVideoDetailView: View {
             hasShrunkCopy = !copyID.isEmpty && photos.asset(for: copyID) != nil
         }
         .onDisappear { player?.pause() }
-        .alert("Delete This Video?", isPresented: $showDeleteConfirmation) {
+        .alert(video.isPhoto ? "Delete This Photo?" : "Delete This Video?", isPresented: $showDeleteConfirmation) {
             Button("Delete", role: .destructive) { Task { await deleteVideo() } }
             Button("Cancel", role: .cancel) {}
         } message: {
@@ -232,7 +238,9 @@ struct CloudVideoDetailView: View {
 
     @ViewBuilder
     private var playerArea: some View {
-        if let player {
+        if let picture {
+            Image(uiImage: picture).resizable().scaledToFit()
+        } else if let player {
             PlayerView(player: player)
                 .overlay { bufferingOverlay }
                 // Show a spinner until the first frame plays, and again whenever playback stalls to buffer.
@@ -254,7 +262,8 @@ struct CloudVideoDetailView: View {
                 Rectangle().fill(.black.opacity(0.35))
                 VStack(spacing: 10) {
                     if !isConnected {
-                        Text("Reconnect \(video.provider.displayName) to play").foregroundStyle(.white)
+                        Text(video.isPhoto ? "Reconnect \(video.provider.displayName) to see it"
+                             : "Reconnect \(video.provider.displayName) to play").foregroundStyle(.white)
                         Button("Go to Clouds") { selectedTab = .clouds }
                             .buttonStyle(.glass)
                     } else if let loadError {
@@ -322,6 +331,10 @@ struct CloudVideoDetailView: View {
     private func loadMedia() async {
         guard isConnected, player == nil, let provider = accounts.provider(for: video.accountKey) else { return }
         loadError = nil
+        if video.isPhoto {
+            await loadPicture(from: provider)
+            return
+        }
         do {
             let media = try await provider.playableMedia(for: video.remoteFile, filename: video.remotePath)
             self.media = media
@@ -332,6 +345,30 @@ struct CloudVideoDetailView: View {
         } catch {
             loadError = error.localizedDescription
         }
+    }
+
+    /// Downloads the photo to a temporary file and reads it at screen size.
+    private func loadPicture(from provider: CloudProvider) async {
+        guard picture == nil else { return }
+        let url = FileManager.default.temporaryDirectory.appending(path: "picture-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: url) }
+        do {
+            try await provider.download(video.remoteFile, to: url)
+            picture = await Self.downsampled(url)
+            if picture == nil { loadError = String(localized: "This photo couldn't be shown.") }
+        } catch {
+            loadError = error.localizedDescription
+        }
+    }
+
+    @concurrent nonisolated private static func downsampled(_ url: URL) async -> UIImage? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: 2400,
+        ]
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary).map { UIImage(cgImage: $0) }
     }
 
     private func restore(deleteCloudCopy: Bool) {

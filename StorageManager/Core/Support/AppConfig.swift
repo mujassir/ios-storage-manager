@@ -31,6 +31,8 @@ nonisolated enum AppConfig {
     static var autoMoveTaskIdentifier: String { "\(bundleID).automove" }
     static var autoShrinkTaskIdentifier: String { "\(bundleID).autoshrink" }
     static var duplicatesTaskIdentifier: String { "\(bundleID).duplicates" }
+    static var photosTaskIdentifier: String { "\(bundleID).photos" }
+    static var storageCheckTaskIdentifier: String { "\(bundleID).storagecheck" }
     static let fileProviderDomainID = "library"
     static let websiteURL = URL(string: "https://mujassir.com/offload/")!
     static let privacyPolicyURL = URL(string: "https://mujassir.com/offload/privacy/")!

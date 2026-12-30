@@ -1,7 +1,7 @@
 import AppIntents
 import Foundation
 
-extension ShrinkPreset: AppEnum {
+nonisolated extension ShrinkPreset: AppEnum {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Shrink Quality"
     static let caseDisplayRepresentations: [ShrinkPreset: DisplayRepresentation] = [
         .highQuality: DisplayRepresentation(title: "High Quality", subtitle: "Same resolution"),
@@ -76,7 +76,7 @@ struct EstimateShrinkSavingIntent: AppIntent {
     func perform() async throws -> some IntentResult & ReturnsValue<Int> & ProvidesDialog {
         let criteria = ShrinkCriteria(preset: preset, minimumSizeMB: minimumSizeMB,
                                       olderThanDays: olderThanDays, maximumCount: maximumCount)
-        let photos = PhotoLibraryService()
+        let photos = await PhotoLibraryService(recentlyDeleted: RecentlyDeletedTracker())
         let videos = try await photos.scanVideos()
         // Read the labels of the likely picks (file header only), so shrunk copies don't count.
         let unlimited = ShrinkCriteria(preset: preset, minimumSizeMB: minimumSizeMB, olderThanDays: olderThanDays)

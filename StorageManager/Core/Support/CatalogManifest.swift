@@ -28,6 +28,8 @@ nonisolated struct CatalogManifest: Codable, Sendable, Equatable {
         var movedAt: Date
         /// Copied from iCloud Photos, original kept (optional so older `index.json` files still decode).
         var isArchiveCopy: Bool? = nil
+        /// A photo rather than a video (optional for the same reason).
+        var isPhoto: Bool? = nil
 
         var id: UUID { catalogID }
     }

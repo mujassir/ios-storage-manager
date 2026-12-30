@@ -24,6 +24,8 @@ nonisolated struct VideoAsset: Identifiable, Hashable, Sendable {
     var isCinematic = false
     /// Changes when the video is edited in Photos; cached analysis (duplicates) is redone when it does.
     var modificationDate: Date?
+    /// A photo on its way through the transfer engine, which handles both the same way.
+    var isPhoto = false
 
     var location: CLLocation? {
         guard let latitude, let longitude else { return nil }
@@ -33,6 +35,17 @@ nonisolated struct VideoAsset: Identifiable, Hashable, Sendable {
     func isOlder(thanYears years: Int, now: Date = .now) -> Bool {
         guard let creationDate, let cutoff = Calendar.current.date(byAdding: .year, value: -years, to: now) else { return false }
         return creationDate < cutoff
+    }
+}
+
+extension VideoAsset {
+    /// A photo to move to a cloud: the file shown in Photos, with no length.
+    nonisolated init(photo: PhotoAsset) {
+        self.init(id: photo.id, filename: photo.filename, sizeBytes: photo.stillBytes, durationSeconds: 0,
+                  pixelWidth: photo.pixelWidth, pixelHeight: photo.pixelHeight, creationDate: photo.creationDate,
+                  latitude: photo.latitude, longitude: photo.longitude, isScreenRecording: false,
+                  isFavorite: photo.isFavorite, isLocallyAvailable: photo.isLocallyAvailable,
+                  modificationDate: photo.modificationDate, isPhoto: true)
     }
 }
 

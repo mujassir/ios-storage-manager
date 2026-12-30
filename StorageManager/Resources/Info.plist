@@ -9,6 +9,8 @@
 		<string>$(APP_BUNDLE_ID).automove</string>
 		<string>$(APP_BUNDLE_ID).autoshrink</string>
 		<string>$(APP_BUNDLE_ID).duplicates</string>
+		<string>$(APP_BUNDLE_ID).photos</string>
+		<string>$(APP_BUNDLE_ID).storagecheck</string>
 	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
@@ -44,9 +46,9 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>Offload uses Face ID to unlock the app when you turn on the lock in Settings.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Offload saves restored videos back to your Photos library.</string>
+	<string>Offload saves restored photos and videos and smaller copies to your Photos library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Offload scans your videos to show what uses space, uploads the ones you choose to your own cloud, and can delete them from this device after the upload is verified, if you ask it to.</string>
+	<string>Offload scans your photos and videos to show what uses space, makes smaller copies or uploads the ones you choose to your own cloud, and deletes from this device only what you confirm.</string>
 	<key>SMAppBundleID</key>
 	<string>$(APP_BUNDLE_ID)</string>
 	<key>SMAppGroupID</key>
@@ -69,6 +71,7 @@
 	<array>
 		<string>remote-notification</string>
 		<string>processing</string>
+		<string>fetch</string>
 		<string>audio</string>
 	</array>
 	<key>UILaunchScreen</key>

@@ -15,6 +15,11 @@ struct DashboardView: View {
     @Environment(ShrinkRouter.self) private var shrinkRouter
     @Environment(AppSettings.self) private var settings
     @Environment(DuplicateFinder.self) private var duplicates
+    @Environment(PhotoScanner.self) private var photoScanner
+    @Environment(PhotoAnalyzer.self) private var photoAnalyzer
+    @Environment(StorageSummaries.self) private var summaries
+    @Environment(StorageWatch.self) private var storageWatch
+    @Environment(RecentlyDeletedTracker.self) private var recentlyDeleted
     @Environment(\.modelContext) private var context
     @Query private var linkedAccounts: [LinkedAccount]
     @Query private var movedVideos: [MovedVideo]
@@ -291,10 +296,15 @@ struct DashboardView: View {
                     if !autoMovePlan.isEmpty {
                         autoMoveCard
                     }
+                    if recentlyDeleted.waitingBytes >= Self.recentlyDeletedThreshold {
+                        recentlyDeletedCard
+                    }
                     phoneCard
+                    photosCard
                     cloudCard
                     suggestionsCard
                     biggestVideosCard
+                    moreWaysCard
                 }
                 .padding()
             }
@@ -302,6 +312,9 @@ struct DashboardView: View {
             .navigationTitle("Storage")
             .refreshable { await refresh() }
             .task { if scanner.lastScan == nil { await refresh() } }
+            .navigationDestination(isPresented: freeUpBinding) {
+                FreeUpView(available: freeUpAmounts, selectedTab: $selectedTab, onStart: startFreeUpStep)
+            }
             .sheet(isPresented: $showProgress) { TransferProgressView() }
             .sheet(item: $shrinkSelection) { selection in
                 ShrinkSheet(videos: selection.videos, initialPreset: selection.preset,
@@ -426,13 +439,31 @@ struct DashboardView: View {
     private var phoneCard: some View {
         Card {
             Label(UIDevice.current.model, systemImage: UIDevice.current.userInterfaceIdiom == .pad ? "ipad" : "iphone").font(.headline)
-            UsageBar(used: scanner.deviceStorage.usedBytes, total: scanner.deviceStorage.totalBytes)
+            if let breakdown = summaries.breakdown {
+                BreakdownBar(breakdown: breakdown)
+            } else {
+                UsageBar(used: scanner.deviceStorage.usedBytes, total: scanner.deviceStorage.totalBytes)
+            }
             HStack {
                 Text("\(ByteFormatting.string(scanner.deviceStorage.availableBytes)) free")
                 Spacer()
                 Text("of \(ByteFormatting.string(scanner.deviceStorage.totalBytes))")
             }
             .font(.subheadline).foregroundStyle(.secondary)
+            if let breakdown = summaries.breakdown { BreakdownLegend(breakdown: breakdown) }
+            if let growth = storageWatch.history.growth(), growth.bytesPerMonth > 0 {
+                Text(StorageDetailsView.describe(growth)).font(.footnote).foregroundStyle(.secondary)
+            }
+            NavigationLink {
+                StorageDetailsView()
+            } label: {
+                HStack {
+                    Text("Storage Details")
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+                }
+                .contentShape(.rect)
+            }
             Divider()
             if scanner.isScanning && scanner.videos.isEmpty {
                 ProgressView("Scanning videos…").frame(maxWidth: .infinity)
@@ -448,7 +479,137 @@ struct DashboardView: View {
                         Text("can be freed").font(.subheadline).foregroundStyle(.secondary)
                     }
                 }
+                Button {
+                    shrinkRouter.showsFreeUp = true
+                } label: {
+                    Text("Free Up Space").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.glassProminent)
             }
+        }
+    }
+
+    // MARK: Photos
+
+    /// Less than this isn't worth a reminder.
+    private static let recentlyDeletedThreshold: Int64 = 200_000_000
+
+    private var recentlyDeletedCard: some View {
+        Card {
+            Label("Waiting in Recently Deleted", systemImage: "trash").font(.headline).foregroundStyle(.orange)
+            Text("About \(ByteFormatting.string(recentlyDeleted.waitingBytes)) you deleted with Offload still takes space. iOS frees it after 30 days, or when you empty Photos › Recently Deleted.")
+                .foregroundStyle(.secondary)
+            RecentlyDeletedButtons()
+        }
+    }
+
+    /// The ways to free space with photos, biggest first.
+    private var photosCard: some View {
+        let categories: [PhotoCategory] = [.screenshots, .live, .shrinkable, .saved]
+        let top = categories.compactMap { category in summaries.categories[category].map { (category: category, totals: $0) } }
+            .sorted { $0.totals.bytes > $1.totals.bytes }
+            .prefix(3)
+        return Card {
+            Label("Photos", systemImage: "photo.on.rectangle").font(.headline)
+            if photoScanner.photos.isEmpty && photoScanner.isScanning {
+                ProgressView("Reading your photos…").frame(maxWidth: .infinity)
+            } else {
+                Text("\(photoScanner.photos.count) photos · \(ByteFormatting.string(photoScanner.onPhoneBytes))")
+                    .foregroundStyle(.secondary)
+                ForEach(top, id: \.category) { item in
+                    HStack {
+                        Text(item.category.title)
+                        Spacer()
+                        Text("\(item.totals.count) · \(ByteFormatting.string(item.totals.bytes))").foregroundStyle(.secondary)
+                    }
+                    .font(.subheadline)
+                }
+                NavigationLink {
+                    PhotosView(selectedTab: $selectedTab)
+                } label: {
+                    Text("Clean Up Photos").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.glass)
+            }
+        }
+    }
+
+    private var moreWaysCard: some View {
+        Card {
+            Label("More Ways to Save", systemImage: "lightbulb").font(.headline)
+            NavigationLink { FolderCleanupView() } label: {
+                moreRow(String(localized: "Clean Up Files"), detail: String(localized: "Large, old and duplicate files in a folder"))
+            }
+            if let camera = summaries.camera, camera.isWorthATip {
+                NavigationLink { CameraTipView(usage: camera) } label: {
+                    moreRow(String(localized: "Camera Settings"),
+                            detail: String(localized: "Recording in 1080p would save about \(ByteFormatting.string(camera.savingPerMonth)) a month"))
+                }
+            }
+            NavigationLink { GuidesView() } label: {
+                moreRow(String(localized: "Clear Other Apps"), detail: String(localized: "Steps for WhatsApp, Telegram, Messages and more"))
+            }
+        }
+    }
+
+    private func moreRow(_ title: String, detail: String) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).foregroundStyle(Color.primary)
+                Text(detail).font(.caption).foregroundStyle(Color.secondary)
+            }
+            .multilineTextAlignment(.leading)
+            Spacer()
+            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+        }
+        .contentShape(.rect)
+    }
+
+    // MARK: Free up space
+
+    private var freeUpBinding: Binding<Bool> {
+        Binding(get: { shrinkRouter.showsFreeUp }, set: { shrinkRouter.showsFreeUp = $0 })
+    }
+
+    /// What each step could free. A video counts once, in the first step that would take it.
+    private var freeUpAmounts: [CleanupPlan.Kind: Int64] {
+        let verified = pendingCleanup
+        let pairs = shrunkPairs
+        let groups = duplicateGroups.filter { $0.kind == .exact }
+        let suggestion = shrinkSuggestion
+        var taken = Set(verified.map(\.originalAssetIdentifier))
+        taken.formUnion(pairs.map(\.original.id))
+        taken.formUnion(overnightShrinks.map(\.originalID))
+        taken.formUnion(groups.flatMap { $0.videos.map(\.id) })
+        taken.formUnion(suggestion.videos.map(\.id))
+        let old = notYetMoved.filter { $0.isLocallyAvailable && $0.isOlder(thanYears: 1) && !taken.contains($0.id) }
+        let similar = photoAnalyzer.currentGroups(in: photoScanner.photos)
+        return [
+            .recentlyDeleted: recentlyDeleted.waitingBytes,
+            .verifiedOriginals: verified.reduce(0) { $0 + $1.sizeBytes },
+            .shrunkOriginals: pairs.reduce(0) { $0 + $1.savedBytes } + overnightShrinks.reduce(0) { $0 + $1.savedBytes },
+            .duplicateVideos: groups.reduce(0) { $0 + $1.savedBytes },
+            .shrinkVideos: suggestion.savedBytes,
+            .shrinkPhotos: summaries.categories[.shrinkable]?.bytes ?? 0,
+            .livePhotos: summaries.categories[.live]?.bytes ?? 0,
+            .similarPhotos: similar.reduce(0) { $0 + $1.savedBytes },
+            .oldScreenshots: summaries.oldScreenshots.bytes,
+            .moveVideos: old.reduce(0) { $0 + $1.sizeBytes },
+        ]
+    }
+
+    /// The steps that start here rather than on their own screen.
+    private func startFreeUpStep(_ kind: CleanupPlan.Kind) {
+        switch kind {
+        case .shrinkVideos:
+            shrinkSelection = ShrinkSelection(videos: shrinkSuggestion.videos, preset: ShrinkCriteria.card.preset)
+        case .moveVideos:
+            videoFilter = .old
+            shrinkRouter.showsFreeUp = false
+            selectedTab = .videos
+        default:
+            // Their cards are at the top of the Storage tab, with the details and the button.
+            shrinkRouter.showsFreeUp = false
         }
     }
 
