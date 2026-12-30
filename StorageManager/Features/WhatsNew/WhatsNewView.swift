@@ -19,7 +19,7 @@ enum WhatsNew {
 
     /// Newest first.
     static let features: [Feature] = [
-        // Photos and storage
+        // 1.4.5: photos and storage
         Feature(edition: 8, symbol: "photo.stack", title: String(localized: "Clean up photos too"),
                 text: String(localized: "Find old screenshots, similar shots, blurry photos and saved images. Turn Live Photos into stills, shrink large photos, or move photos to your cloud.")),
         Feature(edition: 8, symbol: "chart.bar.xaxis", title: String(localized: "See where your space goes"),
