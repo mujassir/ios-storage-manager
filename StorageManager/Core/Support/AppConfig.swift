@@ -37,6 +37,8 @@ nonisolated enum AppConfig {
     static let websiteURL = URL(string: "https://mujassir.com/offload/")!
     static let privacyPolicyURL = URL(string: "https://mujassir.com/offload/privacy/")!
     static let termsURL = URL(string: "https://mujassir.com/offload/terms/")!
+    /// Offload's App Store page with the review form open (Apple ID 6838749858, com.mujassir.offload).
+    static let writeReviewURL = URL(string: "https://apps.apple.com/app/id6838749858?action=write-review")!
     /// Opens Mail with a pre-filled subject for product feedback.
     static let feedbackURL = URL(string: "mailto:hello@mujassir.com?subject=Offload%20Feedback")!
 

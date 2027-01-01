@@ -15,6 +15,8 @@ import Observation
 final class ReviewPromptTracker {
     static let requiredActiveDays = 5
     static let requiredUploads = 5
+    /// Days of use before Settings shows its Rate Offload row. Separate from the automatic prompt's rules.
+    static let rateRowActiveDays = 3
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let calendar: Calendar
@@ -61,6 +63,9 @@ final class ReviewPromptTracker {
             && activeDayCount > Self.requiredActiveDays
             && successfulUploadCount > Self.requiredUploads
     }
+
+    /// Settings shows Rate Offload once the app has been opened on 3 different days.
+    var showsRateRow: Bool { activeDayCount >= Self.rateRowActiveDays }
 
     /// Records today's open. Safe to call on every foreground.
     func recordAppOpen(now: Date = .now) {

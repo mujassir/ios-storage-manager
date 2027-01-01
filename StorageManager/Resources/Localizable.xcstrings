@@ -12823,6 +12823,16 @@
         }
       }
     },
+    "Rate Offload": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قيّم Offload"
+          }
+        }
+      }
+    },
     "Read the full privacy policy": {
       "localizations": {
         "ar": {

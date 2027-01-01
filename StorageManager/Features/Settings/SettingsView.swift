@@ -179,6 +179,19 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    if reviewPrompt.showsRateRow {
+                        // The store page, not requestReview(): iOS may show nothing for that on a tap.
+                        Link(destination: AppConfig.writeReviewURL) {
+                            HStack {
+                                Text("Rate Offload").foregroundStyle(.primary)
+                                Spacer()
+                                Image(systemName: "arrow.up.right")
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(.tertiary)
+                            }
+                        }
+                        .accessibilityHint("Opens in the App Store")
+                    }
                     Button {
                         showingWhatsNew = true
                     } label: {
