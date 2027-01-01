@@ -440,6 +440,7 @@ STRINGS = {
     "Quality": "الجودة",
 
     # R
+    "Rate Offload": "قيّم Offload",
     "Read the full privacy policy": "اقرأ سياسة الخصوصية كاملة",
     "Ready to free": "جاهز للتحرير",
     "Ready when you are": "جاهز حين تكون جاهزًا",

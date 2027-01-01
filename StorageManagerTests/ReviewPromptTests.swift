@@ -107,4 +107,37 @@ struct ReviewPromptTests {
         tracker.recordSuccessfulUpload()
         #expect(tracker.isPromptPending)
     }
+
+    @Test func rateRowShowsFromTheThirdDifferentDay() {
+        let (tracker, defaults) = tracker()
+        #expect(!tracker.showsRateRow)
+        // Several opens on one day count once.
+        for _ in 0..<5 { tracker.recordAppOpen(now: day(0)) }
+        #expect(!tracker.showsRateRow)
+        // The days don't have to be in a row.
+        tracker.recordAppOpen(now: day(4))
+        #expect(!tracker.showsRateRow)
+        tracker.recordAppOpen(now: day(9))
+        #expect(tracker.showsRateRow)
+        // It doesn't bring the automatic prompt forward.
+        #expect(!tracker.isEligible)
+        #expect(!tracker.isPromptPending)
+
+        // Saved days still count after a relaunch.
+        let (relaunched, _) = self.tracker(defaults: defaults)
+        #expect(relaunched.showsRateRow)
+    }
+
+    @Test func rateRowStaysAfterFeedbackOrAnAutomaticPrompt() {
+        let (tracker, _) = tracker()
+        for offset in 0..<3 { tracker.recordAppOpen(now: day(offset)) }
+        tracker.markAskedThisVersion()
+        tracker.markFeedbackProvided()
+        #expect(tracker.showsRateRow)
+    }
+
+    @Test func rateLinkOpensTheStoreReviewPage() {
+        #expect(AppConfig.writeReviewURL.absoluteString
+                == "https://apps.apple.com/app/id6838749858?action=write-review")
+    }
 }
